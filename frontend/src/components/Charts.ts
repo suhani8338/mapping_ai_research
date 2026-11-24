@@ -6,17 +6,25 @@ import type {
   PipelineDropoffRow,
 } from "../db/queries";
 
+function cssToken(name: string): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (!value) throw new Error(`Missing CSS token "${name}"`);
+  return value;
+}
+
+const FONT_FAMILY = cssToken("--font-sans");
 const COLORS = {
-  applied: "#e3815d",
-  core: "#4b82a5",
-  bridge: "#7d70b2",
-  female: "#c75d81",
-  male: "#4b82a5",
-  nonBinary: "#aa85c7",
-  unknown: "#e6e9ed",
-  text: "#34424f",
-  muted: "#77838e",
-  grid: "#e9edf0",
+  applied: cssToken("--chart-applied"),
+  core: cssToken("--chart-infrastructure"),
+  bridge: cssToken("--chart-bridge"),
+  female: cssToken("--chart-female"),
+  male: cssToken("--chart-male"),
+  nonBinary: cssToken("--chart-nonbinary"),
+  unknown: cssToken("--chart-unknown"),
+  unknownBorder: cssToken("--chart-unknown-border"),
+  text: cssToken("--chart-text"),
+  muted: cssToken("--chart-muted"),
+  grid: cssToken("--chart-grid"),
 };
 
 const CLUSTER_COLORS: Record<string, string> = {
@@ -24,6 +32,21 @@ const CLUSTER_COLORS: Record<string, string> = {
   core_infrastructure: COLORS.core,
   methodological_bridge: COLORS.bridge,
 };
+
+const FIG_AUBERGINE_THEME = "fig-aubergine";
+echarts.registerTheme(FIG_AUBERGINE_THEME, {
+  color: [COLORS.female, COLORS.core, COLORS.bridge, COLORS.unknownBorder],
+  backgroundColor: cssToken("--chart-bg"),
+  textStyle: { fontFamily: FONT_FAMILY, color: COLORS.text },
+  axisLine: { lineStyle: { color: COLORS.grid } },
+  splitLine: { lineStyle: { color: COLORS.grid } },
+  legend: { textStyle: { color: COLORS.text } },
+  tooltip: {
+    backgroundColor: cssToken("--plum-raised"),
+    borderColor: COLORS.unknownBorder,
+    textStyle: { color: COLORS.text },
+  },
+});
 
 function label(value: string): string {
   const acronyms: Record<string, string> = { ai: "AI", nlp: "NLP", edtech: "EdTech" };
@@ -49,6 +72,8 @@ function escapeHtml(text: string): string {
 export class Charts {
   private readonly instances = new Map<string, ECharts>();
   private readonly resizeObserver: ResizeObserver;
+  private showUnknownCoverage = true;
+  private lastMetrics: MetricRow[] | undefined;
 
   constructor() {
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -63,13 +88,19 @@ export class Charts {
     dropoff: PipelineDropoffRow[],
     countries: CountryMetricRow[],
   ): void {
-    this.renderSubfieldComparison("subfield-chart", metrics);
+    this.lastMetrics = metrics;
+    this.renderSegregationChart("subfield-chart", metrics);
     this.renderDumbbellDropoff("dropoff-chart", dropoff);
     this.renderCoverageChart("coverage-chart", metrics);
     this.renderCountryChart("country-chart", countries);
   }
 
-  renderSubfieldComparison(containerId: string, data: MetricRow[]): void {
+  setUnknownCoverageVisible(visible: boolean): void {
+    this.showUnknownCoverage = visible;
+    if (this.lastMetrics) this.renderCoverageChart("coverage-chart", this.lastMetrics);
+  }
+
+  renderSegregationChart(containerId: string, data: MetricRow[]): void {
     const rows = [...data].sort((a, b) =>
       a.macro_cluster.localeCompare(b.macro_cluster) || a.subfield.localeCompare(b.subfield),
     );
@@ -210,6 +241,17 @@ export class Charts {
       this.setOption(containerId, {}, "No coverage records match these filters.");
       return;
     }
+    const unknownSeries = {
+      name: "Unknown",
+      type: "bar",
+      stack: "coverage",
+      data: rows.map((row) => row.unknown_pct),
+      itemStyle: {
+        color: COLORS.unknown,
+        borderColor: COLORS.unknownBorder,
+        borderWidth: 1,
+      },
+    } as const;
     const options: EChartsOption = {
       grid: { left: 190, right: 24, top: 18, bottom: 42 },
       tooltip: {
@@ -264,13 +306,7 @@ export class Charts {
           data: rows.map((row) => row.non_binary_pct),
           itemStyle: { color: COLORS.nonBinary },
         },
-        {
-          name: "Unknown",
-          type: "bar",
-          stack: "coverage",
-          data: rows.map((row) => row.unknown_pct),
-          itemStyle: { color: COLORS.unknown, borderColor: "#cbd2d8", borderWidth: 1 },
-        },
+        ...(this.showUnknownCoverage ? [unknownSeries] : []),
       ],
     };
     this.setOption(containerId, options, "No coverage records match these filters.");
@@ -333,11 +369,14 @@ export class Charts {
   private setOption(containerId: string, option: EChartsOption, emptyText?: string): void {
     const element = document.getElementById(containerId);
     if (!element) throw new Error(`Missing chart container "${containerId}"`);
-    const chart = this.instances.get(containerId) ?? echarts.init(element);
+    const chart = this.instances.get(containerId) ??
+      echarts.init(element, FIG_AUBERGINE_THEME);
     this.instances.set(containerId, chart);
     chart.clear();
     if (emptyText && !option.series) {
       chart.setOption({
+        backgroundColor: cssToken("--chart-bg"),
+        textStyle: { fontFamily: FONT_FAMILY, color: COLORS.text },
         title: {
           text: emptyText,
           left: "center",
@@ -346,7 +385,11 @@ export class Charts {
         },
       });
     } else {
-      chart.setOption(option);
+      chart.setOption({
+        ...option,
+        backgroundColor: cssToken("--chart-bg"),
+        textStyle: { fontFamily: FONT_FAMILY, color: COLORS.text },
+      });
     }
   }
 

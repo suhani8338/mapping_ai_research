@@ -1,0 +1,229 @@
+import type {
+  CountrySeniorityMetric,
+  CountrySubfieldMetric,
+} from "../db/queries";
+import type { CountryDossier as CountryDossierData } from "../types/story";
+
+type ExploreCountry = (countryCode: string) => void;
+
+const percent = (value: number): string => `${value.toFixed(1)}%`;
+
+function node<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+export class CountryDossier {
+  private countryCode: string | undefined;
+  private countryName = "";
+  private dossier: CountryDossierData | undefined;
+  private seniority: CountrySeniorityMetric | undefined;
+  private subfields: CountrySubfieldMetric[] | undefined;
+  private detailError: string | undefined;
+
+  constructor(
+    private readonly container: HTMLElement,
+    private readonly onClose: () => void,
+    private readonly onExplore: ExploreCountry,
+  ) {
+    this.container.hidden = true;
+  }
+
+  show(
+    countryCode: string,
+    countryName: string,
+    dossier: CountryDossierData | undefined,
+  ): void {
+    this.countryCode = countryCode;
+    this.countryName = countryName;
+    this.dossier = dossier;
+    this.seniority = undefined;
+    this.subfields = undefined;
+    this.detailError = undefined;
+    this.container.hidden = false;
+    this.render();
+  }
+
+  setDetails(
+    countryCode: string,
+    seniority: CountrySeniorityMetric,
+    subfields: CountrySubfieldMetric[],
+  ): void {
+    if (countryCode !== this.countryCode) return;
+    this.seniority = seniority;
+    this.subfields = subfields;
+    this.detailError = undefined;
+    this.render();
+  }
+
+  setDetailError(countryCode: string, message: string): void {
+    if (countryCode !== this.countryCode) return;
+    this.detailError = message;
+    this.render();
+  }
+
+  close(): void {
+    this.countryCode = undefined;
+    this.container.hidden = true;
+    this.container.replaceChildren();
+    this.onClose();
+  }
+
+  private render(): void {
+    const countryCode = this.countryCode;
+    if (!countryCode) return;
+    this.container.replaceChildren();
+
+    const header = node("header", "country-dossier__header");
+    const title = node("div", "country-dossier__title");
+    title.append(
+      node("span", "country-dossier__code", countryCode),
+      node("h2", "", this.countryName),
+    );
+    const closeButton = node("button", "country-dossier__close", "×");
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", `Close ${this.countryName} dossier`);
+    closeButton.addEventListener("click", () => this.close());
+    header.append(title, closeButton);
+    this.container.append(header);
+
+    const attribution = node("section", "country-dossier__section");
+    attribution.append(
+      node("h3", "", "Attribution · corpus snapshot"),
+      node("p", "country-dossier__note", "OpenAlex ROR vs. email TLD"),
+    );
+    const attributionRows = node("div", "country-dossier__attribution");
+    this.addMetric(attributionRows, "ROR-linked", this.dossier?.ror_share);
+    this.addMetric(attributionRows, "Email TLD", this.dossier?.tld_share);
+    attribution.append(attributionRows);
+    this.container.append(attribution);
+
+    const demographics = node("section", "country-dossier__section");
+    demographics.append(node("h3", "", "Demographics & unknown coverage"));
+    const bar = node("div", "country-dossier__stack");
+    bar.setAttribute("role", "img");
+    bar.setAttribute(
+      "aria-label",
+      `Female ${percent(this.dossier?.female_pct ?? 0)}, male ${percent(this.dossier?.male_pct ?? 0)}, unknown ${percent(this.dossier?.unknown_pct ?? 0)}`,
+    );
+    for (const [label, value, className] of [
+      ["Female", this.dossier?.female_pct ?? 0, "female"],
+      ["Male", this.dossier?.male_pct ?? 0, "male"],
+      ["Unknown", this.dossier?.unknown_pct ?? 0, "unknown"],
+    ] as const) {
+      const segment = node("span", `country-dossier__segment country-dossier__segment--${className}`);
+      segment.style.width = `${Math.max(0, Math.min(100, value))}%`;
+      segment.title = `${label}: ${percent(value)}`;
+      bar.append(segment);
+    }
+    demographics.append(bar);
+    const key = node("ul", "country-dossier__key");
+    for (const [label, value, className] of [
+      ["Female", this.dossier?.female_pct ?? 0, "female"],
+      ["Male", this.dossier?.male_pct ?? 0, "male"],
+      ["Unknown", this.dossier?.unknown_pct ?? 0, "unknown"],
+    ] as const) {
+      const item = node("li", "");
+      item.append(
+        node("span", `country-dossier__swatch country-dossier__swatch--${className}`),
+        node("span", "", `${label} ${percent(value)}`),
+      );
+      key.append(item);
+    }
+    demographics.append(key);
+    this.container.append(demographics);
+
+    const subfieldSection = node("section", "country-dossier__section");
+    subfieldSection.append(node("h3", "", "Top subfields"));
+    const subfields = node("ul", "country-dossier__bars");
+    const subfieldRows = this.subfields ?? [];
+    const maxSubfieldCount = Math.max(1, ...subfieldRows.map((row) => row.author_count));
+    for (const row of subfieldRows) {
+      const item = node("li", "country-dossier__bar-row");
+      item.append(node("span", "country-dossier__bar-label", row.subfield.replaceAll("_", " ")));
+      const track = node("span", "country-dossier__bar-track");
+      const fill = node("span", "country-dossier__bar-fill");
+      fill.style.width = `${(row.author_count / maxSubfieldCount) * 100}%`;
+      track.append(fill);
+      item.append(track, node("span", "country-dossier__bar-value", String(row.author_count)));
+      subfields.append(item);
+    }
+    if (!subfieldRows.length) {
+      subfields.append(node(
+        "li",
+        "country-dossier__note",
+        this.subfields ? "No subfield records available." : "Loading subfields…",
+      ));
+    }
+    subfieldSection.append(subfields);
+    this.container.append(subfieldSection);
+
+    const senioritySection = node("section", "country-dossier__section");
+    senioritySection.append(node("h3", "", "Seniority · first vs. last author"));
+    if (this.detailError) {
+      senioritySection.append(node("p", "country-dossier__error", this.detailError));
+    } else if (this.seniority) {
+      const roles = node("div", "country-dossier__roles");
+      for (const [label, count, femalePct] of [
+        ["First author", this.seniority.first_count, this.seniority.first_female_pct],
+        ["Last author", this.seniority.last_count, this.seniority.last_female_pct],
+      ] as const) {
+        const row = node("p", "country-dossier__role-row");
+        row.append(node("strong", "", label));
+        row.append(node("span", "", `${percent(femalePct)} female · n=${count.toLocaleString()}`));
+        roles.append(row);
+      }
+      senioritySection.append(roles);
+    } else {
+      senioritySection.append(node("p", "country-dossier__note", "Loading author-order metrics…"));
+    }
+    this.container.append(senioritySection);
+
+    const ageSection = node("section", "country-dossier__section");
+    ageSection.append(node("h3", "", "Academic age"));
+    const cohorts = this.dossier?.academic_age_breakdown ?? { junior: 0, mid: 0, senior: 0 };
+    const cohortRows = [
+      ["Junior · 0–3y", cohorts.junior],
+      ["Mid · 4–7y", cohorts.mid],
+      ["Senior · 8+y", cohorts.senior],
+    ] as const;
+    const maxCohortCount = Math.max(1, ...cohortRows.map(([, count]) => count));
+    const ageBars = node("ul", "country-dossier__bars");
+    for (const [label, count] of cohortRows) {
+      const item = node("li", "country-dossier__bar-row");
+      item.append(node("span", "country-dossier__bar-label", label));
+      const track = node("span", "country-dossier__bar-track");
+      const fill = node("span", "country-dossier__bar-fill country-dossier__bar-fill--age");
+      fill.style.width = `${(count / maxCohortCount) * 100}%`;
+      track.append(fill);
+      item.append(track, node("span", "country-dossier__bar-value", count.toLocaleString()));
+      ageBars.append(item);
+    }
+    ageSection.append(ageBars);
+    this.container.append(ageSection);
+
+    const explore = node(
+      "button",
+      "button button-primary country-dossier__explore",
+      `EXPLORE ${this.countryName.toUpperCase()} PAPERS →`,
+    );
+    explore.type = "button";
+    explore.addEventListener("click", () => this.onExplore(countryCode));
+    this.container.append(explore);
+  }
+
+  private addMetric(container: HTMLElement, label: string, value: number | undefined): void {
+    const row = node("p", "country-dossier__metric");
+    row.append(
+      node("span", "", label),
+      node("strong", "", value === undefined ? "—" : percent(value)),
+    );
+    container.append(row);
+  }
+}

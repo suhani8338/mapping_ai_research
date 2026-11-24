@@ -1,0 +1,992 @@
+{
+  "corpusMeta": {
+    "date_window": {
+      "start": "2020-01-01",
+      "end": "present"
+    },
+    "total_papers": 7505,
+    "total_authors": 42869,
+    "overall_unknown_pct": 62.767968,
+    "overall_unknown_rate": 0.6276796800000001,
+    "gender_confidence_gate": 0.95,
+    "gender_confidence_gate_p": 0.95,
+    "parquet_file_sizes": {
+      "authors_enriched": 673825,
+      "papers": 538945
+    }
+  },
+  "coverageBySubfield": [
+    {
+      "subfield": "ai_cybersecurity_adversarial_attacks",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 3.875969,
+      "male_pct": 18.907988,
+      "unknown_pct": 77.216043,
+      "known_count": 676,
+      "total_count": 2967
+    },
+    {
+      "subfield": "ai_governance_policy",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 10.315789,
+      "male_pct": 27.368421,
+      "unknown_pct": 62.315789,
+      "known_count": 179,
+      "total_count": 475
+    },
+    {
+      "subfield": "ai_governance_policy_auditing",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 17.77085,
+      "male_pct": 37.957911,
+      "unknown_pct": 44.271239,
+      "known_count": 715,
+      "total_count": 1283
+    },
+    {
+      "subfield": "ai_systems_compilers_acceleration",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 5.37121,
+      "male_pct": 30.412986,
+      "unknown_pct": 64.215803,
+      "known_count": 1499,
+      "total_count": 4189
+    },
+    {
+      "subfield": "core_theory_statistical_optimization",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 5.324675,
+      "male_pct": 36.103896,
+      "unknown_pct": 58.571429,
+      "known_count": 319,
+      "total_count": 770
+    },
+    {
+      "subfield": "cybersecurity_ai",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 6.896552,
+      "male_pct": 21.674877,
+      "unknown_pct": 71.428571,
+      "known_count": 58,
+      "total_count": 203
+    },
+    {
+      "subfield": "hardware_systems",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 6.102212,
+      "male_pct": 30.053394,
+      "unknown_pct": 63.844394,
+      "known_count": 474,
+      "total_count": 1311
+    },
+    {
+      "subfield": "healthcare_ai",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 9.544335,
+      "male_pct": 25.800493,
+      "unknown_pct": 64.655172,
+      "known_count": 574,
+      "total_count": 1624
+    },
+    {
+      "subfield": "healthcare_biomedical_ai",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 11.065033,
+      "male_pct": 32.573044,
+      "unknown_pct": 56.361923,
+      "known_count": 2315,
+      "total_count": 5305
+    },
+    {
+      "subfield": "human_ai_interaction_edtech",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 13.044508,
+      "male_pct": 30.374053,
+      "unknown_pct": 56.581439,
+      "known_count": 1834,
+      "total_count": 4224
+    },
+    {
+      "subfield": "multicultural_ai_value_alignment",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 14.271457,
+      "male_pct": 21.856287,
+      "unknown_pct": 63.872255,
+      "known_count": 362,
+      "total_count": 1002
+    },
+    {
+      "subfield": "multicultural_alignment",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 23.580786,
+      "male_pct": 28.384279,
+      "unknown_pct": 48.034934,
+      "known_count": 119,
+      "total_count": 229
+    },
+    {
+      "subfield": "multilingual_low_resource_nlp",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 13.470508,
+      "male_pct": 33.717421,
+      "unknown_pct": 52.812071,
+      "known_count": 1720,
+      "total_count": 3645
+    },
+    {
+      "subfield": "multilingual_nlp",
+      "macro_cluster": "applied_socio_technical",
+      "female_pct": 14.134276,
+      "male_pct": 33.038869,
+      "unknown_pct": 52.826855,
+      "known_count": 267,
+      "total_count": 566
+    },
+    {
+      "subfield": "pretraining_foundations_architectures",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 5.845835,
+      "male_pct": 29.229177,
+      "unknown_pct": 64.924987,
+      "known_count": 1356,
+      "total_count": 3866
+    },
+    {
+      "subfield": "robotics_kinematics",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 3.973214,
+      "male_pct": 17.946429,
+      "unknown_pct": 78.080357,
+      "known_count": 491,
+      "total_count": 2240
+    },
+    {
+      "subfield": "robotics_kinematics_embodied_control",
+      "macro_cluster": "core_infrastructure",
+      "female_pct": 4.013171,
+      "male_pct": 24.470056,
+      "unknown_pct": 71.516773,
+      "known_count": 1384,
+      "total_count": 4859
+    },
+    {
+      "subfield": "technical_safety_interp",
+      "macro_cluster": "methodological_bridge",
+      "female_pct": 11.057108,
+      "male_pct": 33.778858,
+      "unknown_pct": 55.164034,
+      "known_count": 369,
+      "total_count": 823
+    },
+    {
+      "subfield": "technical_safety_mechanistic_interpretability",
+      "macro_cluster": "methodological_bridge",
+      "female_pct": 7.907543,
+      "male_pct": 30.109489,
+      "unknown_pct": 61.982968,
+      "known_count": 1250,
+      "total_count": 3288
+    }
+  ],
+  "segregation": {
+    "macro_cluster_averages": {
+      "applied_socio_technical": 28.654405,
+      "core_infrastructure": 15.090329,
+      "rate_difference": 13.564075
+    },
+    "chi_square_tests": [
+      {
+        "author_order": "first",
+        "chi2_statistic": 78.51634334765558,
+        "p_value": 9.80069709609587e-13,
+        "degrees_of_freedom": 10,
+        "subfield_count": 11
+      },
+      {
+        "author_order": "last",
+        "chi2_statistic": 69.67738390164291,
+        "p_value": 5.11737455474499e-11,
+        "degrees_of_freedom": 10,
+        "subfield_count": 11
+      }
+    ],
+    "contrast": {
+      "z_statistic": 7.243960486713268,
+      "p_value": 4.357684245249216e-13,
+      "applied_known_first_authors": 1033,
+      "core_known_first_authors": 941
+    }
+  },
+  "pipelineDropoff": [
+    {
+      "subfield": "ai_cybersecurity_adversarial_attacks",
+      "p_first": 0.13740458015267176,
+      "p_last": 0.18787878787878787,
+      "delta": -0.050474207726116105,
+      "p_value": 0.2458438533298912,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "ai_governance_policy_auditing",
+      "p_first": 0.31690140845070425,
+      "p_last": 0.3072289156626506,
+      "delta": 0.009672492788053655,
+      "p_value": 0.8550433531986183,
+      "cohort_notes": ">30%"
+    },
+    {
+      "subfield": "ai_systems_compilers_acceleration",
+      "p_first": 0.15625,
+      "p_last": 0.1691842900302115,
+      "delta": -0.012934290030211487,
+      "p_value": 0.6743653522380746,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "core_theory_statistical_optimization",
+      "p_first": 0.07407407407407407,
+      "p_last": 0.15151515151515152,
+      "delta": -0.07744107744107745,
+      "p_value": 0.10737061629397239,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "healthcare_biomedical_ai",
+      "p_first": 0.21897810218978103,
+      "p_last": 0.22922636103151864,
+      "delta": -0.010248258841737606,
+      "p_value": 0.7609833627495737,
+      "cohort_notes": ">25%"
+    },
+    {
+      "subfield": "human_ai_interaction_edtech",
+      "p_first": 0.3576388888888889,
+      "p_last": 0.29333333333333333,
+      "delta": 0.06430555555555556,
+      "p_value": 0.07881488083494012,
+      "cohort_notes": ">35%"
+    },
+    {
+      "subfield": "multicultural_ai_value_alignment",
+      "p_first": 0.37209302325581395,
+      "p_last": 0.38596491228070173,
+      "delta": -0.013871889024887785,
+      "p_value": 0.8874844365404593,
+      "cohort_notes": ">30%"
+    },
+    {
+      "subfield": "multilingual_low_resource_nlp",
+      "p_first": 0.2517482517482518,
+      "p_last": 0.2398921832884097,
+      "delta": 0.011856068459842078,
+      "p_value": 0.7261139036471336,
+      "cohort_notes": ">25%"
+    },
+    {
+      "subfield": "pretraining_foundations_architectures",
+      "p_first": 0.15019762845849802,
+      "p_last": 0.15838509316770186,
+      "delta": -0.00818746470920384,
+      "p_value": 0.7875928497408521,
+      "cohort_notes": "<18%"
+    },
+    {
+      "subfield": "robotics_kinematics_embodied_control",
+      "p_first": 0.18181818181818182,
+      "p_last": 0.10759493670886076,
+      "delta": 0.07422324510932106,
+      "p_value": 0.014269002747351555,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "technical_safety_mechanistic_interpretability",
+      "p_first": 0.19170984455958548,
+      "p_last": 0.2398190045248869,
+      "delta": -0.04810915996530141,
+      "p_value": 0.2364591738416722,
+      "cohort_notes": "15%-22%"
+    }
+  ],
+  "countrySummary": {
+    "AE": {
+      "paper_count": 3,
+      "author_count": 3,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 66.666667,
+      "female_pct": 0.0,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 1
+      }
+    },
+    "AU": {
+      "paper_count": 4,
+      "author_count": 10,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 30.0,
+      "female_pct": 10.0,
+      "male_pct": 60.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 7
+      }
+    },
+    "BD": {
+      "paper_count": 3,
+      "author_count": 6,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 50.0,
+      "female_pct": 0.0,
+      "male_pct": 50.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 6,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "BE": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "CA": {
+      "paper_count": 2,
+      "author_count": 7,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 57.142857,
+      "female_pct": 14.285714,
+      "male_pct": 28.571429,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 4,
+        "senior": 1
+      }
+    },
+    "CH": {
+      "paper_count": 2,
+      "author_count": 7,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 14.285714,
+      "female_pct": 28.571429,
+      "male_pct": 57.142857,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 4,
+        "mid": 0,
+        "senior": 3
+      }
+    },
+    "CM": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "CN": {
+      "paper_count": 12,
+      "author_count": 43,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 93.023256,
+      "female_pct": 0.0,
+      "male_pct": 6.976744,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 37,
+        "mid": 2,
+        "senior": 4
+      }
+    },
+    "DE": {
+      "paper_count": 6,
+      "author_count": 9,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 55.555556,
+      "female_pct": 11.111111,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 6,
+        "mid": 2,
+        "senior": 1
+      }
+    },
+    "ES": {
+      "paper_count": 4,
+      "author_count": 10,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 20.0,
+      "male_pct": 80.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 1,
+        "senior": 7
+      }
+    },
+    "ET": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "FI": {
+      "paper_count": 2,
+      "author_count": 5,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 40.0,
+      "female_pct": 20.0,
+      "male_pct": 40.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 1,
+        "senior": 2
+      }
+    },
+    "GB": {
+      "paper_count": 7,
+      "author_count": 14,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 57.142857,
+      "female_pct": 21.428571,
+      "male_pct": 21.428571,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 10,
+        "mid": 0,
+        "senior": 4
+      }
+    },
+    "GH": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 100.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "HK": {
+      "paper_count": 1,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 0
+      }
+    },
+    "IN": {
+      "paper_count": 9,
+      "author_count": 19,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 84.210526,
+      "female_pct": 5.263158,
+      "male_pct": 10.526316,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 9,
+        "mid": 1,
+        "senior": 9
+      }
+    },
+    "JP": {
+      "paper_count": 3,
+      "author_count": 11,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 45.454545,
+      "female_pct": 18.181818,
+      "male_pct": 36.363636,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 3,
+        "senior": 5
+      }
+    },
+    "KE": {
+      "paper_count": 1,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "KR": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 0.0,
+      "male_pct": 100.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "LK": {
+      "paper_count": 1,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "LU": {
+      "paper_count": 1,
+      "author_count": 3,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 0.0,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 1,
+        "senior": 2
+      }
+    },
+    "MX": {
+      "paper_count": 2,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 2,
+        "senior": 0
+      }
+    },
+    "MY": {
+      "paper_count": 2,
+      "author_count": 5,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 80.0,
+      "female_pct": 0.0,
+      "male_pct": 20.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 3
+      }
+    },
+    "NG": {
+      "paper_count": 1,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 50.0,
+      "female_pct": 50.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 0
+      }
+    },
+    "NL": {
+      "paper_count": 2,
+      "author_count": 4,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 50.0,
+      "female_pct": 50.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 3
+      }
+    },
+    "PK": {
+      "paper_count": 1,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 50.0,
+      "male_pct": 50.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 0
+      }
+    },
+    "QA": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 1
+      }
+    },
+    "RO": {
+      "paper_count": 1,
+      "author_count": 4,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 25.0,
+      "female_pct": 0.0,
+      "male_pct": 75.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 2
+      }
+    },
+    "SG": {
+      "paper_count": 6,
+      "author_count": 16,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 75.0,
+      "female_pct": 0.0,
+      "male_pct": 25.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 8,
+        "mid": 4,
+        "senior": 4
+      }
+    },
+    "TR": {
+      "paper_count": 2,
+      "author_count": 2,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 0.0,
+      "male_pct": 100.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 0
+      }
+    },
+    "TW": {
+      "paper_count": 2,
+      "author_count": 6,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 66.666667,
+      "female_pct": 0.0,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 3
+      }
+    },
+    "UG": {
+      "paper_count": 1,
+      "author_count": 1,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 0.0,
+      "female_pct": 100.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 1
+      }
+    },
+    "US": {
+      "paper_count": 11,
+      "author_count": 22,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 54.545455,
+      "female_pct": 13.636364,
+      "male_pct": 31.818182,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 10,
+        "mid": 8,
+        "senior": 4
+      }
+    },
+    "ZA": {
+      "paper_count": 2,
+      "author_count": 3,
+      "ror_share": 0.0,
+      "tld_share": 100.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 0.0,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        "multilingual_low_resource_nlp",
+        "multicultural_ai_value_alignment",
+        "ai_governance_policy_auditing",
+        "healthcare_biomedical_ai"
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 1
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import type { FilterOptions, FilterState } from "../db/queries";
 
 type FilterKey = "macroClusters" | "subfields" | "countries" | "academicCohorts" | "genders";
 
-const EMPTY_SELECTION = "__no_matching_value__";
+export const EMPTY_SELECTION = "__no_matching_value__";
 
 function displayLabel(value: string): string {
   const acronyms: Record<string, string> = { ai: "AI", nlp: "NLP", edtech: "EdTech" };
@@ -18,6 +18,7 @@ export class FilterSidebar {
     private readonly container: HTMLElement,
     private readonly options: FilterOptions,
     private readonly onChange: (filters: FilterState) => void | Promise<void>,
+    initialState?: FilterState,
   ) {
     this.state = {
       macroClusters: [],
@@ -27,6 +28,7 @@ export class FilterSidebar {
       genders: [],
       yearRange: [...options.yearRange],
     };
+    if (initialState) this.setState(initialState, false);
     this.render();
   }
 
@@ -40,6 +42,38 @@ export class FilterSidebar {
       genders: [...this.state.genders],
       yearRange: [...this.state.yearRange],
     };
+  }
+
+  setCountryFilter(countryCode: string): void {
+    if (!/^[A-Z]{2}$/.test(countryCode)) {
+      throw new RangeError(`Invalid country code: ${countryCode}`);
+    }
+    this.state.countries = [countryCode];
+    this.render();
+    void this.onChange(this.getState());
+  }
+
+  setState(next: FilterState, notify = true): void {
+    const keys: FilterKey[] = [
+      "macroClusters",
+      "subfields",
+      "countries",
+      "academicCohorts",
+      "genders",
+    ];
+    for (const key of keys) {
+      const available = this.options[key];
+      const values = next[key];
+      this.state[key] = values.length === 1 && values[0] === EMPTY_SELECTION
+        ? [EMPTY_SELECTION]
+        : [...new Set(values.filter((value) => available.includes(value)))];
+    }
+    const [minimum, maximum] = this.options.yearRange;
+    const from = Math.min(maximum, Math.max(minimum, Math.trunc(next.yearRange[0])));
+    const to = Math.min(maximum, Math.max(from, Math.trunc(next.yearRange[1])));
+    this.state.yearRange = [from, to];
+    this.render();
+    if (notify) void this.onChange(this.getState());
   }
 
   private render(): void {

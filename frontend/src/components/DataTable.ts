@@ -26,6 +26,7 @@ export class DataTable {
       paginationSizeSelector: false,
       movableColumns: true,
       columns: [
+        { title: "Paper ID", field: "paper_id", width: 130 },
         {
           title: "Paper title",
           field: "paper_title",
@@ -42,9 +43,21 @@ export class DataTable {
         },
         { title: "Subfield", field: "subfield", minWidth: 190 },
         { title: "Year", field: "publication_year", width: 90, hozAlign: "right" },
-        { title: "First author", field: "first_author", minWidth: 150 },
-        { title: "Senior author", field: "senior_author", minWidth: 150 },
         { title: "Country", field: "country_code", width: 100 },
+        {
+          title: "arXiv",
+          field: "arxiv_url",
+          width: 90,
+          formatter: (cell) => {
+            const row = cell.getData() as PaperBrowserRow;
+            const link = document.createElement("a");
+            link.href = row.arxiv_url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Open paper";
+            return link;
+          },
+        },
       ],
     });
 

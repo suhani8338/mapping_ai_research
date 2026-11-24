@@ -95,5 +95,7 @@ export function getDatabaseConnection(): Promise<duckdb.AsyncDuckDBConnection> {
   return connectionPromise;
 }
 
-/** Initializes the shared database as soon as this module is imported. */
-export const databaseConnection = getDatabaseConnection();
+/** Starts loading DuckDB and its Parquet tables without blocking the story UI. */
+export function prewarmDuckDB(): Promise<duckdb.AsyncDuckDBConnection> {
+  return getDatabaseConnection();
+}

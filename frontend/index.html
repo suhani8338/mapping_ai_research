@@ -3,22 +3,135 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#221431" />
     <meta
       name="description"
       content="Explore aggregate gender representation and classification coverage across AI research subfields."
     />
-    <title>Gender &amp; Demographic Disparities in AI Research</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
+    <title>The burden of saving the world.</title>
   </head>
   <body>
-    <header class="app-header">
-      <div>
-        <p class="eyebrow">CLIENT-SIDE RESEARCH DASHBOARD</p>
-        <h1>Gender &amp; Demographic Disparities in AI Research</h1>
-      </div>
-      <p class="header-note">Private, in-browser analysis · DuckDB-WASM + Parquet</p>
-    </header>
+    <nav class="site-header" aria-label="Primary navigation">
+      <a class="brand-mark" href="#story">AI <span>·</span> DEMOGRAPHICS</a>
+      <a class="explorer-link" href="#explorer">JUMP TO EXPLORER ↓</a>
+      <a class="story-link" href="#story">BACK TO STORY ↑</a>
+    </nav>
+    <div id="scroll-progress" class="scroll-progress" role="meter"
+      aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100"
+      aria-valuenow="0"></div>
 
-    <main class="app-layout">
+    <div class="story-sequence">
+      <section id="story" class="story scene" data-beat="00" data-dim="0.08"
+        aria-labelledby="story-title">
+      <div class="story-copy">
+        <p class="eyebrow">AI · DEMOGRAPHICS</p>
+        <h1 id="story-title">The burden of saving the world.</h1>
+        <p class="story-deck text-card-frame">
+          Who builds artificial intelligence, and whose work is counted? Explore
+          representation and classification coverage across AI research.
+        </p>
+      </div>
+      </section>
+
+      <aside class="stage" aria-label="Living research canvas">
+        <div class="stage-screen">
+          <canvas aria-hidden="true"></canvas>
+          <canvas id="country-globe" hidden></canvas>
+          <svg role="img" aria-labelledby="stage-title stage-description"></svg>
+          <div class="paper-tooltip" role="status" aria-live="polite" hidden></div>
+          <div class="globe-controls" hidden>
+            <label for="globe-heatmap-mode">Heatmap</label>
+            <select id="globe-heatmap-mode">
+              <option value="volume">Paper volume</option>
+              <option value="coverage">Known classification coverage %</option>
+            </select>
+          </div>
+          <aside id="country-dossier" class="country-dossier" aria-label="Country dossier" hidden></aside>
+        </div>
+        <div class="confidence-control" hidden>
+          <label for="confidence-gate">Classification gate</label>
+          <select id="confidence-gate">
+            <option value="0.95">P ≥ 0.95</option>
+            <option value="0.90">P ≥ 0.90</option>
+            <option value="pronouns-only">Pronouns only</option>
+          </select>
+        </div>
+        <p id="canvasA11ySummary" class="visually-hidden" role="note">
+          This research explorer presents aggregate author representation, unknown
+          classification coverage, and public paper metadata. Gender labels are
+          uncertain research estimates, not identity claims.
+        </p>
+      </aside>
+
+      <section class="scene story-beat" data-beat="01" data-dim="0.12"
+        aria-labelledby="anatomy-title">
+        <div class="story-copy">
+          <p class="eyebrow">BEAT 01 · VALIDATION</p>
+          <h2 id="anatomy-title">A label is the end of a chain of checks.</h2>
+          <p class="story-deck text-card-frame">
+            Paper metadata, affiliations, explicit biography evidence, and a confidence
+            gate determine whether a unit is solid or remains hollow Unknown.
+          </p>
+        </div>
+      </section>
+
+      <section class="scene story-beat" data-beat="02" data-dim="0.18"
+        aria-labelledby="coverage-title">
+        <div class="story-copy">
+          <p class="eyebrow">BEAT 02 · COVERAGE</p>
+          <h2 id="coverage-title">Unknown is part of the picture.</h2>
+          <p class="story-deck text-card-frame">
+            Compare the classified share with the hollow Mulberry share in each subfield.
+            Use “Show unknown coverage” to inspect how much remains unclassified.
+          </p>
+        </div>
+      </section>
+
+      <section class="scene story-beat" data-beat="03" data-dim="0.12"
+        aria-labelledby="divider-title">
+        <div class="story-copy">
+          <p class="eyebrow">BEAT 03 · CLASSIFICATION CHOICES</p>
+          <h2 id="divider-title">Where do you draw the line?</h2>
+          <p class="story-deck text-card-frame">
+            Move subfields across the divider to compare weighted representation. Hover
+            dashed records for paper-level public metadata; no individual inferred gender
+            is shown.
+          </p>
+        </div>
+      </section>
+
+      <section class="scene story-beat" data-beat="04" data-dim="0.16"
+        aria-labelledby="pipeline-title">
+        <div class="story-copy">
+          <p class="eyebrow">BEAT 04 · AUTHOR ORDER</p>
+          <h2 id="pipeline-title">The pipeline changes from first to last author.</h2>
+          <p class="story-deck text-card-frame">
+            Follow first-to-last author trajectories across subfields. Amber marks
+            statistically significant decreases and low first-author entry rates.
+          </p>
+        </div>
+      </section>
+
+      <section class="scene story-beat" data-beat="05" data-dim="0.2"
+        aria-labelledby="globe-title">
+        <div class="story-copy">
+          <p class="eyebrow">BEAT 05 · COUNTRY DOSSIERS</p>
+          <h2 id="globe-title">Research is mapped across borders.</h2>
+          <p class="story-deck text-card-frame">
+            Rotate the globe to compare paper volume or known classification coverage.
+            Select a country to inspect its research profile and open its papers.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <main id="explorer" class="app-layout">
       <aside class="sidebar" aria-label="Dashboard filters">
         <div class="sidebar-heading">
           <div>
@@ -35,9 +148,12 @@
 
       <section class="workspace">
         <div class="workspace-heading">
-          <p id="database-status" class="status" aria-live="polite">
-            Starting the client-side analytics engine…
-          </p>
+          <div>
+            <p class="eyebrow">BEAT 06 · COUNTRY PAPERS</p>
+            <p id="database-status" class="status" aria-live="polite">
+              Starting the client-side analytics engine…
+            </p>
+          </div>
           <div class="tabs" role="tablist" aria-label="Dashboard views">
             <button type="button" role="tab" data-tab="charts" aria-selected="true">
               Visualizations
@@ -53,8 +169,8 @@
             <article class="chart-card chart-card-wide">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">SUBFIELD COMPARISON</p>
-                  <h2>Female representation among classified authors</h2>
+                  <p class="eyebrow">SEGREGATION</p>
+                  <h2>Female representation among classified authors by subfield</h2>
                 </div>
               </div>
               <div id="subfield-chart" class="chart chart-tall" role="img"
@@ -63,7 +179,7 @@
             <article class="chart-card">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">AUTHOR ORDER</p>
+                  <p class="eyebrow">PIPELINE DROP-OFF</p>
                   <h2>First-to-last author representation</h2>
                 </div>
               </div>
@@ -107,13 +223,39 @@
               </button>
             </div>
             <p class="card-note">
-              The grid shows one row per paper. CSV export includes matching author records and paper metadata.
+              One row per paper with public metadata only; no individual inferred gender is shown or exported.
             </p>
             <div id="paper-table"></div>
           </article>
         </section>
+        <aside id="methodology-receipt" class="methodology-receipt"
+          aria-labelledby="methodology-receipt-title"></aside>
       </section>
     </main>
+
+    <aside class="persistent-legend" aria-label="Chart legend and data collection notes">
+      <ul class="legend-items">
+        <li><span class="legend-swatch legend-swatch--fig" aria-hidden="true"></span>Fig Cream · verified female / applied</li>
+        <li><span class="legend-swatch legend-swatch--amber" aria-hidden="true"></span>Burnt Fig · infrastructure / attrition</li>
+        <li><span class="legend-swatch legend-swatch--unknown" aria-hidden="true"></span>Mulberry outline · unknown</li>
+      </ul>
+      <label class="unknown-toggle">
+        <input id="show-unknown-coverage" type="checkbox" checked />
+        Show unknown coverage
+      </label>
+      <details class="data-collection">
+        <summary>Data collection</summary>
+        <p>
+          Analysis runs in your browser over the included research records. Gender
+          labels are uncertain estimates; unknown classifications remain visible.
+        </p>
+      </details>
+    </aside>
+
+    <nav class="chapter-track" aria-label="Page chapters">
+      <a href="#story" aria-label="Story"></a>
+      <a href="#explorer" aria-label="Explorer"></a>
+    </nav>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

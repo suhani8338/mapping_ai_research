@@ -37,12 +37,29 @@ export interface CountryMetricRow {
   female_pct: number;
 }
 
+export interface CountryGlobeMetric {
+  country_code: string;
+  paper_count: number;
+  coverage_pct: number;
+}
+
+export interface CountrySeniorityMetric {
+  first_count: number;
+  last_count: number;
+  first_female_pct: number;
+  last_female_pct: number;
+}
+
+export interface CountrySubfieldMetric {
+  subfield: string;
+  author_count: number;
+}
+
 export interface PaperBrowserRow {
+  paper_id: string;
   paper_title: string;
   subfield: string;
   publication_year: number;
-  first_author: string;
-  senior_author: string;
   country_code: string;
   arxiv_url: string;
 }
@@ -65,35 +82,67 @@ export interface PipelineDropoffRow {
   last_known_authors: number;
 }
 
+export interface StoryCoverageRow {
+  subfield: string;
+  macro_cluster: string;
+  total_authors: number;
+  known_authors: number;
+  female_pct: number;
+  unknown_pct: number;
+}
+
+export interface StoryPaperMetadata {
+  paper_id: string;
+  subfield: string;
+  publication_year: number;
+  country_code: string;
+}
+
+export interface StoryCanvasData {
+  coverage: StoryCoverageRow[];
+  pipeline: Array<PipelineDropoffRow & { p_value: number | null }>;
+  papers: StoryPaperMetadata[];
+}
+
 const AUTHORS_TABLE = "authors_enriched";
 const PAPERS_TABLE = "papers";
 const AUTHOR_SUMMARY_TABLE = "author_summary";
 const AUTHOR_CHART_SUMMARY_TABLE = "author_chart_summary";
 const MIN_PUBLICATION_YEAR = 2020;
+const COUNTRY_CONFIDENCE_GATE = 0.95;
 
-function sqlString(value: string): string {
-  return `'${value.replaceAll("'", "''")}'`;
+interface SqlFilters {
+  whereClause: string;
+  parameters: Array<string | number>;
 }
 
-function listFilter(column: string, values: string[]): string | undefined {
+function listFilter(
+  column: string,
+  values: string[],
+  parameters: Array<string | number>,
+): string | undefined {
   if (values.length === 0) {
     return undefined;
   }
-  return `${column} IN (${values.map(sqlString).join(", ")})`;
+  parameters.push(...values);
+  return `${column} IN (${values.map(() => "?").join(", ")})`;
 }
 
 function buildAuthorWhereClause(
   filters: FilterState,
   tableAlias?: string,
   includeGender = true,
-): string {
+): SqlFilters {
   const column = (name: string) => (tableAlias ? `${tableAlias}.${name}` : name);
+  const parameters: Array<string | number> = [];
   const clauses = [
-    listFilter(column("macro_cluster"), filters.macroClusters),
-    listFilter(column("subfield"), filters.subfields),
-    listFilter(column("country_code"), filters.countries),
-    listFilter(column("academic_cohort"), filters.academicCohorts),
-    includeGender ? listFilter(column("gender"), filters.genders) : undefined,
+    listFilter(column("macro_cluster"), filters.macroClusters, parameters),
+    listFilter(column("subfield"), filters.subfields, parameters),
+    listFilter(column("country_code"), filters.countries, parameters),
+    listFilter(column("academic_cohort"), filters.academicCohorts, parameters),
+    includeGender
+      ? listFilter(column("gender"), filters.genders, parameters)
+      : undefined,
   ].filter((clause): clause is string => clause !== undefined);
   const [minimumYear, maximumYear] = filters.yearRange;
 
@@ -108,10 +157,22 @@ function buildAuthorWhereClause(
     );
   }
 
-  clauses.push(
-    `publication_year BETWEEN ${minimumYear} AND ${maximumYear}`,
-  );
-  return clauses.join(" AND ");
+  parameters.push(minimumYear, maximumYear);
+  clauses.push("publication_year BETWEEN ? AND ?");
+  return { whereClause: clauses.join(" AND "), parameters };
+}
+
+async function queryWithFilters(
+  connection: Awaited<ReturnType<typeof getDatabaseConnection>>,
+  query: string,
+  filters: SqlFilters,
+): Promise<QueryTable> {
+  const statement = await connection.prepare(query);
+  try {
+    return await statement.query(...filters.parameters) as QueryTable;
+  } finally {
+    await statement.close();
+  }
 }
 
 function tableValue(
@@ -207,9 +268,9 @@ export async function queryFilterOptions(): Promise<FilterOptions> {
 export async function querySubfieldMetrics(
   filters: FilterState,
 ): Promise<MetricRow[]> {
-  const whereClause = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
   const connection = await getDatabaseConnection();
-  const result = await connection.query(`
+  const result = await queryWithFilters(connection, `
     SELECT
       subfield,
       macro_cluster,
@@ -217,12 +278,15 @@ export async function querySubfieldMetrics(
       SUM(female_count) AS female_count,
       SUM(male_count) AS male_count,
       SUM(non_binary_count) AS non_binary_count,
-      SUM(unknown_count) AS unknown_count
+      SUM(unknown_count) AS unknown_count,
+      100.0 * SUM(female_count)
+        / NULLIF(SUM(female_count) + SUM(male_count), 0) AS female_pct,
+      100.0 * SUM(unknown_count) / NULLIF(SUM(author_count), 0) AS unknown_pct
     FROM ${AUTHOR_CHART_SUMMARY_TABLE}
-    WHERE ${whereClause}
+    WHERE ${sqlFilters.whereClause}
     GROUP BY subfield, macro_cluster
     ORDER BY subfield
-  `);
+  `, sqlFilters);
 
   return Array.from({ length: result.numRows }, (_, rowIndex) => {
     const totalAuthors = numericValue(result, "total_authors", rowIndex);
@@ -234,17 +298,14 @@ export async function querySubfieldMetrics(
       total_authors: totalAuthors,
       known_authors: femaleCount + maleCount,
       female_count: femaleCount,
-      female_pct: percentage(femaleCount, femaleCount + maleCount),
+      female_pct: numericValue(result, "female_pct", rowIndex),
       female_total_pct: percentage(femaleCount, totalAuthors),
       male_pct: percentage(maleCount, totalAuthors),
       non_binary_pct: percentage(
         numericValue(result, "non_binary_count", rowIndex),
         totalAuthors,
       ),
-      unknown_pct: percentage(
-        numericValue(result, "unknown_count", rowIndex),
-        totalAuthors,
-      ),
+      unknown_pct: numericValue(result, "unknown_pct", rowIndex),
     };
   });
 }
@@ -252,9 +313,9 @@ export async function querySubfieldMetrics(
 export async function queryPipelineDropoff(
   filters: FilterState,
 ): Promise<PipelineDropoffRow[]> {
-  const whereClause = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
   const connection = await getDatabaseConnection();
-  const result = await connection.query(`
+  const result = await queryWithFilters(connection, `
     WITH role_metrics AS (
       SELECT
         subfield,
@@ -263,7 +324,7 @@ export async function queryPipelineDropoff(
         SUM(first_female) AS first_female,
         SUM(last_female) AS last_female
       FROM ${AUTHOR_CHART_SUMMARY_TABLE}
-      WHERE ${whereClause}
+      WHERE ${sqlFilters.whereClause}
       GROUP BY subfield
     )
     SELECT
@@ -276,7 +337,7 @@ export async function queryPipelineDropoff(
       last_known_authors
     FROM role_metrics
     ORDER BY subfield
-  `);
+  `, sqlFilters);
 
   return Array.from({ length: result.numRows }, (_, rowIndex) => ({
     subfield: stringValue(result, "subfield", rowIndex),
@@ -288,24 +349,142 @@ export async function queryPipelineDropoff(
   }));
 }
 
+export async function queryStoryCanvasData(
+  confidenceGate: 0.9 | 0.95,
+): Promise<StoryCanvasData> {
+  const connection = await getDatabaseConnection();
+  const [coverageResult, pipelineResult, paperResult] = await Promise.all([
+    connection.query(`
+      SELECT
+        subfield,
+        macro_cluster,
+        COUNT(*) AS total_authors,
+        COUNT(*) FILTER (
+          WHERE gender_confidence >= ${confidenceGate}
+            AND gender IN ('female', 'male')
+        ) AS known_authors,
+        COUNT(*) FILTER (
+          WHERE gender_confidence >= ${confidenceGate}
+            AND gender = 'female'
+        ) AS female_authors
+      FROM ${AUTHORS_TABLE}
+      WHERE publication_year >= ${MIN_PUBLICATION_YEAR}
+      GROUP BY subfield, macro_cluster
+      ORDER BY subfield
+    `),
+    connection.query(`
+      WITH role_metrics AS (
+        SELECT
+          subfield,
+          COUNT(*) FILTER (
+            WHERE author_order = 'first'
+              AND gender_confidence >= ${confidenceGate}
+              AND gender IN ('female', 'male')
+          ) AS first_known_authors,
+          COUNT(*) FILTER (
+            WHERE author_order = 'last'
+              AND gender_confidence >= ${confidenceGate}
+              AND gender IN ('female', 'male')
+          ) AS last_known_authors,
+          COUNT(*) FILTER (
+            WHERE author_order = 'first'
+              AND gender_confidence >= ${confidenceGate}
+              AND gender = 'female'
+          ) AS first_female,
+          COUNT(*) FILTER (
+            WHERE author_order = 'last'
+              AND gender_confidence >= ${confidenceGate}
+              AND gender = 'female'
+          ) AS last_female
+        FROM ${AUTHORS_TABLE}
+        WHERE publication_year >= ${MIN_PUBLICATION_YEAR}
+        GROUP BY subfield
+      )
+      SELECT
+        subfield,
+        first_female * 1.0 / NULLIF(first_known_authors, 0) AS p_first,
+        last_female * 1.0 / NULLIF(last_known_authors, 0) AS p_last,
+        first_female * 1.0 / NULLIF(first_known_authors, 0)
+          - last_female * 1.0 / NULLIF(last_known_authors, 0) AS delta,
+        first_known_authors,
+        last_known_authors
+      FROM role_metrics
+      ORDER BY subfield
+    `),
+    connection.query(`
+      WITH public_papers AS (
+        SELECT
+          paper_id,
+          subfield,
+          publication_year,
+          MODE(country_code) FILTER (
+            WHERE country_code <> 'UNKNOWN'
+          ) AS country_code,
+          ROW_NUMBER() OVER (
+            PARTITION BY subfield
+            ORDER BY paper_id
+          ) AS row_number
+        FROM ${AUTHORS_TABLE}
+        WHERE publication_year >= ${MIN_PUBLICATION_YEAR}
+        GROUP BY paper_id, subfield, publication_year
+      )
+      SELECT paper_id, subfield, publication_year, country_code
+      FROM public_papers
+      WHERE row_number = 1
+      ORDER BY subfield
+    `),
+  ]);
+
+  const coverage = Array.from({ length: coverageResult.numRows }, (_, rowIndex) => {
+    const totalAuthors = numericValue(coverageResult, "total_authors", rowIndex);
+    const knownAuthors = numericValue(coverageResult, "known_authors", rowIndex);
+    const femaleAuthors = numericValue(coverageResult, "female_authors", rowIndex);
+    return {
+      subfield: stringValue(coverageResult, "subfield", rowIndex),
+      macro_cluster: stringValue(coverageResult, "macro_cluster", rowIndex),
+      total_authors: totalAuthors,
+      known_authors: knownAuthors,
+      female_pct: percentage(femaleAuthors, knownAuthors),
+      unknown_pct: percentage(totalAuthors - knownAuthors, totalAuthors),
+    };
+  });
+  const pipeline = Array.from({ length: pipelineResult.numRows }, (_, rowIndex) => ({
+    subfield: stringValue(pipelineResult, "subfield", rowIndex),
+    p_first: nullableNumericValue(pipelineResult, "p_first", rowIndex),
+    p_last: nullableNumericValue(pipelineResult, "p_last", rowIndex),
+    delta: nullableNumericValue(pipelineResult, "delta", rowIndex),
+    p_value: null,
+    first_known_authors: numericValue(pipelineResult, "first_known_authors", rowIndex),
+    last_known_authors: numericValue(pipelineResult, "last_known_authors", rowIndex),
+  }));
+  const papers = Array.from({ length: paperResult.numRows }, (_, rowIndex) => ({
+    paper_id: stringValue(paperResult, "paper_id", rowIndex),
+    subfield: stringValue(paperResult, "subfield", rowIndex),
+    publication_year: numericValue(paperResult, "publication_year", rowIndex),
+    country_code: stringValue(paperResult, "country_code", rowIndex) || "Not recorded",
+  }));
+
+  return { coverage, pipeline, papers };
+}
+
 export async function queryCountryMetrics(
   filters: FilterState,
 ): Promise<CountryMetricRow[]> {
-  const whereClause = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
   const connection = await getDatabaseConnection();
-  const result = await connection.query(`
+  const result = await queryWithFilters(connection, `
     SELECT
       country_code,
       SUM(author_count) AS total_authors,
       SUM(female_count) AS female_count,
       SUM(male_count) AS male_count
     FROM ${AUTHOR_CHART_SUMMARY_TABLE}
-    WHERE ${whereClause}
+    WHERE ${sqlFilters.whereClause}
       AND country_code <> 'UNKNOWN'
       AND length(country_code) = 2
     GROUP BY country_code
     ORDER BY total_authors DESC, country_code
-  `);
+  `, sqlFilters);
 
   return Array.from({ length: result.numRows }, (_, rowIndex) => {
     const femaleCount = numericValue(result, "female_count", rowIndex);
@@ -319,93 +498,178 @@ export async function queryCountryMetrics(
   });
 }
 
-export async function queryPaperBrowserRows(
-  filters: FilterState,
-): Promise<PaperBrowserRow[]> {
-  const whereClause = buildAuthorWhereClause(filters, "authors");
+export async function queryCountryGlobeMetrics(): Promise<CountryGlobeMetric[]> {
   const connection = await getDatabaseConnection();
   const result = await connection.query(`
+    SELECT
+      country_code,
+      COUNT(DISTINCT paper_id) AS paper_count,
+      100.0 * COUNT(*) FILTER (
+        WHERE gender_confidence >= ${COUNTRY_CONFIDENCE_GATE}
+          AND gender IN ('female', 'male', 'non_binary')
+      ) / NULLIF(COUNT(*), 0) AS coverage_pct
+    FROM ${AUTHORS_TABLE}
+    WHERE publication_year >= ${MIN_PUBLICATION_YEAR}
+      AND country_code <> 'UNKNOWN'
+      AND length(country_code) = 2
+    GROUP BY country_code
+    ORDER BY country_code
+  `);
+
+  return Array.from({ length: result.numRows }, (_, rowIndex) => ({
+    country_code: stringValue(result, "country_code", rowIndex),
+    paper_count: numericValue(result, "paper_count", rowIndex),
+    coverage_pct: numericValue(result, "coverage_pct", rowIndex),
+  }));
+}
+
+export async function queryCountrySeniority(
+  countryCode: string,
+): Promise<CountrySeniorityMetric> {
+  if (!/^[A-Z]{2}$/.test(countryCode)) {
+    throw new RangeError(`Invalid country code: ${countryCode}`);
+  }
+  const connection = await getDatabaseConnection();
+  const statement = await connection.prepare(`
+    SELECT
+      COUNT(*) FILTER (WHERE author_order = 'first') AS first_count,
+      COUNT(*) FILTER (WHERE author_order = 'last') AS last_count,
+      100.0 * COUNT(*) FILTER (
+        WHERE author_order = 'first'
+          AND gender_confidence >= ${COUNTRY_CONFIDENCE_GATE}
+          AND gender = 'female'
+      ) / NULLIF(COUNT(*) FILTER (
+        WHERE author_order = 'first'
+          AND gender_confidence >= ${COUNTRY_CONFIDENCE_GATE}
+          AND gender IN ('female', 'male')
+      ), 0) AS first_female_pct,
+      100.0 * COUNT(*) FILTER (
+        WHERE author_order = 'last'
+          AND gender_confidence >= ${COUNTRY_CONFIDENCE_GATE}
+          AND gender = 'female'
+      ) / NULLIF(COUNT(*) FILTER (
+        WHERE author_order = 'last'
+          AND gender_confidence >= ${COUNTRY_CONFIDENCE_GATE}
+          AND gender IN ('female', 'male')
+      ), 0) AS last_female_pct
+    FROM ${AUTHORS_TABLE}
+    WHERE country_code = ?
+      AND publication_year >= ${MIN_PUBLICATION_YEAR}
+  `);
+  let result: QueryTable;
+  try {
+    result = await statement.query(countryCode) as QueryTable;
+  } finally {
+    await statement.close();
+  }
+  return {
+    first_count: numericValue(result, "first_count", 0),
+    last_count: numericValue(result, "last_count", 0),
+    first_female_pct: numericValue(result, "first_female_pct", 0),
+    last_female_pct: numericValue(result, "last_female_pct", 0),
+  };
+}
+
+export async function queryCountrySubfields(
+  countryCode: string,
+): Promise<CountrySubfieldMetric[]> {
+  if (!/^[A-Z]{2}$/.test(countryCode)) {
+    throw new RangeError(`Invalid country code: ${countryCode}`);
+  }
+  const connection = await getDatabaseConnection();
+  const statement = await connection.prepare(`
+    SELECT subfield, COUNT(*) AS author_count
+    FROM ${AUTHORS_TABLE}
+    WHERE country_code = ?
+      AND publication_year >= ${MIN_PUBLICATION_YEAR}
+    GROUP BY subfield
+    ORDER BY author_count DESC, subfield
+    LIMIT 4
+  `);
+  let result: QueryTable;
+  try {
+    result = await statement.query(countryCode) as QueryTable;
+  } finally {
+    await statement.close();
+  }
+  return Array.from({ length: result.numRows }, (_, rowIndex) => ({
+    subfield: stringValue(result, "subfield", rowIndex),
+    author_count: numericValue(result, "author_count", rowIndex),
+  }));
+}
+
+export async function queryFilteredPapers(
+  filters: FilterState,
+): Promise<PaperBrowserRow[]> {
+  const sqlFilters = buildAuthorWhereClause(filters, "authors");
+  const connection = await getDatabaseConnection();
+  const result = await queryWithFilters(connection, `
     WITH selected_authors AS (
       SELECT
         authors.paper_id,
         authors.subfield,
         authors.publication_year,
-        authors.full_name,
-        authors.author_order,
         authors.country_code
       FROM ${AUTHORS_TABLE} AS authors
-      WHERE ${whereClause}
+      WHERE ${sqlFilters.whereClause}
     )
     SELECT
-      papers.title AS paper_title,
-      papers.subfield,
-      selected_authors.publication_year,
-      MAX(selected_authors.full_name)
-        FILTER (WHERE selected_authors.author_order IN ('first', 'sole')) AS first_author,
-      MAX(selected_authors.full_name)
-        FILTER (WHERE selected_authors.author_order IN ('last', 'sole')) AS senior_author,
-      MAX(selected_authors.country_code)
-        FILTER (WHERE selected_authors.author_order IN ('last', 'sole')) AS country_code,
-      papers.arxiv_url
+      papers.paper_id,
+      MIN(papers.title) AS paper_title,
+      MODE(selected_authors.subfield) AS subfield,
+      MODE(selected_authors.publication_year) AS publication_year,
+      COALESCE(
+        MODE(selected_authors.country_code) FILTER (
+          WHERE selected_authors.country_code <> 'UNKNOWN'
+            AND selected_authors.country_code IS NOT NULL
+        ),
+        'UNKNOWN'
+      ) AS country_code,
+      MIN(papers.arxiv_url) AS arxiv_url
     FROM selected_authors
     INNER JOIN ${PAPERS_TABLE} AS papers
       ON selected_authors.paper_id = papers.paper_id
       AND selected_authors.subfield = papers.subfield
     GROUP BY
-      selected_authors.paper_id,
-      papers.title,
-      papers.subfield,
-      selected_authors.publication_year,
-      papers.arxiv_url
-    ORDER BY selected_authors.publication_year DESC, papers.title
-  `);
+      papers.paper_id
+    ORDER BY publication_year DESC, paper_title
+  `, sqlFilters);
 
   return Array.from({ length: result.numRows }, (_, rowIndex) => ({
+    paper_id: stringValue(result, "paper_id", rowIndex),
     paper_title: stringValue(result, "paper_title", rowIndex),
     subfield: stringValue(result, "subfield", rowIndex),
     publication_year: numericValue(result, "publication_year", rowIndex),
-    first_author: stringValue(result, "first_author", rowIndex),
-    senior_author: stringValue(result, "senior_author", rowIndex),
     country_code: stringValue(result, "country_code", rowIndex),
     arxiv_url: stringValue(result, "arxiv_url", rowIndex),
   }));
 }
 
+export const queryPaperBrowserRows = queryFilteredPapers;
+
 function csvCell(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
   }
-  const text = String(value);
+  let text = String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export async function exportFilteredDataCSV(
   filters: FilterState,
-): Promise<Blob> {
-  const whereClause = buildAuthorWhereClause(filters, "authors");
-  const connection = await getDatabaseConnection();
-  const result = await connection.query(`
-    SELECT
-      authors.*,
-      papers.title AS paper_title,
-      papers.primary_category,
-      papers.publication_date,
-      papers.arxiv_url,
-      papers.total_authors AS paper_total_authors
-    FROM ${AUTHORS_TABLE} AS authors
-    INNER JOIN ${PAPERS_TABLE} AS papers
-      ON authors.paper_id = papers.paper_id
-      AND authors.subfield = papers.subfield
-    WHERE ${whereClause}
-    ORDER BY authors.paper_id, authors.author_order, authors.full_name
-  `);
-
-  const headers = result.schema.fields.map((field) => field.name);
-  const rows = Array.from({ length: result.numRows }, (_, rowIndex) =>
-    result.schema.fields
-      .map((field) => csvCell(tableValue(result, field.name, rowIndex)))
-      .join(","),
-  );
-  const csv = [headers.map(csvCell).join(","), ...rows].join("\r\n");
-  return new Blob([csv], { type: "text/csv;charset=utf-8" });
+): Promise<string> {
+  const rows = await queryFilteredPapers(filters);
+  const fields: Array<keyof PaperBrowserRow> = [
+    "paper_id",
+    "paper_title",
+    "subfield",
+    "publication_year",
+    "country_code",
+    "arxiv_url",
+  ];
+  return [
+    fields.map(csvCell).join(","),
+    ...rows.map((row) => fields.map((field) => csvCell(row[field])).join(",")),
+  ].join("\r\n");
 }

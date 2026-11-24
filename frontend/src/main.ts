@@ -1,10 +1,13 @@
 import "./style.css";
-import { databaseConnection } from "./db/duckdb";
+import { prewarmDuckDB } from "./db/duckdb";
 import {
   exportFilteredDataCSV,
+  queryCountryGlobeMetrics,
   queryCountryMetrics,
+  queryCountrySeniority,
+  queryCountrySubfields,
+  queryFilteredPapers,
   queryFilterOptions,
-  queryPaperBrowserRows,
   queryPipelineDropoff,
   querySubfieldMetrics,
   type FilterOptions,
@@ -12,15 +15,76 @@ import {
 } from "./db/queries";
 import { Charts } from "./components/Charts";
 import { DataTable } from "./components/DataTable";
-import { FilterSidebar } from "./components/FilterSidebar";
+import { CountryDossier } from "./components/CountryDossier";
+import { EMPTY_SELECTION, FilterSidebar } from "./components/FilterSidebar";
+import { MethodologyReceipt } from "./components/MethodologyReceipt";
+import { GlobeBeat } from "./story/globeBeat";
+import { initializeLegendAndDrawer } from "./story/legendAndDrawer";
+import { initializeScrollEngine } from "./story/scrollEngine";
+import { UnitCanvas } from "./story/unitCanvas";
 
 const status = document.querySelector<HTMLElement>("#database-status");
 const filterContainer = document.querySelector<HTMLElement>("#filter-sidebar");
 const charts = new Charts();
+const unitCanvas = new UnitCanvas();
+const receiptElement = document.querySelector<HTMLElement>("#methodology-receipt");
+if (!receiptElement) throw new Error("Missing methodology receipt");
+const receipt = new MethodologyReceipt(receiptElement, showError);
+let sidebar: FilterSidebar | undefined;
+let globe: GlobeBeat | undefined;
+let dossierRequest = 0;
+let filterOptions: FilterOptions | undefined;
+const dossierElement = document.querySelector<HTMLElement>("#country-dossier");
+if (!dossierElement) throw new Error("Missing required country dossier element");
+const countryDossier = new CountryDossier(
+  dossierElement,
+  () => globe?.clearSelection(),
+  (countryCode) => {
+    if (!sidebar) throw new Error("Country filters are not ready yet");
+    sidebar.setCountryFilter(countryCode);
+    const explorer = document.querySelector<HTMLElement>("#explorer");
+    if (!explorer) throw new Error("Missing Beat 06 explorer section");
+    explorer.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  },
+);
+globe = new GlobeBeat((countryCode, countryName) => {
+  const request = ++dossierRequest;
+  countryDossier.show(
+    countryCode,
+    countryName,
+    unitCanvas.getCountryDossier(countryCode),
+  );
+  void Promise.all([
+    queryCountrySeniority(countryCode),
+    queryCountrySubfields(countryCode),
+  ]).then(([seniority, subfields]) => {
+    countryDossier.setDetails(countryCode, seniority, subfields);
+  }).catch((error: unknown) => {
+    if (request !== dossierRequest) return;
+    console.error(`Could not load the ${countryCode} country dossier.`, error);
+    countryDossier.setDetailError(
+      countryCode,
+      "Could not load detailed metrics. See the console for details.",
+    );
+  });
+});
+initializeScrollEngine((state) => {
+  unitCanvas.setScrollState(state);
+  globe?.setScrollState(state);
+});
+initializeLegendAndDrawer((visible) => {
+  charts.setUnknownCoverageVisible(visible);
+  unitCanvas.setUnknownCoverageVisible(visible);
+  globe?.setUnknownCoverageVisible(visible);
+});
 const table = new DataTable("#paper-table", async () => {
   if (!filters) return;
   const csv = await exportFilteredDataCSV(filters);
-  const url = URL.createObjectURL(csv);
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = "gendered-ai-research-filtered.csv";
@@ -31,6 +95,7 @@ const table = new DataTable("#paper-table", async () => {
 
 let filters: FilterState | undefined;
 let refreshSequence = 0;
+const confidenceControl = document.querySelector<HTMLSelectElement>("#confidence-gate");
 
 if (!status || !filterContainer) {
   throw new Error("Missing required dashboard elements");
@@ -42,20 +107,99 @@ function showError(error: unknown): void {
   status!.classList.add("status-error");
 }
 
+function currentConfidenceGate(): string {
+  return confidenceControl?.value ?? "0.95";
+}
+
+function readSharedState(options: FilterOptions): {
+  filters: FilterState;
+  confidenceGate: string;
+} {
+  const defaults: FilterState = {
+    macroClusters: [],
+    subfields: [],
+    countries: [],
+    academicCohorts: [],
+    genders: [],
+    yearRange: [...options.yearRange],
+  };
+  const hash = window.location.hash;
+  if (!hash.startsWith("#view?")) {
+    return { filters: defaults, confidenceGate: "0.95" };
+  }
+
+  const parameters = new URLSearchParams(hash.slice("#view?".length));
+  const readValues = (
+    key: string,
+    allowed: string[],
+  ): string[] => {
+    const values = parameters.getAll(key);
+    if (values.includes("__none__")) return [EMPTY_SELECTION];
+    return [...new Set(values.filter((value) => allowed.includes(value)))];
+  };
+  const parseYear = (key: string, fallback: number): number => {
+    const value = Number(parameters.get(key));
+    return Number.isSafeInteger(value) ? value : fallback;
+  };
+  const minimum = options.yearRange[0];
+  const maximum = options.yearRange[1];
+  const from = Math.max(minimum, Math.min(maximum, parseYear("from", minimum)));
+  const to = Math.max(from, Math.min(maximum, parseYear("to", maximum)));
+  const gate = parameters.get("gate");
+
+  return {
+    filters: {
+      macroClusters: readValues("cluster", options.macroClusters),
+      subfields: readValues("subfield", options.subfields),
+      countries: readValues("country", options.countries),
+      academicCohorts: readValues("cohort", options.academicCohorts),
+      genders: readValues("gender", options.genders),
+      yearRange: [from, to],
+    },
+    confidenceGate: gate === "0.90" || gate === "pronouns-only" ? gate : "0.95",
+  };
+}
+
+function writeSharedState(nextFilters: FilterState): void {
+  const parameters = new URLSearchParams();
+  const selections: Array<[string, string[]]> = [
+    ["cluster", nextFilters.macroClusters],
+    ["subfield", nextFilters.subfields],
+    ["country", nextFilters.countries],
+    ["cohort", nextFilters.academicCohorts],
+    ["gender", nextFilters.genders],
+  ];
+  for (const [key, values] of selections) {
+    for (const value of values) {
+      parameters.append(key, value === EMPTY_SELECTION ? "__none__" : value);
+    }
+  }
+  parameters.set("from", String(nextFilters.yearRange[0]));
+  parameters.set("to", String(nextFilters.yearRange[1]));
+  parameters.set("gate", currentConfidenceGate());
+  const url = `${window.location.pathname}${window.location.search}#view?${parameters}`;
+  if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== url) {
+    window.history.replaceState(null, "", url);
+  }
+}
+
 async function refreshDashboard(nextFilters: FilterState): Promise<void> {
   filters = nextFilters;
+  writeSharedState(nextFilters);
   const sequence = ++refreshSequence;
   status!.textContent = "Updating results…";
   status!.classList.remove("status-error");
 
   try {
+    const queryStart = performance.now();
     const [metrics, dropoff, countries, paperRows] = await Promise.all([
       querySubfieldMetrics(nextFilters),
       queryPipelineDropoff(nextFilters),
       queryCountryMetrics(nextFilters),
-      queryPaperBrowserRows(nextFilters),
+      queryFilteredPapers(nextFilters),
     ]);
     if (sequence !== refreshSequence) return;
+    receipt.setQueryLatency(performance.now() - queryStart);
     charts.render(metrics, dropoff, countries);
     await table.setData(paperRows);
     status!.textContent = `${paperRows.length.toLocaleString()} papers in the current selection.`;
@@ -66,15 +210,71 @@ async function refreshDashboard(nextFilters: FilterState): Promise<void> {
 
 async function initialize(): Promise<void> {
   try {
-    await databaseConnection;
-    const options: FilterOptions = await queryFilterOptions();
-    const sidebar = new FilterSidebar(filterContainer!, options, refreshDashboard);
+    await prewarmDuckDB();
+    const summary = await unitCanvas.load();
+    receipt.render(summary, undefined);
+    const [options, globeMetrics]: [FilterOptions, Awaited<ReturnType<typeof queryCountryGlobeMetrics>>] =
+      await Promise.all([queryFilterOptions(), queryCountryGlobeMetrics()]);
+    filterOptions = options;
+    globe?.setMetrics(globeMetrics);
+    const shared = readSharedState(options);
+    if (confidenceControl) {
+      confidenceControl.value = shared.confidenceGate;
+      if (shared.confidenceGate !== "0.95") {
+        confidenceControl.dispatchEvent(new Event("change"));
+      }
+    }
+    sidebar = new FilterSidebar(filterContainer!, options, refreshDashboard, shared.filters);
     filters = sidebar.getState();
     await refreshDashboard(filters);
   } catch (error) {
     showError(error);
   }
 }
+
+confidenceControl?.addEventListener("change", () => {
+  if (filters) writeSharedState(filters);
+});
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  'a[href="#story"], a[href="#explorer"]',
+)) {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    const target = document.querySelector<HTMLElement>(link.getAttribute("href")!);
+    if (!target) return;
+    document.body.classList.toggle("explorer-visible", target.id === "explorer");
+    target?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  });
+}
+
+let navigationScrollTimer = 0;
+window.addEventListener("scroll", () => {
+  window.clearTimeout(navigationScrollTimer);
+  navigationScrollTimer = window.setTimeout(() => {
+    const explorer = document.querySelector<HTMLElement>("#explorer");
+    if (explorer) {
+      document.body.classList.toggle(
+        "explorer-visible",
+        explorer.getBoundingClientRect().top < window.innerHeight * 0.5,
+      );
+    }
+  }, 100);
+}, { passive: true });
+
+window.addEventListener("hashchange", () => {
+  if (!sidebar || !filterOptions) return;
+  const shared = readSharedState(filterOptions);
+  if (confidenceControl && confidenceControl.value !== shared.confidenceGate) {
+    confidenceControl.value = shared.confidenceGate;
+    confidenceControl.dispatchEvent(new Event("change"));
+  }
+  sidebar.setState(shared.filters);
+});
 
 for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
   tab.addEventListener("click", () => {
