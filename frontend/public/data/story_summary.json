@@ -4,15 +4,15 @@
       "start": "2020-01-01",
       "end": "present"
     },
-    "total_papers": 7505,
-    "total_authors": 42869,
-    "overall_unknown_pct": 62.767968,
-    "overall_unknown_rate": 0.6276796800000001,
+    "total_papers": 8291,
+    "total_authors": 47474,
+    "overall_unknown_pct": 62.710115,
+    "overall_unknown_rate": 0.62710115,
     "gender_confidence_gate": 0.95,
     "gender_confidence_gate_p": 0.95,
     "parquet_file_sizes": {
-      "authors_enriched": 673825,
-      "papers": 538945
+      "authors_enriched": 742958,
+      "papers": 594128
     }
   },
   "coverageBySubfield": [
@@ -28,11 +28,11 @@
     {
       "subfield": "ai_governance_policy",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 10.315789,
-      "male_pct": 27.368421,
-      "unknown_pct": 62.315789,
-      "known_count": 179,
-      "total_count": 475
+      "female_pct": 12.583519,
+      "male_pct": 31.737194,
+      "unknown_pct": 55.679287,
+      "known_count": 398,
+      "total_count": 898
     },
     {
       "subfield": "ai_governance_policy_auditing",
@@ -55,38 +55,38 @@
     {
       "subfield": "core_theory_statistical_optimization",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 5.324675,
-      "male_pct": 36.103896,
-      "unknown_pct": 58.571429,
-      "known_count": 319,
-      "total_count": 770
+      "female_pct": 5.204461,
+      "male_pct": 35.068154,
+      "unknown_pct": 59.727385,
+      "known_count": 325,
+      "total_count": 807
     },
     {
       "subfield": "cybersecurity_ai",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 6.896552,
-      "male_pct": 21.674877,
-      "unknown_pct": 71.428571,
-      "known_count": 58,
-      "total_count": 203
+      "female_pct": 6.079027,
+      "male_pct": 17.325228,
+      "unknown_pct": 76.595745,
+      "known_count": 77,
+      "total_count": 329
     },
     {
       "subfield": "hardware_systems",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 6.102212,
-      "male_pct": 30.053394,
-      "unknown_pct": 63.844394,
-      "known_count": 474,
-      "total_count": 1311
+      "female_pct": 5.818354,
+      "male_pct": 30.700095,
+      "unknown_pct": 63.481552,
+      "known_count": 772,
+      "total_count": 2114
     },
     {
       "subfield": "healthcare_ai",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 9.544335,
-      "male_pct": 25.800493,
-      "unknown_pct": 64.655172,
-      "known_count": 574,
-      "total_count": 1624
+      "female_pct": 10.943125,
+      "male_pct": 30.633549,
+      "unknown_pct": 58.423326,
+      "known_count": 1155,
+      "total_count": 2778
     },
     {
       "subfield": "healthcare_biomedical_ai",
@@ -100,11 +100,11 @@
     {
       "subfield": "human_ai_interaction_edtech",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 13.044508,
-      "male_pct": 30.374053,
-      "unknown_pct": 56.581439,
-      "known_count": 1834,
-      "total_count": 4224
+      "female_pct": 12.815925,
+      "male_pct": 30.462984,
+      "unknown_pct": 56.721091,
+      "known_count": 1935,
+      "total_count": 4471
     },
     {
       "subfield": "multicultural_ai_value_alignment",
@@ -118,11 +118,11 @@
     {
       "subfield": "multicultural_alignment",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 23.580786,
-      "male_pct": 28.384279,
-      "unknown_pct": 48.034934,
-      "known_count": 119,
-      "total_count": 229
+      "female_pct": 23.305085,
+      "male_pct": 28.389831,
+      "unknown_pct": 48.305085,
+      "known_count": 122,
+      "total_count": 236
     },
     {
       "subfield": "multilingual_low_resource_nlp",
@@ -136,29 +136,29 @@
     {
       "subfield": "multilingual_nlp",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 14.134276,
-      "male_pct": 33.038869,
-      "unknown_pct": 52.826855,
-      "known_count": 267,
-      "total_count": 566
+      "female_pct": 14.556213,
+      "male_pct": 33.254438,
+      "unknown_pct": 52.189349,
+      "known_count": 404,
+      "total_count": 845
     },
     {
       "subfield": "pretraining_foundations_architectures",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 5.845835,
-      "male_pct": 29.229177,
-      "unknown_pct": 64.924987,
-      "known_count": 1356,
-      "total_count": 3866
+      "female_pct": 5.856408,
+      "male_pct": 29.453565,
+      "unknown_pct": 64.690027,
+      "known_count": 1441,
+      "total_count": 4081
     },
     {
       "subfield": "robotics_kinematics",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 3.973214,
-      "male_pct": 17.946429,
-      "unknown_pct": 78.080357,
-      "known_count": 491,
-      "total_count": 2240
+      "female_pct": 3.74424,
+      "male_pct": 17.770737,
+      "unknown_pct": 78.485023,
+      "known_count": 747,
+      "total_count": 3472
     },
     {
       "subfield": "robotics_kinematics_embodied_control",
@@ -172,11 +172,11 @@
     {
       "subfield": "technical_safety_interp",
       "macro_cluster": "methodological_bridge",
-      "female_pct": 11.057108,
-      "male_pct": 33.778858,
-      "unknown_pct": 55.164034,
-      "known_count": 369,
-      "total_count": 823
+      "female_pct": 11.160221,
+      "male_pct": 33.701657,
+      "unknown_pct": 55.138122,
+      "known_count": 406,
+      "total_count": 905
     },
     {
       "subfield": "technical_safety_mechanistic_interpretability",
@@ -190,120 +190,120 @@
   ],
   "segregation": {
     "macro_cluster_averages": {
-      "applied_socio_technical": 28.654405,
-      "core_infrastructure": 15.090329,
-      "rate_difference": 13.564075
+      "applied_socio_technical": 19.140625,
+      "core_infrastructure": 16.82243,
+      "rate_difference": 2.318195
     },
     "chi_square_tests": [
       {
         "author_order": "first",
-        "chi2_statistic": 78.51634334765558,
-        "p_value": 9.80069709609587e-13,
+        "chi2_statistic": 4.097388233449217,
+        "p_value": 0.9428466837034916,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       },
       {
         "author_order": "last",
-        "chi2_statistic": 69.67738390164291,
-        "p_value": 5.11737455474499e-11,
+        "chi2_statistic": 18.435614848618457,
+        "p_value": 0.04804520655891422,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       }
     ],
     "contrast": {
-      "z_statistic": 7.243960486713268,
-      "p_value": 4.357684245249216e-13,
-      "applied_known_first_authors": 1033,
-      "core_known_first_authors": 941
+      "z_statistic": 0.6502583728798857,
+      "p_value": 0.5155253410297571,
+      "applied_known_first_authors": 256,
+      "core_known_first_authors": 214
     }
   },
   "pipelineDropoff": [
     {
-      "subfield": "ai_cybersecurity_adversarial_attacks",
-      "p_first": 0.13740458015267176,
-      "p_last": 0.18787878787878787,
-      "delta": -0.050474207726116105,
-      "p_value": 0.2458438533298912,
-      "cohort_notes": "<15%"
-    },
-    {
-      "subfield": "ai_governance_policy_auditing",
-      "p_first": 0.31690140845070425,
-      "p_last": 0.3072289156626506,
-      "delta": 0.009672492788053655,
-      "p_value": 0.8550433531986183,
+      "subfield": "ai_governance_policy",
+      "p_first": 0.18181818181818182,
+      "p_last": 0.3050847457627119,
+      "delta": -0.12326656394453006,
+      "p_value": 0.10719565074583041,
       "cohort_notes": ">30%"
     },
     {
-      "subfield": "ai_systems_compilers_acceleration",
-      "p_first": 0.15625,
-      "p_last": 0.1691842900302115,
-      "delta": -0.012934290030211487,
-      "p_value": 0.6743653522380746,
-      "cohort_notes": "<15%"
-    },
-    {
       "subfield": "core_theory_statistical_optimization",
-      "p_first": 0.07407407407407407,
-      "p_last": 0.15151515151515152,
-      "delta": -0.07744107744107745,
-      "p_value": 0.10737061629397239,
+      "p_first": 0.0,
+      "p_last": 0.25,
+      "delta": -0.25,
+      "p_value": 0.28504940740261275,
       "cohort_notes": "<15%"
     },
     {
-      "subfield": "healthcare_biomedical_ai",
-      "p_first": 0.21897810218978103,
-      "p_last": 0.22922636103151864,
-      "delta": -0.010248258841737606,
-      "p_value": 0.7609833627495737,
+      "subfield": "cybersecurity_ai",
+      "p_first": 0.2222222222222222,
+      "p_last": 0.3,
+      "delta": -0.07777777777777778,
+      "p_value": 0.7006681033500218,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "hardware_systems",
+      "p_first": 0.1702127659574468,
+      "p_last": 0.14150943396226415,
+      "delta": 0.028703331995182657,
+      "p_value": 0.5756096397379468,
+      "cohort_notes": "<15%"
+    },
+    {
+      "subfield": "healthcare_ai",
+      "p_first": 0.20168067226890757,
+      "p_last": 0.20161290322580644,
+      "delta": 6.776904310112908e-05,
+      "p_value": 0.9989498294271228,
       "cohort_notes": ">25%"
     },
     {
       "subfield": "human_ai_interaction_edtech",
-      "p_first": 0.3576388888888889,
-      "p_last": 0.29333333333333333,
-      "delta": 0.06430555555555556,
-      "p_value": 0.07881488083494012,
+      "p_first": 0.125,
+      "p_last": 0.2631578947368421,
+      "delta": -0.1381578947368421,
+      "p_value": 0.14998843980070098,
       "cohort_notes": ">35%"
     },
     {
-      "subfield": "multicultural_ai_value_alignment",
-      "p_first": 0.37209302325581395,
-      "p_last": 0.38596491228070173,
-      "delta": -0.013871889024887785,
-      "p_value": 0.8874844365404593,
+      "subfield": "multicultural_alignment",
+      "p_first": 0.0,
+      "p_last": 1.0,
+      "delta": -1.0,
+      "p_value": 0.04550026389635843,
       "cohort_notes": ">30%"
     },
     {
-      "subfield": "multilingual_low_resource_nlp",
-      "p_first": 0.2517482517482518,
-      "p_last": 0.2398921832884097,
-      "delta": 0.011856068459842078,
-      "p_value": 0.7261139036471336,
+      "subfield": "multilingual_nlp",
+      "p_first": 0.24324324324324326,
+      "p_last": 0.29545454545454547,
+      "delta": -0.05221130221130221,
+      "p_value": 0.5987104943926878,
       "cohort_notes": ">25%"
     },
     {
       "subfield": "pretraining_foundations_architectures",
-      "p_first": 0.15019762845849802,
-      "p_last": 0.15838509316770186,
-      "delta": -0.00818746470920384,
-      "p_value": 0.7875928497408521,
+      "p_first": 0.17857142857142858,
+      "p_last": 0.2222222222222222,
+      "delta": -0.043650793650793634,
+      "p_value": 0.6857812652417207,
       "cohort_notes": "<18%"
     },
     {
-      "subfield": "robotics_kinematics_embodied_control",
-      "p_first": 0.18181818181818182,
-      "p_last": 0.10759493670886076,
-      "delta": 0.07422324510932106,
-      "p_value": 0.014269002747351555,
+      "subfield": "robotics_kinematics",
+      "p_first": 0.16455696202531644,
+      "p_last": 0.16822429906542055,
+      "delta": -0.003667337040104107,
+      "p_value": 0.9471082849512009,
       "cohort_notes": "<15%"
     },
     {
-      "subfield": "technical_safety_mechanistic_interpretability",
-      "p_first": 0.19170984455958548,
-      "p_last": 0.2398190045248869,
-      "delta": -0.04810915996530141,
-      "p_value": 0.2364591738416722,
+      "subfield": "technical_safety_interp",
+      "p_first": 0.25,
+      "p_last": 0.15,
+      "delta": 0.1,
+      "p_value": 0.4512589741503419,
       "cohort_notes": "15%-22%"
     }
   ],
