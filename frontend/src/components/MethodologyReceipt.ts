@@ -31,51 +31,41 @@ export class MethodologyReceipt {
     this.container.replaceChildren();
     const heading = document.createElement("div");
     heading.className = "receipt-heading";
-    const title = document.createElement("div");
-    const eyebrow = document.createElement("p");
-    eyebrow.className = "eyebrow";
-    eyebrow.textContent = "METHOD NOTES · CLIENT-SIDE ANALYSIS";
     const h2 = document.createElement("h2");
     h2.id = "methodology-receipt-title";
-    h2.textContent = "METHODOLOGY — THE RECEIPT";
-    title.append(eyebrow, h2);
+    h2.textContent = "METHODOLOGY RECEIPT";
 
     const share = document.createElement("button");
     share.className = "button button-secondary";
     share.type = "button";
-    share.textContent = "SHARE VIEW LINK";
+    share.textContent = "Share view";
     share.addEventListener("click", () => {
       void this.copyShareLink();
     });
-    heading.append(title, share);
+    heading.append(h2, share);
 
     const details = document.createElement("dl");
     details.className = "receipt-ledger";
     details.append(
-      receiptRow("Corpus", `${summary.corpusMeta.total_papers.toLocaleString()} papers · ${summary.corpusMeta.total_authors.toLocaleString()} author records`),
       receiptRow("Classification gate", "P ≥ 0.95"),
-      receiptRow("Surname-based race profiling", "0 · not performed"),
-      receiptRow("Backend servers", "0 · browser-only processing"),
+      receiptRow("Surname race profiling", "0"),
+      receiptRow("Backend servers", "0"),
       receiptRow(
-        "Parquet datasets",
-        `Authors ${formatBytes(summary.corpusMeta.parquet_file_sizes.authors_enriched)} · Papers ${formatBytes(summary.corpusMeta.parquet_file_sizes.papers)}`,
+        "Parquet size",
+        `${formatBytes(summary.corpusMeta.parquet_file_sizes.authors_enriched)} authors · ${formatBytes(summary.corpusMeta.parquet_file_sizes.papers)} papers`,
       ),
     );
     const latencyRow = document.createElement("div");
-    latencyRow.className = "receipt-row";
+    latencyRow.className = "receipt-row receipt-row--latency";
     const latencyLabel = document.createElement("dt");
-    latencyLabel.textContent = "Latest filter-query batch";
+    latencyLabel.textContent = "Query latency";
     this.latencyValue.textContent = this.formatLatency(queryLatencyMs);
     latencyRow.append(latencyLabel, this.latencyValue);
     details.append(latencyRow);
 
-    const footer = document.createElement("p");
-    footer.className = "receipt-footnote";
-    footer.textContent =
-      "Gender labels are uncertain estimates, not identity claims. Public paper metadata only; no individual inferred gender is displayed.";
     this.shareStatus.className = "receipt-share-status";
     this.shareStatus.setAttribute("role", "status");
-    this.container.append(heading, details, footer, this.shareStatus);
+    this.container.append(heading, details, this.shareStatus);
   }
 
   setQueryLatency(queryLatencyMs: number): void {

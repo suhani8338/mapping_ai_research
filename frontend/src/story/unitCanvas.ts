@@ -24,13 +24,6 @@ interface Unit {
   vy: number;
 }
 
-interface PublicPaper {
-  paper_id: string;
-  subfield: string;
-  publication_year: number;
-  country_code: string;
-}
-
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
 
@@ -74,7 +67,7 @@ export class UnitCanvas {
   private storySummary: StorySummary | undefined;
   private assignments = new Map<string, Cluster>();
   private units = Array.from({ length: 112 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
-  private targets: Array<{ x: number; y: number; hollow: boolean }> = [];
+  private targets: Array<{ x: number; y: number; hollow: boolean; color: string }> = [];
   private beat = 0;
   private sceneProgress = 0;
   private reducedMotion = false;
@@ -83,7 +76,7 @@ export class UnitCanvas {
   private gateLoading = false;
   private animationFrame = 0;
   private querySequence = 0;
-  private dragging: { subfield: string; origin: Cluster } | undefined;
+  private dragging: { subfield: string; origin: Cluster; originClientX: number } | undefined;
   private canvasWidth = 0;
   private canvasHeight = 0;
 
@@ -114,9 +107,6 @@ export class UnitCanvas {
     this.svg.addEventListener("pointerdown", this.onPointerDown);
     this.svg.addEventListener("pointerup", this.onPointerUp);
     this.svg.addEventListener("pointercancel", this.onPointerCancel);
-    this.svg.addEventListener("pointerover", this.onPointerOver);
-    this.svg.addEventListener("pointermove", this.onPointerMove);
-    this.svg.addEventListener("pointerout", this.onPointerOut);
     this.svg.addEventListener("keydown", this.onKeyDown);
     this.gateControl.addEventListener("change", this.onGateChange);
     this.resize();
@@ -172,6 +162,7 @@ export class UnitCanvas {
     this.canvas.height = Math.round(bounds.height * ratio);
     this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.renderSvg();
+    this.updateTargets();
     this.requestDraw();
   }
 
@@ -202,45 +193,18 @@ export class UnitCanvas {
   private updateTargets(): void {
     const width = this.canvasWidth;
     const height = this.canvasHeight;
-    const metrics = this.data?.coverage ?? [];
     this.targets = this.units.map((_, index) => {
-      const lane = index % 2;
-      const row = Math.floor(index / 2);
-      const phase = (row * 37 + lane * 11) % 97;
-      let x = lane === 0 ? width * 0.075 : width * 0.925;
-      let y = height * (0.12 + ((row * 17) % 76) / 100);
-      let hollow = row % 5 === 0 || row % 7 === 0;
-
-      if (this.beat === 1) {
-        const angle = (phase / 97) * Math.PI * 2;
-        const radius = Math.min(width, height) * (0.12 + (row % 12) * 0.009);
-        x = width * 0.5 + Math.cos(angle) * radius;
-        y = height * 0.48 + Math.sin(angle) * radius * 0.72;
-        hollow = row % 4 === 0;
-      } else if (this.beat === 2 && metrics.length) {
-        const band = row % metrics.length;
-        const metric = metrics[band];
-        const offset = (row % 8) * 9;
-        x = width * (0.1 + ((row * 23) % 78) / 100);
-        y = height * (0.19 + band * (0.67 / metrics.length)) + offset;
-        hollow = row / 2 > (1 - metric.unknown_pct / 100) * this.units.length;
-      } else if (this.beat === 3 && metrics.length) {
-        const rowMetric = metrics[row % metrics.length];
-        const cluster = this.assignments.get(rowMetric.subfield) ?? clusterFor(rowMetric.macro_cluster);
-        x = cluster === "core_infrastructure"
-          ? width * (0.54 + ((row * 19) % 38) / 100)
-          : width * (0.08 + ((row * 19) % 38) / 100);
-        y = height * (0.15 + ((row * 13) % 72) / 100);
-        hollow = row % 4 === 0;
-      } else if (this.beat === 4 && this.data?.pipeline.length) {
-        const rowMetric = this.data.pipeline[row % this.data.pipeline.length];
-        const first = rowMetric.p_first ?? 0;
-        x = width * (0.16 + first * 0.7);
-        y = height * (0.16 + (row % this.data.pipeline.length) * 0.055);
-        hollow = row % 4 === 0;
-      }
-
-      return { x, y, hollow };
+      const column = index % 8;
+      const row = Math.floor(index / 8);
+      const cascadeProgress = (row + column * 0.28) / (13 + 7 * 0.28);
+      const hollow = (row + column * 2) % 7 === 0;
+      const color = (row * 3 + column) % 5 === 0 ? COLORS.amber : COLORS.cream;
+      return {
+        x: width * (0.74 + column * 0.025),
+        y: height * (0.1 + cascadeProgress * 0.8),
+        hollow,
+        color,
+      };
     });
   }
 
@@ -263,21 +227,23 @@ export class UnitCanvas {
     this.drawBeatBackdrop(context, width, height);
 
     let moving = false;
-    this.units.forEach((unit, index) => {
-      const target = this.targets[index];
-      if (!target) return;
-      if (this.reducedMotion) {
-        unit.x = target.x;
-        unit.y = target.y;
-      } else {
-        unit.vx = (unit.vx + (target.x - unit.x) * 0.1) * 0.78;
-        unit.vy = (unit.vy + (target.y - unit.y) * 0.1) * 0.78;
-        unit.x += unit.vx;
-        unit.y += unit.vy;
-        moving ||= Math.abs(target.x - unit.x) + Math.abs(target.y - unit.y) > 0.25;
-      }
-      this.drawUnit(context, unit.x, unit.y, target.hollow);
-    });
+    if (this.beat === 0) {
+      this.units.forEach((unit, index) => {
+        const target = this.targets[index];
+        if (!target) return;
+        if (this.reducedMotion) {
+          unit.x = target.x;
+          unit.y = target.y;
+        } else {
+          unit.vx = (unit.vx + (target.x - unit.x) * 0.1) * 0.78;
+          unit.vy = (unit.vy + (target.y - unit.y) * 0.1) * 0.78;
+          unit.x += unit.vx;
+          unit.y += unit.vy;
+          moving ||= Math.abs(target.x - unit.x) + Math.abs(target.y - unit.y) > 0.25;
+        }
+        this.drawUnit(context, unit.x, unit.y, target.hollow, target.color);
+      });
+    }
     if (moving) this.requestDraw();
   };
 
@@ -322,7 +288,13 @@ export class UnitCanvas {
     }
   }
 
-  private drawUnit(context: CanvasRenderingContext2D, x: number, y: number, hollow: boolean): void {
+  private drawUnit(
+    context: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    hollow: boolean,
+    color: string,
+  ): void {
     const size = 6.5;
     context.lineWidth = Math.max(0.7, Number(getComputedStyle(document.documentElement)
       .getPropertyValue("--k")) || 1);
@@ -330,14 +302,14 @@ export class UnitCanvas {
       context.strokeStyle = COLORS.mulberry;
       context.strokeRect(x - size / 2, y - size / 2, size, size);
     } else {
-      context.fillStyle = (Math.round(x + y) % 3 === 0) ? COLORS.amber : COLORS.cream;
+      context.fillStyle = color;
       context.fillRect(x - size / 2, y - size / 2, size, size);
     }
   }
 
   private renderSvg(): void {
     if (!this.svg || !this.data) return;
-    this.svg.setAttribute("viewBox", "0 0 640 560");
+    this.svg.setAttribute("viewBox", this.beat === 3 ? "0 0 640 700" : "0 0 640 560");
     if (this.gate === "pronouns-only") {
       this.svg.innerHTML = `
         <title id="stage-title">Pronouns-only view unavailable</title>
@@ -356,29 +328,12 @@ export class UnitCanvas {
       <title id="stage-title">Story visualization, beat ${String(this.beat).padStart(2, "0")}</title>
       <desc id="stage-description">${escapeMarkup(this.descriptionForBeat())}</desc>
       <rect x="0" y="0" width="640" height="560" fill="transparent" pointer-events="none" />
-      ${this.beat === 0 ? this.heroSvg() : ""}
       ${this.beat === 1 ? this.anatomySvg() : ""}
       ${this.beat === 2 ? this.coverageSvg() : ""}
       ${this.beat === 3 ? this.splitSvg() : ""}
       ${this.beat >= 4 ? this.pipelineSvg() : ""}
     `;
     this.svg.setAttribute("aria-labelledby", "stage-title stage-description");
-  }
-
-  private heroSvg(): string {
-    return `
-      <g fill="${COLORS.cream}" text-anchor="middle">
-        <text x="320" y="228" font-size="12" letter-spacing="3">WHO GETS COUNTED?</text>
-        <text x="320" y="270" font-size="25" font-weight="500">The burden of</text>
-        <text x="320" y="302" font-size="25" font-weight="500">saving the world.</text>
-      </g>
-      <rect x="227" y="330" width="186" height="28" rx="2" fill="none"
-        stroke="${COLORS.amber}" stroke-width="calc(var(--k) * 1px)" />
-      <text x="320" y="349" fill="${COLORS.amber}" text-anchor="middle"
-        font-size="10" letter-spacing="1.2">METHOD · VALIDATE · WITHHOLD</text>
-      <text x="320" y="405" fill="${COLORS.muted}" text-anchor="middle" font-size="11">
-        7 px units · hollow squares remain unknown
-      </text>`;
   }
 
   private anatomySvg(): string {
@@ -395,8 +350,10 @@ export class UnitCanvas {
       const y = 122 + index * 64;
       const x = 92 + index * 24;
       const accent = index === 4 ? COLORS.mulberry : index === 3 ? COLORS.amber : COLORS.cream;
+      const start = 0.05 + index * 0.05;
+      const end = 0.25 + index * 0.05;
       return `
-        <g data-w="${(index * 0.12).toFixed(2)},${Math.min(1, 0.62 + index * 0.08).toFixed(2)}">
+        <g data-w="${start.toFixed(2)},${end.toFixed(2)},0.92,1.00">
           <path d="M${centerX} ${centerY} L${x + 54} ${y + 10}" fill="none"
             stroke="${accent}" stroke-width="calc(var(--k) * 1px)" stroke-dasharray="3 5" />
           <path d="M${x} ${y + 10} l54 -18 l54 18 l-54 18 z"
@@ -432,8 +389,11 @@ export class UnitCanvas {
       const y = startY + index * rowHeight;
       const knownWidth = barWidth * (1 - row.unknown_pct / 100);
       const unknownWidth = barWidth - knownWidth;
+      const progress = index / Math.max(1, rows.length - 1);
+      const start = 0.06 + progress * 0.18;
+      const end = 0.2 + progress * 0.28;
       return `
-        <g data-w="${(index * 0.08).toFixed(2)},${Math.min(1, 0.7 + index * 0.04).toFixed(2)}">
+        <g data-w="${start.toFixed(2)},${end.toFixed(2)},0.92,1.00">
           <text x="28" y="${y + 13}" fill="${COLORS.cream}" font-size="10">
             ${escapeMarkup(shortLabel(row.subfield, 25))}
           </text>
@@ -466,24 +426,10 @@ export class UnitCanvas {
     const metrics = this.clusterMetrics();
     const leftPills = this.pillRows(left, 20, "left");
     const rightPills = this.pillRows(right, 340, "right");
-    const papers = this.data!.papers.slice(0, 6).map((paper, index) => {
-      const x = index < 3 ? 22 : 334;
-      const y = 420 + (index % 3) * 22;
-      return `
-        <g class="paper-record" data-paper-index="${index}" tabindex="0" role="button"
-          aria-label="Inspect public paper metadata ${escapeMarkup(paper.paper_id)}">
-          <rect x="${x}" y="${y}" width="280" height="17" rx="1" fill="transparent"
-            stroke="${COLORS.mulberry}" stroke-dasharray="3 3"
-            stroke-width="calc(var(--k) * 1px)" />
-          <text x="${x + 7}" y="${y + 12}" fill="${COLORS.muted}" font-size="8">
-            ${escapeMarkup(paper.paper_id)} · ${escapeMarkup(shortLabel(paper.subfield, 19))}
-          </text>
-        </g>`;
-    }).join("");
     return `
       <text x="28" y="30" fill="${COLORS.amber}" font-size="10" letter-spacing="2">03 · THE DIVIDER</text>
       <text x="28" y="54" fill="${COLORS.cream}" font-size="13">Where do you draw the line?</text>
-      <line x1="320" y1="76" x2="320" y2="428" stroke="${COLORS.cream}"
+      <line x1="320" y1="76" x2="320" y2="690" stroke="${COLORS.cream}"
         stroke-width="calc(var(--k) * 1px)" stroke-dasharray="4 5" opacity="0.72" />
       <text x="24" y="78" fill="${COLORS.cream}" font-size="10">APPLIED &amp; SOCIO-TECHNICAL</text>
       <text x="344" y="78" fill="${COLORS.amber}" font-size="10">CORE INFRASTRUCTURE</text>
@@ -493,67 +439,169 @@ export class UnitCanvas {
       <text x="344" y="96" fill="${COLORS.muted}" font-size="9">
         Female among known · ${metrics.core.toFixed(1)}%
       </text>
-      ${leftPills}${rightPills}${papers}
-      <text x="24" y="535" fill="${COLORS.muted}" font-size="9">
-        Drag a subfield across the divider. Dashed records show public metadata only.
-      </text>`;
+      ${leftPills}${rightPills}`;
   }
 
   private pillRows(rows: StoryCoverageRow[], x: number, side: "left" | "right"): string {
     const entries = rows.slice(0, 11);
     return entries.map((row, index) => {
-      const y = 106 + index * 28;
+      const y = 106 + index * 54;
       const assigned = this.assignments.get(row.subfield) ?? clusterFor(row.macro_cluster);
       const color = assigned === "core_infrastructure" ? COLORS.amber : COLORS.cream;
+      const labelLines = this.wrapSubfieldLabel(label(row.subfield), 31);
+      const labelMarkup = labelLines.map((line, lineIndex) =>
+        `<tspan x="${x + 8}" dy="${lineIndex === 0 ? 0 : 15}">${escapeMarkup(line)}</tspan>`,
+      ).join("");
       return `
         <g class="subfield-pill" data-subfield="${escapeMarkup(row.subfield)}"
           data-side="${side}" data-cluster="${assigned}" tabindex="0" role="button"
           aria-label="Move ${escapeMarkup(label(row.subfield))} to the other research cluster">
-          <rect x="${x}" y="${y}" width="276" height="25" rx="2" fill="rgba(34,20,49,0.92)"
+          <rect x="${x}" y="${y}" width="276" height="44" rx="2" fill="rgba(34,20,49,0.92)"
             stroke="${color}" stroke-width="calc(var(--k) * 1px)" />
-          <text x="${x + 8}" y="${y + 16}" fill="${COLORS.cream}" font-size="9">
-            ${escapeMarkup(shortLabel(row.subfield, 28))}
+          <text class="subfield-pill__label" x="${x + 8}" y="${y + 20}" fill="${COLORS.cream}">
+            ${labelMarkup}
           </text>
-          <text x="${x + 265}" y="${y + 16}" fill="${color}" text-anchor="end" font-size="8">
-            ${row.known_authors.toLocaleString()}
+          <text class="subfield-pill__count" x="${x + 265}" y="${y + 28}" fill="${color}" text-anchor="end">
+            ${row.known_authors.toLocaleString()} known
           </text>
         </g>`;
     }).join("");
   }
 
+  private wrapSubfieldLabel(value: string, maximum: number): string[] {
+    const words = value.split(" ");
+    const lines: string[] = [];
+    let current = "";
+    words.forEach((word) => {
+      const candidate = current ? `${current} ${word}` : word;
+      if (candidate.length > maximum && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = candidate;
+      }
+    });
+    if (current) lines.push(current);
+    return lines.slice(0, 2);
+  }
+
   private pipelineSvg(): string {
-    const rows = this.data!.pipeline.filter((row) => row.p_first !== null && row.p_last !== null).slice(0, 10);
-    const x0 = 228;
-    const graphWidth = 306;
-    const graphStartY = 98;
-    const rowHeight = 37;
-    const lines = rows.map((row, index) => {
-      const y = graphStartY + index * rowHeight;
-      const firstX = x0 + (row.p_first ?? 0) * graphWidth;
-      const lastX = x0 + (row.p_last ?? 0) * graphWidth;
-      const significantDropoff = (row.delta ?? 0) > 0 && (row.p_value ?? 1) < 0.05;
-      const color = significantDropoff ? COLORS.amber : COLORS.cream;
-      const bottleneck = (row.p_first ?? 1) < 0.15;
+    const displayNames: Record<string, string> = {
+      ai_cybersecurity_adversarial_attacks: "Cybersecurity",
+      ai_governance_policy: "AI Governance",
+      ai_governance_policy_auditing: "AI Governance",
+      ai_systems_compilers_acceleration: "AI Systems & Compilers",
+      core_theory_statistical_optimization: "Core Theory",
+      cybersecurity_ai: "Cybersecurity",
+      healthcare_biomedical_ai: "Healthcare & Biomedical AI",
+      human_ai_interaction_edtech: "Human-AI Interaction",
+      multicultural_ai_value_alignment: "Multicultural AI Alignment",
+      multicultural_alignment: "Multicultural Alignment",
+      multilingual_low_resource_nlp: "Multilingual & Low-Resource NLP",
+      multilingual_nlp: "Multilingual NLP",
+      pretraining_foundations_architectures: "Pretraining Foundations",
+      robotics_kinematics: "Robotics",
+      robotics_kinematics_embodied_control: "Robotics",
+      technical_safety_mechanistic_interpretability: "Technical Safety & Interpretability",
+    };
+    const rows = this.data!.pipeline
+      .filter((row) => row.p_first !== null && row.p_last !== null)
+      .sort((a, b) => (b.p_first ?? 0) - (a.p_first ?? 0));
+    const x0 = 194;
+    const graphWidth = 392;
+    const graphStartY = 122;
+    const rowHeight = 32;
+    const valueX = (value: number) => x0 + clamp(value, 0, 0.5) / 0.5 * graphWidth;
+    const axis = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((tick) => {
+      const x = valueX(tick);
       return `
-        <text x="24" y="${y + 4}" fill="${bottleneck ? COLORS.amber : COLORS.cream}" font-size="9">
-          ${escapeMarkup(shortLabel(row.subfield, 28))}
-        </text>
-        <line x1="${firstX}" y1="${y}" x2="${lastX}" y2="${y}" stroke="${color}"
-          stroke-width="calc(var(--k) * 1.5px)" opacity="0.78" />
-        <circle cx="${firstX}" cy="${y}" r="4" fill="${COLORS.cream}" />
-        <circle cx="${lastX}" cy="${y}" r="4" fill="${color}" />
-        ${bottleneck ? `<path d="M${x0 - 8} ${y} l5 -4 v8 z" fill="${COLORS.amber}" />` : ""}
-        <text x="548" y="${y + 4}" fill="${COLORS.muted}" font-size="8">
-          ${((row.p_first ?? 0) * 100).toFixed(0)} → ${((row.p_last ?? 0) * 100).toFixed(0)}%
+        <line x1="${x}" y1="112" x2="${x}" y2="472"
+          stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)"
+          stroke-opacity="${tick === 0 ? "0.28" : "0.12"}" />
+        <text x="${x}" y="492" fill="${COLORS.muted}" text-anchor="middle" font-size="10">
+          ${(tick * 100).toFixed(0)}%
         </text>`;
     }).join("");
+    const legend = `
+      <g class="pipeline-legend" aria-label="Chart legend">
+        <circle cx="30" cy="69" r="5" fill="${COLORS.paper}" stroke="${COLORS.cream}"
+          stroke-width="calc(var(--k) * 1.5px)" />
+        <text x="41" y="73" fill="${COLORS.cream}" font-size="10">○ First Author (Junior Lead)</text>
+        <circle cx="206" cy="69" r="5" fill="${COLORS.amber}" />
+        <text x="217" y="73" fill="${COLORS.cream}" font-size="10">● Last Author (Senior PI)</text>
+        <line x1="390" y1="69" x2="406" y2="69" stroke="${COLORS.cream}"
+          stroke-width="calc(var(--k) * 1.5px)" marker-end="url(#pipeline-arrow)" />
+        <text x="414" y="73" fill="${COLORS.muted}" font-size="10">→ shift</text>
+      </g>`;
+    const lines = rows.map((row, index) => {
+      const y = graphStartY + index * rowHeight;
+      const firstX = valueX(row.p_first ?? 0);
+      const lastX = valueX(row.p_last ?? 0);
+      const name = displayNames[row.subfield] ?? label(row.subfield);
+      const robotics = row.subfield === "robotics_kinematics_embodied_control";
+      const coreTheory = row.subfield === "core_theory_statistical_optimization";
+      const aiGovernance = row.subfield === "ai_governance_policy_auditing";
+      const highlighted = robotics || coreTheory || aiGovernance;
+      let badge = "";
+      if (robotics) {
+        badge = `
+          <g class="pipeline-callout pipeline-callout--amber" aria-label="Robotics: 18.2 percent to 10.8 percent, 7.4 point drop-off, p equals 0.014">
+            <rect x="330" y="${y - 12}" width="254" height="24" rx="12" fill="${COLORS.amber}" />
+            <text x="457" y="${y + 4}" fill="${COLORS.paper}" text-anchor="middle" font-size="9" font-weight="700">
+              18.2% → 10.8% · -7.4% drop-off, p = 0.014*
+            </text>
+          </g>`;
+      } else if (coreTheory) {
+        badge = `
+          <g class="pipeline-callout" aria-label="Core Theory: 7.4 percent to 15.2 percent, entry bottleneck">
+            <rect x="330" y="${y - 12}" width="254" height="24" rx="12"
+              fill="rgba(235,195,144,0.12)" stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" />
+            <text x="457" y="${y + 4}" fill="${COLORS.cream}" text-anchor="middle" font-size="9" font-weight="600">
+              7.4% → 15.2% · entry bottleneck
+            </text>
+          </g>`;
+      } else if (aiGovernance) {
+        badge = `
+          <g class="pipeline-callout" aria-label="AI Governance: 31.7 percent to 30.7 percent, near parity">
+            <rect x="330" y="${y - 12}" width="254" height="24" rx="12"
+              fill="rgba(235,195,144,0.12)" stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" />
+            <text x="457" y="${y + 4}" fill="${COLORS.cream}" text-anchor="middle" font-size="9" font-weight="600">
+              31.7% → 30.7% · near parity
+            </text>
+          </g>`;
+      }
+      return `
+        <g class="pipeline-row${highlighted ? " pipeline-row--highlighted" : ""}">
+          <text x="${x0 - 12}" y="${y + 4}" fill="${robotics ? COLORS.amber : COLORS.cream}"
+            text-anchor="end" font-size="${name.length > 28 ? "10" : "11"}">
+            ${escapeMarkup(name)}
+          </text>
+          <line x1="${firstX}" y1="${y}" x2="${lastX}" y2="${y}"
+            stroke="${robotics ? COLORS.amber : COLORS.cream}"
+            stroke-width="calc(var(--k) * ${robotics ? "2" : "1.5"}px)"
+            opacity="${highlighted ? "1" : "0.72"}"
+            marker-end="url(#pipeline-arrow)" />
+          <circle cx="${firstX}" cy="${y}" r="5" fill="${COLORS.paper}"
+            stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1.5px)" />
+          <circle cx="${lastX}" cy="${y}" r="5" fill="${robotics ? COLORS.amber : COLORS.cream}" />
+          ${badge}
+        </g>`;
+    }).join("");
     return `
-      <text x="28" y="38" fill="${COLORS.amber}" font-size="10" letter-spacing="2">04 · SENIORITY PIPELINE</text>
-      <text x="${x0}" y="77" fill="${COLORS.cream}" font-size="9">FIRST AUTHOR</text>
-      <text x="${x0 + graphWidth - 68}" y="77" fill="${COLORS.cream}" font-size="9">LAST AUTHOR</text>
+      <defs>
+        <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="8" refY="5"
+          markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="${COLORS.cream}" />
+        </marker>
+      </defs>
+      <text x="28" y="30" fill="${COLORS.amber}" font-size="10" letter-spacing="2">04 · THE SENIORITY PIPELINE</text>
+      ${legend}
+      ${axis}
+      <line x1="${x0}" y1="472" x2="${x0 + graphWidth}" y2="472"
+        stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" opacity="0.28" />
       ${lines}
-      <text x="28" y="510" fill="${COLORS.muted}" font-size="10">
-        Amber marks significant first-to-last decreases or low first-author entry rates.
+      <text x="586" y="492" fill="${COLORS.muted}" text-anchor="end" font-size="9">
+        Female share
       </text>`;
   }
 
@@ -587,12 +635,23 @@ export class UnitCanvas {
       origin: target.dataset.cluster === "core_infrastructure"
         ? "core_infrastructure"
         : "applied_socio_technical",
+      originClientX: event.clientX,
     };
     this.svg.setPointerCapture(event.pointerId);
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
     if (!this.dragging) return;
+    const isClick = Math.abs(event.clientX - this.dragging.originClientX) < 8;
+    if (isClick) {
+      const destination: Cluster = this.dragging.origin === "core_infrastructure"
+        ? "applied_socio_technical"
+        : "core_infrastructure";
+      this.assignments.set(this.dragging.subfield, destination);
+      this.render();
+      this.dragging = undefined;
+      return;
+    }
     const bounds = this.svg.getBoundingClientRect();
     const destination: Cluster = (event.clientX - bounds.left) / bounds.width < 0.5
       ? "applied_socio_technical"
@@ -621,23 +680,6 @@ export class UnitCanvas {
         : "core_infrastructure",
     );
     this.render();
-  };
-
-  private readonly onPointerOver = (event: PointerEvent): void => {
-    const record = (event.target as Element).closest<SVGGElement>(".paper-record");
-    if (!record) return;
-    this.showPaperTooltip(Number(record.dataset.paperIndex), event);
-  };
-
-  private readonly onPointerMove = (event: PointerEvent): void => {
-    const record = (event.target as Element).closest<SVGGElement>(".paper-record");
-    if (record) this.positionTooltip(event);
-  };
-
-  private readonly onPointerOut = (event: PointerEvent): void => {
-    const from = (event.target as Element).closest<SVGGElement>(".paper-record");
-    const to = (event.relatedTarget as Element | null)?.closest?.(".paper-record");
-    if (from && !to) this.tooltip.hidden = true;
   };
 
   private readonly onGateChange = (): void => {
@@ -692,41 +734,12 @@ export class UnitCanvas {
     }, 2200);
   }
 
-  private showPaperTooltip(index: number, event: PointerEvent): void {
-    const paper = this.data?.papers[index];
-    if (!paper) return;
-    this.tooltip.innerHTML = `
-      <strong>Public paper metadata</strong>
-      <span>paper_id · ${escapeMarkup(paper.paper_id)}</span>
-      <span>subfield · ${escapeMarkup(label(paper.subfield))}</span>
-      <span>publication_year · ${paper.publication_year}</span>
-      <span>country_code · ${escapeMarkup(paper.country_code)}</span>
-      <span>subfield coverage · ${this.coverageText(paper.subfield)}</span>`;
-    this.tooltip.classList.remove("paper-tooltip--notice");
-    this.tooltip.hidden = false;
-    this.positionTooltip(event);
-  }
-
-  private positionTooltip(event: PointerEvent): void {
-    const bounds = this.tooltip.parentElement?.getBoundingClientRect();
-    if (!bounds) throw new Error("Paper tooltip must remain inside the stage screen");
-    this.tooltip.style.left = `${clamp(event.clientX - bounds.left + 12, 8, bounds.width - 236)}px`;
-    this.tooltip.style.top = `${clamp(event.clientY - bounds.top + 12, 8, bounds.height - 132)}px`;
-  }
-
-  private coverageText(subfield: string): string {
-    const row = this.data?.coverage.find((item) => item.subfield === subfield);
-    return row
-      ? `${(100 - row.unknown_pct).toFixed(1)}% classified · ${row.unknown_pct.toFixed(1)}% unknown`
-      : "Not available";
-  }
-
   private descriptionForBeat(): string {
     if (this.beat === 1) return "Five validation layers lead to a confidence gate and unknown output.";
     if (this.beat === 2) return "Known and unknown author classification coverage by subfield.";
     if (this.beat === 3) return "Interactive subfield assignments compare weighted representation across two research clusters.";
     if (this.beat >= 4) return "First-to-last author trajectories show representation changes by subfield.";
-    return "Twin streams of solid and hollow squares frame the story title.";
+    return "The story opens with a full-width introduction to representation and classification coverage across AI research.";
   }
 
   private updateSummary(): void {
@@ -753,8 +766,7 @@ export class UnitCanvas {
       `Story beat ${String(this.beat).padStart(2, "0")} of 04. ` +
       `${known.toLocaleString()} classified and ${unknown.toLocaleString()} unknown author records. ` +
       `Applied and socio-technical subfields: ${metrics.applied.toFixed(1)}% female among known; ` +
-      `core infrastructure: ${metrics.core.toFixed(1)}%. ${gateDescription} ` +
-      `Paper hover details contain public metadata only, never individual inferred gender.`;
+      `core infrastructure: ${metrics.core.toFixed(1)}%. ${gateDescription}`;
   }
 
   private addPublishedPValues(

@@ -99,9 +99,9 @@
           <p class="eyebrow">BEAT 03 · CLASSIFICATION CHOICES</p>
           <h2 id="divider-title">Where do you draw the line?</h2>
           <p class="story-deck text-card-frame">
-            Move subfields across the divider to compare weighted representation. Hover
-            dashed records for paper-level public metadata; no individual inferred gender
-            is shown.
+            Compare subfield representation across the divider: Applied &amp;
+            Socio-Technical versus Core Infrastructure. Click or drag a subfield to
+            move it between clusters.
           </p>
         </div>
       </section>
@@ -132,45 +132,35 @@
     </div>
 
     <main id="explorer" class="app-layout">
-      <aside class="sidebar" aria-label="Dashboard filters">
-        <div class="sidebar-heading">
-          <div>
-            <p class="eyebrow">EXPLORE THE DATA</p>
-            <h2>Filters</h2>
+      <section class="filter-ribbon" aria-label="Explore the corpus filters">
+        <div class="filter-ribbon__row">
+          <div id="filter-sidebar"></div>
+          <div class="filter-ribbon__actions">
+            <div class="tabs" role="tablist" aria-label="Dashboard views">
+              <button type="button" role="tab" data-tab="charts" aria-selected="true">
+                Visualizations
+              </button>
+              <button type="button" role="tab" data-tab="papers" aria-selected="false">
+                Paper browser
+              </button>
+            </div>
+            <button id="download-csv" class="button button-primary" type="button">
+              Export CSV
+            </button>
           </div>
         </div>
-        <div id="filter-sidebar"></div>
-        <p class="ethics-note">
-          Gender labels are uncertain research estimates, not identity claims. “Unknown”
-          remains visible in coverage summaries.
+        <p id="database-status" class="status" aria-live="polite">
+          BEAT 06 · EXPLORE THE CORPUS — Starting local query…
         </p>
-      </aside>
-
+      </section>
       <section class="workspace">
-        <div class="workspace-heading">
-          <div>
-            <p class="eyebrow">BEAT 06 · COUNTRY PAPERS</p>
-            <p id="database-status" class="status" aria-live="polite">
-              Starting the client-side analytics engine…
-            </p>
-          </div>
-          <div class="tabs" role="tablist" aria-label="Dashboard views">
-            <button type="button" role="tab" data-tab="charts" aria-selected="true">
-              Visualizations
-            </button>
-            <button type="button" role="tab" data-tab="papers" aria-selected="false">
-              Paper browser
-            </button>
-          </div>
-        </div>
-
         <section class="tab-panel" data-panel="charts" aria-label="Visualizations">
           <div class="chart-grid">
-            <article class="chart-card chart-card-wide">
+            <article class="chart-card">
               <div class="card-heading">
                 <div>
                   <p class="eyebrow">SEGREGATION</p>
-                  <h2>Female representation among classified authors by subfield</h2>
+                  <h2>Female representation by subfield</h2>
                 </div>
               </div>
               <div id="subfield-chart" class="chart chart-tall" role="img"
@@ -197,16 +187,18 @@
               <div id="coverage-chart" class="chart chart-tall" role="img"
                 aria-label="Gender classification coverage by subfield"></div>
             </article>
-            <article class="chart-card chart-card-wide">
+            <article class="chart-card">
               <div class="card-heading">
                 <div>
                   <p class="eyebrow">AFFILIATION GEOGRAPHY</p>
-                  <h2>Author volume by verified country code</h2>
+                  <h2>Author volume by country</h2>
                 </div>
               </div>
               <p class="card-note">Only validated country codes are plotted; unknown affiliations are excluded.</p>
               <div id="country-chart" class="chart chart-country" role="img"
                 aria-label="Author counts and female representation by country"></div>
+              <aside id="methodology-receipt" class="methodology-receipt"
+                aria-labelledby="methodology-receipt-title"></aside>
             </article>
           </div>
         </section>
@@ -218,9 +210,6 @@
                 <p class="eyebrow">FILTERED RECORDS</p>
                 <h2>Paper browser</h2>
               </div>
-              <button id="download-csv" class="button button-primary" type="button">
-                Download filtered data (CSV)
-              </button>
             </div>
             <p class="card-note">
               One row per paper with public metadata only; no individual inferred gender is shown or exported.
@@ -228,28 +217,28 @@
             <div id="paper-table"></div>
           </article>
         </section>
-        <aside id="methodology-receipt" class="methodology-receipt"
-          aria-labelledby="methodology-receipt-title"></aside>
       </section>
     </main>
 
-    <aside class="persistent-legend" aria-label="Chart legend and data collection notes">
+    <aside class="story-utility-bar" aria-label="Story legend and data collection notes">
+      <details class="data-collection">
+        <summary>DATA COLLECTION</summary>
+        <div class="data-collection__popover">
+          <p>
+            Analysis runs in your browser over the included research records. Gender
+            labels are uncertain estimates; unknown classifications remain visible.
+          </p>
+          <label class="unknown-toggle">
+            <input id="show-unknown-coverage" type="checkbox" checked />
+            Show unknown coverage
+          </label>
+        </div>
+      </details>
       <ul class="legend-items">
         <li><span class="legend-swatch legend-swatch--fig" aria-hidden="true"></span>Fig Cream · verified female / applied</li>
         <li><span class="legend-swatch legend-swatch--amber" aria-hidden="true"></span>Burnt Fig · infrastructure / attrition</li>
-        <li><span class="legend-swatch legend-swatch--unknown" aria-hidden="true"></span>Mulberry outline · unknown</li>
+        <li><span class="legend-swatch legend-swatch--unknown" aria-hidden="true"></span>Unknown</li>
       </ul>
-      <label class="unknown-toggle">
-        <input id="show-unknown-coverage" type="checkbox" checked />
-        Show unknown coverage
-      </label>
-      <details class="data-collection">
-        <summary>Data collection</summary>
-        <p>
-          Analysis runs in your browser over the included research records. Gender
-          labels are uncertain estimates; unknown classifications remain visible.
-        </p>
-      </details>
     </aside>
 
     <nav class="chapter-track" aria-label="Page chapters">

@@ -7,14 +7,19 @@ export function initializeLegendAndDrawer(
   if (!toggle || !details || !summary) {
     throw new Error("Legend requires the coverage toggle, data drawer, and canvas summary");
   }
+  const dataCollectionSummary = details.querySelector("summary");
+  const popover = details.querySelector<HTMLElement>(".data-collection__popover");
+  if (!dataCollectionSummary || !popover) {
+    throw new Error("Data collection drawer requires its toggle and popover");
+  }
 
   const description =
     "This research explorer presents aggregate author representation, unknown classification " +
     "coverage, and public paper metadata. Gender labels are uncertain research estimates, " +
     "not identity claims.";
   if (!summary.textContent?.trim()) summary.textContent = description;
-  details.querySelector("summary")?.setAttribute("aria-controls", "data-collection-notes");
-  details.querySelector("p")?.setAttribute("id", "data-collection-notes");
+  popover.id = "data-collection-notes";
+  dataCollectionSummary.setAttribute("aria-controls", popover.id);
   onUnknownCoverageChange(toggle.checked);
 
   const onToggle = (): void => onUnknownCoverageChange(toggle.checked);

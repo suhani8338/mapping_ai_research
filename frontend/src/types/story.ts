@@ -63,6 +63,13 @@ export interface AcademicAgeBreakdown {
   senior: number;
 }
 
+export interface CountrySubfieldSummary {
+  subfield: string;
+  label: string;
+  paper_count: number;
+  share_pct: number;
+}
+
 export interface CountryDossier {
   paper_count: number;
   author_count: number;
@@ -71,7 +78,7 @@ export interface CountryDossier {
   unknown_pct: number;
   female_pct: number;
   male_pct: number;
-  top_subfields: string[];
+  top_subfields: CountrySubfieldSummary[];
   academic_age_breakdown: AcademicAgeBreakdown;
 }
 

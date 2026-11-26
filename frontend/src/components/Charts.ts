@@ -1,10 +1,30 @@
-import * as echarts from "echarts";
-import type { ECharts, EChartsOption } from "echarts";
+import { BarChart, LinesChart, ScatterChart } from "echarts/charts";
+import {
+  GridComponent,
+  LegendComponent,
+  TitleComponent,
+  TooltipComponent,
+} from "echarts/components";
+import * as echarts from "echarts/core";
+import type { ECharts } from "echarts/core";
+import type { EChartsOption } from "echarts";
+import { CanvasRenderer } from "echarts/renderers";
 import type {
   CountryMetricRow,
   MetricRow,
   PipelineDropoffRow,
 } from "../db/queries";
+
+echarts.use([
+  BarChart,
+  LinesChart,
+  ScatterChart,
+  GridComponent,
+  LegendComponent,
+  TitleComponent,
+  TooltipComponent,
+  CanvasRenderer,
+]);
 
 function cssToken(name: string): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -104,6 +124,7 @@ export class Charts {
     const rows = [...data].sort((a, b) =>
       a.macro_cluster.localeCompare(b.macro_cluster) || a.subfield.localeCompare(b.subfield),
     );
+    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No subfield records match these filters.");
       return;
@@ -112,7 +133,7 @@ export class Charts {
     const clusters = [...new Set(rows.map((row) => row.macro_cluster))];
     const options: EChartsOption = {
       color: clusters.map((cluster) => CLUSTER_COLORS[cluster] ?? COLORS.muted),
-      grid: { left: 190, right: 24, top: 24, bottom: 42, containLabel: false },
+      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -128,14 +149,11 @@ export class Charts {
             `Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0, textStyle: { color: COLORS.text } },
+      legend: { top: 0, left: 0, textStyle: { color: COLORS.text } },
       xAxis: {
         type: "value",
         min: 0,
-        max: 100,
-        name: "Female authors among classified (%)",
-        nameLocation: "middle",
-        nameGap: 30,
+        max: 60,
         axisLabel: { formatter: "{value}%" },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
@@ -160,6 +178,7 @@ export class Charts {
 
   renderDumbbellDropoff(containerId: string, data: PipelineDropoffRow[]): void {
     const rows = data.filter((row) => row.p_first !== null && row.p_last !== null);
+    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No first/last-author records match these filters.");
       return;
@@ -172,7 +191,7 @@ export class Charts {
       ],
     }));
     const options: EChartsOption = {
-      grid: { left: 190, right: 24, top: 28, bottom: 42 },
+      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
       tooltip: {
         trigger: "item",
         formatter: (item) => {
@@ -185,14 +204,11 @@ export class Charts {
             `First − last: ${row.delta === null ? "N/A" : `${(row.delta * 100).toFixed(1)} pp`}`;
         },
       },
-      legend: { top: 0, data: ["First author", "Last author"] },
+      legend: { top: 0, left: 0, data: ["First author", "Last author"] },
       xAxis: {
         type: "value",
         min: 0,
         max: 100,
-        name: "Female authors among classified (%)",
-        nameLocation: "middle",
-        nameGap: 30,
         axisLabel: { formatter: "{value}%" },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
@@ -210,7 +226,7 @@ export class Charts {
           coordinateSystem: "cartesian2d",
           data: connectors,
           polyline: false,
-          symbol: ["none", "arrow"],
+          symbol: ["none", "none"],
           symbolSize: 8,
           lineStyle: { color: "#acb6bd", width: 2, opacity: 0.8 },
           silent: true,
@@ -237,6 +253,7 @@ export class Charts {
 
   renderCoverageChart(containerId: string, data: MetricRow[]): void {
     const rows = [...data].sort((a, b) => a.subfield.localeCompare(b.subfield));
+    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No coverage records match these filters.");
       return;
@@ -249,11 +266,12 @@ export class Charts {
       itemStyle: {
         color: COLORS.unknown,
         borderColor: COLORS.unknownBorder,
-        borderWidth: 1,
+        borderType: "dashed",
+        borderWidth: 1.5,
       },
     } as const;
     const options: EChartsOption = {
-      grid: { left: 190, right: 24, top: 18, bottom: 42 },
+      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -268,7 +286,7 @@ export class Charts {
             `<br/>Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0 },
+      legend: { top: 0, left: 0 },
       xAxis: {
         type: "value",
         min: 0,
@@ -313,7 +331,7 @@ export class Charts {
   }
 
   private renderCountryChart(containerId: string, data: CountryMetricRow[]): void {
-    const rows = [...data].sort((a, b) => a.total_authors - b.total_authors);
+    const rows = [...data].sort((a, b) => b.total_authors - a.total_authors).slice(0, 12);
     if (rows.length === 0) {
       this.setOption(containerId, {
         title: {
@@ -326,7 +344,7 @@ export class Charts {
       return;
     }
     const options: EChartsOption = {
-      grid: { left: 56, right: 56, top: 24, bottom: 44 },
+      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -353,7 +371,9 @@ export class Charts {
         name: "Authors",
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
+      legend: { top: 0, left: 0 },
       series: [{
+        name: "Authors",
         type: "bar",
         data: rows.map((row) => ({
           value: row.total_authors,
@@ -364,6 +384,12 @@ export class Charts {
       }],
     };
     this.setOption(containerId, options);
+  }
+
+  private setHorizontalChartHeight(containerId: string, rowCount: number): void {
+    const element = document.getElementById(containerId);
+    if (!element) throw new Error(`Missing chart container "${containerId}"`);
+    element.style.height = `${Math.max(300, rowCount * 26 + 80)}px`;
   }
 
   private setOption(containerId: string, option: EChartsOption, emptyText?: string): void {
@@ -391,6 +417,7 @@ export class Charts {
         textStyle: { fontFamily: FONT_FAMILY, color: COLORS.text },
       });
     }
+    chart.resize();
   }
 
   resize(): void {

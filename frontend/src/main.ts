@@ -16,7 +16,7 @@ import {
 import { Charts } from "./components/Charts";
 import { DataTable } from "./components/DataTable";
 import { CountryDossier } from "./components/CountryDossier";
-import { EMPTY_SELECTION, FilterSidebar } from "./components/FilterSidebar";
+import { EMPTY_SELECTION, FilterBar } from "./components/FilterBar";
 import { MethodologyReceipt } from "./components/MethodologyReceipt";
 import { GlobeBeat } from "./story/globeBeat";
 import { initializeLegendAndDrawer } from "./story/legendAndDrawer";
@@ -30,7 +30,7 @@ const unitCanvas = new UnitCanvas();
 const receiptElement = document.querySelector<HTMLElement>("#methodology-receipt");
 if (!receiptElement) throw new Error("Missing methodology receipt");
 const receipt = new MethodologyReceipt(receiptElement, showError);
-let sidebar: FilterSidebar | undefined;
+let filterBar: FilterBar | undefined;
 let globe: GlobeBeat | undefined;
 let dossierRequest = 0;
 let filterOptions: FilterOptions | undefined;
@@ -40,8 +40,8 @@ const countryDossier = new CountryDossier(
   dossierElement,
   () => globe?.clearSelection(),
   (countryCode) => {
-    if (!sidebar) throw new Error("Country filters are not ready yet");
-    sidebar.setCountryFilter(countryCode);
+    if (!filterBar) throw new Error("Country filters are not ready yet");
+    filterBar.setCountryFilter(countryCode);
     const explorer = document.querySelector<HTMLElement>("#explorer");
     if (!explorer) throw new Error("Missing Beat 06 explorer section");
     explorer.scrollIntoView({
@@ -199,10 +199,12 @@ async function refreshDashboard(nextFilters: FilterState): Promise<void> {
       queryFilteredPapers(nextFilters),
     ]);
     if (sequence !== refreshSequence) return;
-    receipt.setQueryLatency(performance.now() - queryStart);
+    const queryLatencyMs = performance.now() - queryStart;
+    receipt.setQueryLatency(queryLatencyMs);
     charts.render(metrics, dropoff, countries);
     await table.setData(paperRows);
-    status!.textContent = `${paperRows.length.toLocaleString()} papers in the current selection.`;
+    status!.textContent =
+      `BEAT 06 · EXPLORE THE CORPUS — ${paperRows.length.toLocaleString()} papers selected · ${queryLatencyMs.toFixed(1)} ms local query`;
   } catch (error) {
     showError(error);
   }
@@ -224,8 +226,8 @@ async function initialize(): Promise<void> {
         confidenceControl.dispatchEvent(new Event("change"));
       }
     }
-    sidebar = new FilterSidebar(filterContainer!, options, refreshDashboard, shared.filters);
-    filters = sidebar.getState();
+    filterBar = new FilterBar(filterContainer!, options, refreshDashboard, shared.filters);
+    filters = filterBar.getState();
     await refreshDashboard(filters);
   } catch (error) {
     showError(error);
@@ -267,13 +269,13 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 window.addEventListener("hashchange", () => {
-  if (!sidebar || !filterOptions) return;
+  if (!filterBar || !filterOptions) return;
   const shared = readSharedState(filterOptions);
   if (confidenceControl && confidenceControl.value !== shared.confidenceGate) {
     confidenceControl.value = shared.confidenceGate;
     confidenceControl.dispatchEvent(new Event("change"));
   }
-  sidebar.setState(shared.filters);
+  filterBar.setState(shared.filters);
 });
 
 for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {

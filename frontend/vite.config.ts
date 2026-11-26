@@ -12,4 +12,20 @@ export default defineConfig({
   worker: {
     format: "es",
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalizedId = id.replace(/\\/g, "/");
+          const dependencyPath = normalizedId.split("/node_modules/")[1];
+          if (!dependencyPath) return;
+          const packageParts = dependencyPath.split("/");
+          const packageName = packageParts[0].startsWith("@")
+            ? `${packageParts[0]}-${packageParts[1]}`
+            : packageParts[0];
+          return `vendor-${packageName.replace("@", "")}`;
+        },
+      },
+    },
+  },
 });

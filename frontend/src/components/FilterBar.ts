@@ -11,7 +11,7 @@ function displayLabel(value: string): string {
   ).join(" ");
 }
 
-export class FilterSidebar {
+export class FilterBar {
   private readonly state: FilterState;
 
   constructor(
@@ -76,48 +76,86 @@ export class FilterSidebar {
     if (notify) void this.onChange(this.getState());
   }
 
-  private render(): void {
+  private render(openKey?: FilterKey): void {
     this.container.replaceChildren();
-    this.addChoiceGroup("Macro cluster", "macroClusters", this.options.macroClusters);
-    this.addChoiceGroup("Subfield", "subfields", this.options.subfields);
-    this.addChoiceGroup("Country of affiliation", "countries", this.options.countries);
-    this.addChoiceGroup("Career cohort", "academicCohorts", this.options.academicCohorts);
-    this.addChoiceGroup("Gender (paper browser and export)", "genders", this.options.genders);
+    this.container.className = "filter-controls";
+    this.addChoiceGroup(
+      "Cluster",
+      "macroClusters",
+      this.options.macroClusters,
+      openKey === "macroClusters",
+    );
+    this.addChoiceGroup(
+      "Subfields",
+      "subfields",
+      this.options.subfields,
+      openKey === "subfields",
+    );
+    this.addChoiceGroup(
+      "Countries",
+      "countries",
+      this.options.countries,
+      openKey === "countries",
+    );
+    this.addChoiceGroup(
+      "Career",
+      "academicCohorts",
+      this.options.academicCohorts,
+      openKey === "academicCohorts",
+    );
+    this.addChoiceGroup(
+      "Gender",
+      "genders",
+      this.options.genders,
+      openKey === "genders",
+    );
     this.addYearRange();
-
-    const reset = document.createElement("button");
-    reset.className = "button button-secondary reset-button";
-    reset.type = "button";
-    reset.textContent = "Reset filters";
-    reset.addEventListener("click", () => {
-      this.state.macroClusters = [];
-      this.state.subfields = [];
-      this.state.countries = [];
-      this.state.academicCohorts = [];
-      this.state.genders = [];
-      this.state.yearRange = [...this.options.yearRange];
-      this.render();
-      void this.onChange(this.getState());
-    });
-    this.container.append(reset);
   }
 
-  private addChoiceGroup(title: string, key: FilterKey, values: string[]): void {
-    const fieldset = document.createElement("fieldset");
-    fieldset.className = "filter-group";
-    const legend = document.createElement("legend");
-    legend.textContent = title;
-    fieldset.append(legend);
+  private addChoiceGroup(title: string, key: FilterKey, values: string[], open: boolean): void {
+    const dropdown = document.createElement("details");
+    dropdown.className = "filter-dropdown";
+    dropdown.open = open;
+    const summary = document.createElement("summary");
+    summary.className = "filter-dropdown__button";
+    const selection = this.state[key];
+    const allSelected = selection.length === 0;
+    const selectedCount = allSelected ? values.length : selection.filter(
+      (value) => value !== EMPTY_SELECTION,
+    ).length;
+    const description = key === "macroClusters" && allSelected
+      ? `All (${values.length})`
+      : key === "subfields"
+        ? `${selectedCount}`
+        : allSelected
+          ? "All"
+          : `${selectedCount}`;
+    summary.textContent = `${title}: ${description} ▾`;
+    dropdown.append(summary);
 
+    const popover = document.createElement("div");
+    popover.className = "filter-dropdown__popover";
+    const actions = document.createElement("div");
+    actions.className = "filter-dropdown__actions";
+    for (const [label, selected] of [["Select all", true], ["Clear", false]] as const) {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = label;
+      action.addEventListener("click", () => {
+        this.state[key] = selected ? [] : [EMPTY_SELECTION];
+        this.render(key);
+        void this.onChange(this.getState());
+      });
+      actions.append(action);
+    }
+    popover.append(actions);
     if (values.length === 0) {
       const empty = document.createElement("p");
       empty.className = "filter-empty";
       empty.textContent = "No values available";
-      fieldset.append(empty);
+      popover.append(empty);
     }
 
-    const selection = this.state[key];
-    const allSelected = selection.length === 0;
     for (const value of values) {
       const label = document.createElement("label");
       label.className = "filter-option";
@@ -125,13 +163,17 @@ export class FilterSidebar {
       checkbox.type = "checkbox";
       checkbox.value = value;
       checkbox.checked = allSelected || selection.includes(value);
-      checkbox.addEventListener("change", () => this.updateSelection(key, values, checkbox));
+      checkbox.addEventListener("change", () => {
+        this.updateSelection(key, values, checkbox);
+        this.render(key);
+      });
       const text = document.createElement("span");
       text.textContent = displayLabel(value);
       label.append(checkbox, text);
-      fieldset.append(label);
+      popover.append(label);
     }
-    this.container.append(fieldset);
+    dropdown.append(popover);
+    this.container.append(dropdown);
   }
 
   private updateSelection(key: FilterKey, values: string[], changed: HTMLInputElement): void {
@@ -153,29 +195,30 @@ export class FilterSidebar {
   private addYearRange(): void {
     const [minimum, maximum] = this.options.yearRange;
     const fieldset = document.createElement("fieldset");
-    fieldset.className = "filter-group year-filter";
+    fieldset.className = "year-filter";
     const legend = document.createElement("legend");
-    legend.textContent = "Publication years";
+    legend.className = "year-filter__label";
+    legend.textContent = "Years:";
     fieldset.append(legend);
-
     const rangeLabel = document.createElement("div");
     rangeLabel.className = "year-range-label";
     const current = document.createElement("span");
     current.textContent = `${this.state.yearRange[0]} – ${this.state.yearRange[1]}`;
     rangeLabel.append(current);
 
-    for (const [index, labelText] of ["From", "To"].entries()) {
-      const label = document.createElement("label");
-      label.className = "range-control";
-      const accessibleLabel = document.createElement("span");
-      accessibleLabel.textContent = labelText;
+    const track = document.createElement("div");
+    track.className = "year-range-track";
+    for (const [index, labelText] of ["Start year", "End year"].entries()) {
       const input = document.createElement("input");
       input.type = "range";
       input.min = String(minimum);
       input.max = String(maximum);
       input.step = "1";
       input.value = String(this.state.yearRange[index]);
-      input.setAttribute("aria-label", `${labelText} publication year`);
+      input.className = index === 0
+        ? "year-range-input year-range-input--from"
+        : "year-range-input year-range-input--to";
+      input.setAttribute("aria-label", labelText);
       input.addEventListener("input", () => {
         const selectedYear = Number(input.value);
         const [from, to] = this.state.yearRange;
@@ -183,12 +226,25 @@ export class FilterSidebar {
           ? [Math.min(selectedYear, to), to]
           : [from, Math.max(selectedYear, from)];
         current.textContent = `${this.state.yearRange[0]} – ${this.state.yearRange[1]}`;
+        const fromInput = track.querySelector<HTMLInputElement>(".year-range-input--from");
+        const toInput = track.querySelector<HTMLInputElement>(".year-range-input--to");
+        if (fromInput && toInput) {
+          fromInput.max = String(this.state.yearRange[1]);
+          toInput.min = String(this.state.yearRange[0]);
+          fromInput.value = String(this.state.yearRange[0]);
+          toInput.value = String(this.state.yearRange[1]);
+        }
         this.onChange(this.getState());
       });
-      label.append(accessibleLabel, input);
-      fieldset.append(label);
+      track.append(input);
     }
-    fieldset.prepend(rangeLabel);
+    const fromInput = track.querySelector<HTMLInputElement>(".year-range-input--from");
+    const toInput = track.querySelector<HTMLInputElement>(".year-range-input--to");
+    if (fromInput && toInput) {
+      fromInput.max = String(this.state.yearRange[1]);
+      toInput.min = String(this.state.yearRange[0]);
+    }
+    fieldset.append(rangeLabel, track);
     this.container.append(fieldset);
   }
 }

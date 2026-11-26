@@ -15,13 +15,26 @@ function smoothstep(value: number): number {
   return progress * progress * (3 - 2 * progress);
 }
 
-function readWindow(element: HTMLElement): [number, number] {
+interface VisibilityWindow {
+  start: number;
+  end: number;
+  fadeOutStart?: number;
+  fadeOutEnd?: number;
+}
+
+function readWindow(element: HTMLElement): VisibilityWindow {
   const values = element.dataset.w?.split(",").map(Number);
-  if (!values || values.length !== 2 || values.some((value) => !Number.isFinite(value))) {
-    return [0, 1];
+  if (
+    !values ||
+    (values.length !== 2 && values.length !== 4) ||
+    values.some((value, index) =>
+      !Number.isFinite(value) || (index > 0 && value < values[index - 1]),
+    )
+  ) {
+    return { start: 0, end: 1 };
   }
-  const start = clamp(values[0]);
-  return [start, Math.max(start, clamp(values[1]))];
+  const [start, end, fadeOutStart, fadeOutEnd] = values.map((value) => clamp(value));
+  return { start, end, fadeOutStart, fadeOutEnd };
 }
 
 export function initializeScrollEngine(
@@ -36,7 +49,15 @@ export function initializeScrollEngine(
 
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const progressIndicator = document.querySelector<HTMLElement>("#scroll-progress");
+  const anatomyScene = scenes.find((scene) => scene.dataset.beat === "01");
   let frame = 0;
+
+  const updateSceneRunway = (): void => {
+    if (!anatomyScene) return;
+    anatomyScene.style.setProperty("--len", "3.4");
+    const length = Number(anatomyScene.style.getPropertyValue("--len"));
+    anatomyScene.style.minHeight = `${window.innerHeight * length}px`;
+  };
 
   const update = (): void => {
     frame = 0;
@@ -48,12 +69,21 @@ export function initializeScrollEngine(
     let sceneIndex = 0;
     let nearestDistance = Number.POSITIVE_INFINITY;
     let sceneProgress = 0;
+    let containsViewportMiddle = false;
 
     scenes.forEach((scene, index) => {
       const bounds = scene.getBoundingClientRect();
       const localProgress = clamp((viewportMiddle - bounds.top) / bounds.height);
-      const distance = Math.abs(bounds.top + bounds.height / 2 - viewportMiddle);
-      if (distance < nearestDistance) {
+      const containsScene = bounds.top <= viewportMiddle && bounds.bottom >= viewportMiddle;
+      const distance = containsScene
+        ? 0
+        : Math.min(Math.abs(bounds.top - viewportMiddle), Math.abs(bounds.bottom - viewportMiddle));
+      if (containsScene) {
+        containsViewportMiddle = true;
+        nearestDistance = distance;
+        sceneIndex = index;
+        sceneProgress = localProgress;
+      } else if (!containsViewportMiddle && distance < nearestDistance) {
         nearestDistance = distance;
         sceneIndex = index;
         sceneProgress = localProgress;
@@ -86,10 +116,16 @@ export function initializeScrollEngine(
         : bounds
           ? clamp((viewportMiddle - bounds.top) / bounds.height)
           : sceneProgress;
-      const [start, end] = readWindow(element);
-      const windowProgress = end === start
+      const { start, end, fadeOutStart, fadeOutEnd } = readWindow(element);
+      const entranceProgress = end === start
         ? Number(localProgress >= end)
         : smoothstep((localProgress - start) / (end - start));
+      const exitProgress = fadeOutStart === undefined || fadeOutEnd === undefined
+        ? 1
+        : fadeOutStart === fadeOutEnd
+          ? Number(localProgress < fadeOutEnd)
+          : 1 - smoothstep((localProgress - fadeOutStart) / (fadeOutEnd - fadeOutStart));
+      const windowProgress = motionPreference.matches ? 1 : entranceProgress * exitProgress;
       element.style.setProperty("--w", String(windowProgress));
 
       const dim = Number(element.dataset.dim);
@@ -110,14 +146,20 @@ export function initializeScrollEngine(
     document.documentElement.style.setProperty("--k", String(clamp(scale, 0.75, 2)));
   };
 
+  const handleResize = (): void => {
+    updateSceneRunway();
+    scheduleUpdate();
+  };
+
   const resizeObserver = new ResizeObserver(() => {
     updateStrokeCompensation();
     scheduleUpdate();
   });
   resizeObserver.observe(stage);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", handleResize, { passive: true });
   motionPreference.addEventListener("change", scheduleUpdate);
+  updateSceneRunway();
   updateStrokeCompensation();
   update();
 
@@ -125,7 +167,7 @@ export function initializeScrollEngine(
     if (frame) window.cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     window.removeEventListener("scroll", scheduleUpdate);
-    window.removeEventListener("resize", scheduleUpdate);
+    window.removeEventListener("resize", handleResize);
     motionPreference.removeEventListener("change", scheduleUpdate);
   };
 }

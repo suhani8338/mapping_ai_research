@@ -305,16 +305,36 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
 
     frame = authors.copy()
     countries = _column(frame, "country_code", "country")
-    frame["_country"] = countries.map(_normalise_country)
-    frame["_subfield"] = _column(frame, "subfield").map(lambda value: _clean(value, "unknown"))
+    frame["country_code"] = countries.map(_normalise_country).astype("object")
+    frame["subfield"] = _column(frame, "subfield").map(
+        lambda value: _clean(value, "unknown")
+    ).astype("object")
+    frame = frame.loc[
+        frame["country_code"].notna()
+        & frame["country_code"].ne("")
+        & frame["country_code"].ne("UNKNOWN")
+    ].copy()
+    if frame.empty:
+        return {}
+
     frame["_gender"] = _column(frame, "gender", "inferred_gender").map(_normalise_gender)
     if "gender_confidence" in frame.columns:
         confidence = pd.to_numeric(frame["gender_confidence"], errors="coerce").fillna(0.0)
         frame["_gender"] = frame["_gender"].mask(confidence < GENDER_CONFIDENCE_GATE, "unknown")
 
+    grouped_subfields = frame.groupby(
+        ["country_code", "subfield"], sort=False, observed=True
+    )
+    subfield_counts = grouped_subfields.agg(author_count=("subfield", "size"))
+    subfield_counts["paper_count"] = (
+        grouped_subfields["paper_id"].nunique()
+        if "paper_id" in frame.columns
+        else 0
+    )
+
     result: dict[str, dict[str, Any]] = {}
-    for country in sorted({value for value in frame["_country"] if value != "UNKNOWN"}):
-        country_frame = frame[frame["_country"].eq(country)]
+    for country in sorted(frame["country_code"].unique()):
+        country_frame = frame[frame["country_code"].eq(country)]
         gender_counts = _gender_counts(country_frame)
         author_count = len(country_frame)
         paper_count = (
@@ -339,11 +359,26 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
         else:
             tld_count = author_count
 
-        subfield_counts = country_frame["_subfield"].value_counts()
+        country_subfields = subfield_counts.xs(country, level="country_code")
+        country_subfields = country_subfields.loc[
+            country_subfields.index != "unknown"
+        ].sort_values(
+            ["paper_count", "author_count"],
+            ascending=[False, False],
+            kind="stable",
+        )
         top_subfields = [
-            subfield
-            for subfield in subfield_counts.head(4).index
-            if subfield and subfield != "unknown"
+            {
+                "subfield": subfield,
+                "label": subfield.replace("_", " "),
+                "paper_count": int(row["paper_count"]),
+                "share_pct": round(
+                    100.0 * int(row["paper_count"]) / paper_count, 1
+                )
+                if paper_count
+                else 0.0,
+            }
+            for subfield, row in country_subfields.head(4).iterrows()
         ]
 
         age_series = _column(country_frame, "academic_cohort")
@@ -458,7 +493,17 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    write_story_summary(args.project_root, args.output)
+    destination = write_story_summary(args.project_root, args.output)
+    country_summary = json.loads(
+        destination.read_text(encoding="utf-8")
+    )["countrySummary"]
+    print("Country top subfields (distinct paper counts):")
+    for country in ("US", "CN", "IN", "GB", "DE"):
+        rows = country_summary.get(country, {}).get("top_subfields", [])
+        top = ", ".join(
+            f"{row['subfield']} ({row['paper_count']})" for row in rows[:3]
+        )
+        print(f"  {country}: {top or 'none'}")
 
 
 if __name__ == "__main__":
