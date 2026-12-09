@@ -97,3 +97,29 @@ def test_country_subfields_aggregate_observed_pairs_and_rank_by_papers():
             "share_pct": 100.0,
         }
     ]
+
+
+def test_country_summary_computes_ror_vs_tld_from_has_ror_column():
+    authors = pd.DataFrame(
+        {
+            "country_code": ["DE", "DE", "DE", "DE"],
+            "subfield": [
+                "multilingual_low_resource_nlp",
+                "healthcare_biomedical_ai",
+                "robotics_kinematics_embodied_control",
+                "healthcare_ai",
+            ],
+            "paper_id": ["p1", "p2", "p3", "p4"],
+            "has_ror": [True, True, True, False],
+        }
+    )
+
+    summary = build_country_summary(authors)
+
+    assert summary["DE"]["ror_share"] == 75.0
+    assert summary["DE"]["tld_share"] == 25.0
+    assert {row["subfield"] for row in summary["DE"]["top_subfields"]} == {
+        "healthcare_ai",
+        "multilingual_nlp",
+        "robotics_kinematics",
+    }

@@ -1,18 +1,27 @@
 import type { FilterOptions, FilterState } from "../db/queries";
+import {
+  formatCluster,
+  formatCohort,
+  formatCountryOption,
+  formatGender,
+  formatSubfield,
+} from "../utils/formatters";
 
 type FilterKey = "macroClusters" | "subfields" | "countries" | "academicCohorts" | "genders";
 
 export const EMPTY_SELECTION = "__no_matching_value__";
 
-function displayLabel(value: string): string {
-  const acronyms: Record<string, string> = { ai: "AI", nlp: "NLP", edtech: "EdTech" };
-  return value.split("_").map((word) =>
-    acronyms[word] ?? `${word.charAt(0).toUpperCase()}${word.slice(1)}`,
-  ).join(" ");
+function optionLabel(key: FilterKey, value: string): string {
+  if (key === "macroClusters") return formatCluster(value);
+  if (key === "subfields") return formatSubfield(value);
+  if (key === "countries") return formatCountryOption(value);
+  if (key === "academicCohorts") return formatCohort(value);
+  return formatGender(value);
 }
 
 export class FilterBar {
   private readonly state: FilterState;
+  private genderDisabled = false;
 
   constructor(
     private readonly container: HTMLElement,
@@ -30,6 +39,49 @@ export class FilterBar {
     };
     if (initialState) this.setState(initialState, false);
     this.render();
+    document.addEventListener("click", (event) => {
+      if (!event.composedPath().includes(this.container)) {
+        this.closeAllDropdowns();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") this.closeAllDropdowns();
+    });
+  }
+
+  private closeAllDropdowns(except?: HTMLDetailsElement): void {
+    for (const details of this.container.querySelectorAll<HTMLDetailsElement>(".filter-dropdown[open]")) {
+      if (details !== except) details.open = false;
+    }
+  }
+
+  setGenderDisabled(disabled: boolean): void {
+    if (this.genderDisabled === disabled) return;
+    this.genderDisabled = disabled;
+    this.render();
+  }
+
+  hasActiveFilters(): boolean {
+    return (
+      this.state.macroClusters.length > 0 ||
+      this.state.subfields.length > 0 ||
+      this.state.countries.length > 0 ||
+      this.state.academicCohorts.length > 0 ||
+      this.state.genders.length > 0 ||
+      this.state.yearRange[0] !== this.options.yearRange[0] ||
+      this.state.yearRange[1] !== this.options.yearRange[1]
+    );
+  }
+
+  resetAll(): void {
+    this.state.macroClusters = [];
+    this.state.subfields = [];
+    this.state.countries = [];
+    this.state.academicCohorts = [];
+    this.state.genders = [];
+    this.state.yearRange = [...this.options.yearRange];
+    this.render();
+    void this.onChange(this.getState());
   }
 
   getState(): FilterState {
@@ -107,29 +159,51 @@ export class FilterBar {
       "Gender",
       "genders",
       this.options.genders,
-      openKey === "genders",
+      !this.genderDisabled && openKey === "genders",
+      this.genderDisabled,
     );
     this.addYearRange();
+
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "filter-reset-btn";
+    reset.textContent = "Reset filters";
+    reset.hidden = !this.hasActiveFilters();
+    reset.addEventListener("click", () => this.resetAll());
+    this.container.append(reset);
   }
 
-  private addChoiceGroup(title: string, key: FilterKey, values: string[], open: boolean): void {
+  private addChoiceGroup(
+    title: string,
+    key: FilterKey,
+    values: string[],
+    open: boolean,
+    disabled = false,
+  ): void {
     const dropdown = document.createElement("details");
-    dropdown.className = "filter-dropdown";
-    dropdown.open = open;
+    dropdown.className = disabled ? "filter-dropdown filter-dropdown--disabled" : "filter-dropdown";
+    dropdown.open = !disabled && open;
     const summary = document.createElement("summary");
     summary.className = "filter-dropdown__button";
+    if (disabled) {
+      summary.title = "Disabled in Paper browser: no paper-level inferred gender is exposed.";
+      summary.setAttribute("aria-disabled", "true");
+      summary.addEventListener("click", (event) => event.preventDefault());
+    } else {
+      dropdown.addEventListener("toggle", () => {
+        if (dropdown.open) this.closeAllDropdowns(dropdown);
+      });
+    }
     const selection = this.state[key];
     const allSelected = selection.length === 0;
     const selectedCount = allSelected ? values.length : selection.filter(
       (value) => value !== EMPTY_SELECTION,
     ).length;
-    const description = key === "macroClusters" && allSelected
-      ? `All (${values.length})`
-      : key === "subfields"
-        ? `${selectedCount}`
-        : allSelected
-          ? "All"
-          : `${selectedCount}`;
+    const description = disabled
+      ? "Charts only"
+      : allSelected
+        ? `All (${values.length})`
+        : `${selectedCount} of ${values.length}`;
     summary.textContent = `${title}: ${description} ▾`;
     dropdown.append(summary);
 
@@ -168,7 +242,7 @@ export class FilterBar {
         this.render(key);
       });
       const text = document.createElement("span");
-      text.textContent = displayLabel(value);
+      text.textContent = optionLabel(key, value);
       label.append(checkbox, text);
       popover.append(label);
     }
@@ -194,12 +268,14 @@ export class FilterBar {
 
   private addYearRange(): void {
     const [minimum, maximum] = this.options.yearRange;
-    const fieldset = document.createElement("fieldset");
-    fieldset.className = "year-filter";
-    const legend = document.createElement("legend");
-    legend.className = "year-filter__label";
-    legend.textContent = "Years:";
-    fieldset.append(legend);
+    const wrapper = document.createElement("div");
+    wrapper.className = "year-filter";
+    wrapper.setAttribute("role", "group");
+    wrapper.setAttribute("aria-label", "Publication year range");
+    const label = document.createElement("span");
+    label.className = "year-filter__label";
+    label.textContent = "Years:";
+    wrapper.append(label);
     const rangeLabel = document.createElement("div");
     rangeLabel.className = "year-range-label";
     const current = document.createElement("span");
@@ -234,6 +310,8 @@ export class FilterBar {
           fromInput.value = String(this.state.yearRange[0]);
           toInput.value = String(this.state.yearRange[1]);
         }
+        const resetBtn = this.container.querySelector<HTMLButtonElement>(".filter-reset-btn");
+        if (resetBtn) resetBtn.hidden = !this.hasActiveFilters();
         this.onChange(this.getState());
       });
       track.append(input);
@@ -244,7 +322,7 @@ export class FilterBar {
       fromInput.max = String(this.state.yearRange[1]);
       toInput.min = String(this.state.yearRange[0]);
     }
-    fieldset.append(rangeLabel, track);
-    this.container.append(fieldset);
+    wrapper.append(rangeLabel, track);
+    this.container.append(wrapper);
   }
 }

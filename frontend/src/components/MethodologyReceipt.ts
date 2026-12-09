@@ -16,6 +16,7 @@ function receiptRow(label: string, value: string): HTMLDivElement {
 }
 
 export class MethodologyReceipt {
+  private readonly gateValue: HTMLElement;
   private readonly latencyValue: HTMLElement;
   private readonly shareStatus: HTMLElement;
 
@@ -23,11 +24,16 @@ export class MethodologyReceipt {
     private readonly container: HTMLElement,
     private readonly onError: (error: unknown) => void,
   ) {
+    this.gateValue = document.createElement("dd");
     this.latencyValue = document.createElement("dd");
     this.shareStatus = document.createElement("span");
   }
 
-  render(summary: StorySummary, queryLatencyMs: number | undefined): void {
+  render(
+    summary: StorySummary,
+    queryLatencyMs: number | undefined,
+    confidenceGate = "0.95",
+  ): void {
     this.container.replaceChildren();
     const heading = document.createElement("div");
     heading.className = "receipt-heading";
@@ -36,7 +42,7 @@ export class MethodologyReceipt {
     h2.textContent = "METHODOLOGY RECEIPT";
 
     const share = document.createElement("button");
-    share.className = "button button-secondary";
+    share.className = "button button-secondary button-compact";
     share.type = "button";
     share.textContent = "Share view";
     share.addEventListener("click", () => {
@@ -46,8 +52,15 @@ export class MethodologyReceipt {
 
     const details = document.createElement("dl");
     details.className = "receipt-ledger";
+    const gateRow = document.createElement("div");
+    gateRow.className = "receipt-row";
+    const gateLabel = document.createElement("dt");
+    gateLabel.textContent = "Confidence gate";
+    this.gateValue.textContent = `P ≥ ${confidenceGate}`;
+    gateRow.append(gateLabel, this.gateValue);
+
     details.append(
-      receiptRow("Classification gate", "P ≥ 0.95"),
+      gateRow,
       receiptRow("Surname race profiling", "0"),
       receiptRow("Backend servers", "0"),
       receiptRow(
@@ -66,6 +79,10 @@ export class MethodologyReceipt {
     this.shareStatus.className = "receipt-share-status";
     this.shareStatus.setAttribute("role", "status");
     this.container.append(heading, details, this.shareStatus);
+  }
+
+  setConfidenceGate(confidenceGate: string): void {
+    this.gateValue.textContent = `P ≥ ${confidenceGate}`;
   }
 
   setQueryLatency(queryLatencyMs: number): void {

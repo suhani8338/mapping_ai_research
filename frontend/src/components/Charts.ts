@@ -14,6 +14,12 @@ import type {
   MetricRow,
   PipelineDropoffRow,
 } from "../db/queries";
+import {
+  escapeHtml,
+  formatCluster,
+  formatCountryName,
+  formatSubfield,
+} from "../utils/formatters";
 
 echarts.use([
   BarChart,
@@ -34,6 +40,7 @@ function cssToken(name: string): string {
 
 const FONT_FAMILY = cssToken("--font-sans");
 const COLORS = {
+  bg: cssToken("--chart-bg"),
   applied: cssToken("--chart-applied"),
   core: cssToken("--chart-infrastructure"),
   bridge: cssToken("--chart-bridge"),
@@ -42,6 +49,7 @@ const COLORS = {
   nonBinary: cssToken("--chart-nonbinary"),
   unknown: cssToken("--chart-unknown"),
   unknownBorder: cssToken("--chart-unknown-border"),
+  connector: cssToken("--chart-connector"),
   text: cssToken("--chart-text"),
   muted: cssToken("--chart-muted"),
   grid: cssToken("--chart-grid"),
@@ -56,7 +64,7 @@ const CLUSTER_COLORS: Record<string, string> = {
 const FIG_AUBERGINE_THEME = "fig-aubergine";
 echarts.registerTheme(FIG_AUBERGINE_THEME, {
   color: [COLORS.female, COLORS.core, COLORS.bridge, COLORS.unknownBorder],
-  backgroundColor: cssToken("--chart-bg"),
+  backgroundColor: COLORS.bg,
   textStyle: { fontFamily: FONT_FAMILY, color: COLORS.text },
   axisLine: { lineStyle: { color: COLORS.grid } },
   splitLine: { lineStyle: { color: COLORS.grid } },
@@ -64,29 +72,12 @@ echarts.registerTheme(FIG_AUBERGINE_THEME, {
   tooltip: {
     backgroundColor: cssToken("--plum-raised"),
     borderColor: COLORS.unknownBorder,
-    textStyle: { color: COLORS.text },
+    textStyle: { color: COLORS.text, fontSize: 12 },
   },
 });
 
-function label(value: string): string {
-  const acronyms: Record<string, string> = { ai: "AI", nlp: "NLP", edtech: "EdTech" };
-  return value.split("_").map((word) =>
-    acronyms[word] ?? `${word.charAt(0).toUpperCase()}${word.slice(1)}`,
-  ).join(" ");
-}
-
 function formatPercent(value: number | null): string {
   return value === null ? "N/A" : `${(value * 100).toFixed(1)}%`;
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]!);
 }
 
 export class Charts {
@@ -107,10 +98,11 @@ export class Charts {
     metrics: MetricRow[],
     dropoff: PipelineDropoffRow[],
     countries: CountryMetricRow[],
+    publishedPValues?: Map<string, number>,
   ): void {
     this.lastMetrics = metrics;
     this.renderSegregationChart("subfield-chart", metrics);
-    this.renderDumbbellDropoff("dropoff-chart", dropoff);
+    this.renderDumbbellDropoff("dropoff-chart", dropoff, publishedPValues);
     this.renderCoverageChart("coverage-chart", metrics);
     this.renderCountryChart("country-chart", countries);
   }
@@ -122,7 +114,7 @@ export class Charts {
 
   renderSegregationChart(containerId: string, data: MetricRow[]): void {
     const rows = [...data].sort((a, b) =>
-      a.macro_cluster.localeCompare(b.macro_cluster) || a.subfield.localeCompare(b.subfield),
+      a.macro_cluster.localeCompare(b.macro_cluster) || b.female_pct - a.female_pct,
     );
     this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
@@ -131,9 +123,11 @@ export class Charts {
     }
     const subfields = rows.map((row) => row.subfield);
     const clusters = [...new Set(rows.map((row) => row.macro_cluster))];
+    const maxFemale = Math.max(40, ...rows.map((row) => row.female_pct));
+    const maxAxis = Math.min(100, Math.ceil(maxFemale / 10) * 10);
     const options: EChartsOption = {
       color: clusters.map((cluster) => CLUSTER_COLORS[cluster] ?? COLORS.muted),
-      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
+      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -142,48 +136,60 @@ export class Charts {
           const index = Number(itemList[0]?.dataIndex ?? 0);
           const row = rows[index];
           if (!row) return "";
-          return `<strong>${escapeHtml(label(row.subfield))}</strong><br/>` +
-            `Macro-cluster: ${escapeHtml(label(row.macro_cluster))}<br/>` +
+          return `<strong>${escapeHtml(formatSubfield(row.subfield))}</strong><br/>` +
+            `Cluster: ${escapeHtml(formatCluster(row.macro_cluster))}<br/>` +
             `Female: ${row.female_pct.toFixed(1)}% of classified authors<br/>` +
-            `Classified author count: ${row.known_authors.toLocaleString()}<br/>` +
+            `Classified authors: ${row.known_authors.toLocaleString()}<br/>` +
             `Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0, left: 0, textStyle: { color: COLORS.text } },
+      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
       xAxis: {
         type: "value",
         min: 0,
-        max: 60,
-        axisLabel: { formatter: "{value}%" },
+        max: maxAxis,
+        axisLabel: { formatter: "{value}%", color: COLORS.muted, fontSize: 11 },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
       yAxis: {
         type: "category",
-        data: subfields.map(label),
+        data: subfields.map(formatSubfield),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 170, overflow: "truncate" },
+        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
         axisTick: { show: false },
         axisLine: { show: false },
       },
       series: clusters.map((cluster) => ({
-        name: label(cluster),
+        name: formatCluster(cluster),
         type: "bar",
-        barMaxWidth: 18,
-        data: rows.map((row) => row.macro_cluster === cluster ? row.female_pct : null),
-        itemStyle: { borderRadius: [0, 5, 5, 0] },
+        barGap: "-100%",
+        barMaxWidth: 16,
+        data: rows.map((row) => (row.macro_cluster === cluster ? row.female_pct : null)),
+        itemStyle: { borderRadius: [0, 2, 2, 0] },
       })),
     };
     this.setOption(containerId, options, "No subfield records match these filters.");
   }
 
-  renderDumbbellDropoff(containerId: string, data: PipelineDropoffRow[]): void {
-    const rows = data.filter((row) => row.p_first !== null && row.p_last !== null);
+  renderDumbbellDropoff(
+    containerId: string,
+    data: PipelineDropoffRow[],
+    publishedPValues?: Map<string, number>,
+  ): void {
+    const rows = data
+      .filter((row) => row.p_first !== null && row.p_last !== null)
+      .sort((a, b) => (b.p_first ?? 0) - (a.p_first ?? 0));
     this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No first/last-author records match these filters.");
       return;
     }
     const subfields = rows.map((row) => row.subfield);
+    const maxObserved = Math.max(
+      50,
+      ...rows.flatMap((row) => [(row.p_first ?? 0) * 100, (row.p_last ?? 0) * 100]),
+    );
+    const maxAxis = Math.min(100, Math.ceil(maxObserved / 10) * 10);
     const connectors = rows.map((row, index) => ({
       coords: [
         [row.p_first! * 100, index],
@@ -191,32 +197,45 @@ export class Charts {
       ],
     }));
     const options: EChartsOption = {
-      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
+      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "item",
         formatter: (item) => {
           const itemParams = Array.isArray(item) ? item[0] : item;
           const row = rows[Number(itemParams?.dataIndex ?? 0)];
           if (!row) return "";
-          return `<strong>${escapeHtml(label(row.subfield))}</strong><br/>` +
-            `First author: ${formatPercent(row.p_first)} (n=${row.first_known_authors})<br/>` +
-            `Last author: ${formatPercent(row.p_last)} (n=${row.last_known_authors})<br/>` +
-            `First − last: ${row.delta === null ? "N/A" : `${(row.delta * 100).toFixed(1)} pp`}`;
+          const pValue = publishedPValues?.get(row.subfield);
+          const pLine = pValue !== undefined
+            ? `<br/>Chi-square p = ${pValue < 0.001 ? "< 0.001" : pValue.toFixed(3)}`
+            : "";
+          const shift = row.p_first !== null && row.p_last !== null
+            ? (row.p_last - row.p_first) * 100
+            : null;
+          return `<strong>${escapeHtml(formatSubfield(row.subfield))}</strong><br/>` +
+            `First author: ${formatPercent(row.p_first)} (n=${row.first_known_authors.toLocaleString()})<br/>` +
+            `Last author: ${formatPercent(row.p_last)} (n=${row.last_known_authors.toLocaleString()})<br/>` +
+            `Shift (last − first): ${shift === null ? "N/A" : `${shift >= 0 ? "+" : ""}${shift.toFixed(1)} pp`}` +
+            pLine;
         },
       },
-      legend: { top: 0, left: 0, data: ["First author", "Last author"] },
+      legend: {
+        top: 0,
+        left: 0,
+        data: ["First author", "Last author"],
+        textStyle: { color: COLORS.text, fontSize: 12 },
+      },
       xAxis: {
         type: "value",
         min: 0,
-        max: 100,
-        axisLabel: { formatter: "{value}%" },
+        max: maxAxis,
+        axisLabel: { formatter: "{value}%", color: COLORS.muted, fontSize: 11 },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
       yAxis: {
         type: "category",
-        data: subfields.map(label),
+        data: subfields.map(formatSubfield),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 170, overflow: "truncate" },
+        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -226,9 +245,9 @@ export class Charts {
           coordinateSystem: "cartesian2d",
           data: connectors,
           polyline: false,
-          symbol: ["none", "none"],
-          symbolSize: 8,
-          lineStyle: { color: "#acb6bd", width: 2, opacity: 0.8 },
+          symbol: ["none", "arrow"],
+          symbolSize: 7,
+          lineStyle: { color: COLORS.connector, width: 2, opacity: 0.9 },
           silent: true,
           tooltip: { show: false },
         },
@@ -236,15 +255,21 @@ export class Charts {
           name: "First author",
           type: "scatter",
           data: rows.map((row, index) => [row.p_first! * 100, index]),
-          symbolSize: 10,
-          itemStyle: { color: COLORS.female },
+          symbol: "circle",
+          symbolSize: 11,
+          itemStyle: {
+            color: COLORS.bg,
+            borderColor: COLORS.female,
+            borderWidth: 2,
+          },
         },
         {
           name: "Last author",
           type: "scatter",
           data: rows.map((row, index) => [row.p_last! * 100, index]),
-          symbolSize: 10,
-          itemStyle: { color: COLORS.core },
+          symbol: "circle",
+          symbolSize: 11,
+          itemStyle: { color: COLORS.nonBinary },
         },
       ],
     };
@@ -252,7 +277,7 @@ export class Charts {
   }
 
   renderCoverageChart(containerId: string, data: MetricRow[]): void {
-    const rows = [...data].sort((a, b) => a.subfield.localeCompare(b.subfield));
+    const rows = [...data].sort((a, b) => b.unknown_pct - a.unknown_pct);
     this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No coverage records match these filters.");
@@ -260,18 +285,20 @@ export class Charts {
     }
     const unknownSeries = {
       name: "Unknown",
-      type: "bar",
+      type: "bar" as const,
       stack: "coverage",
+      barMaxWidth: 16,
       data: rows.map((row) => row.unknown_pct),
       itemStyle: {
         color: COLORS.unknown,
         borderColor: COLORS.unknownBorder,
-        borderType: "dashed",
+        borderType: "dashed" as const,
         borderWidth: 1.5,
+        borderRadius: [0, 2, 2, 0],
       },
-    } as const;
+    };
     const options: EChartsOption = {
-      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
+      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -280,25 +307,25 @@ export class Charts {
           const index = Number(itemList[0]?.dataIndex ?? 0);
           const row = rows[index];
           if (!row) return "";
-          return `<strong>${escapeHtml(label(row.subfield))}</strong><br/>` +
+          return `<strong>${escapeHtml(formatSubfield(row.subfield))}</strong><br/>` +
             itemList.map((item) => `${escapeHtml(String(item.seriesName))}: ` +
               `${Number(item.value).toFixed(1)}%`).join("<br/>") +
             `<br/>Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0, left: 0 },
+      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
       xAxis: {
         type: "value",
         min: 0,
         max: 100,
-        axisLabel: { formatter: "{value}%" },
+        axisLabel: { formatter: "{value}%", color: COLORS.muted, fontSize: 11 },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
       yAxis: {
         type: "category",
-        data: rows.map((row) => label(row.subfield)),
+        data: rows.map((row) => formatSubfield(row.subfield)),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 170, overflow: "truncate" },
+        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -307,22 +334,25 @@ export class Charts {
           name: "Female",
           type: "bar",
           stack: "coverage",
+          barMaxWidth: 16,
           data: rows.map((row) => row.female_total_pct),
-          itemStyle: { color: COLORS.female },
+          itemStyle: { color: COLORS.female, borderRadius: [0, 0, 0, 0] },
         },
         {
           name: "Male",
           type: "bar",
           stack: "coverage",
+          barMaxWidth: 16,
           data: rows.map((row) => row.male_pct),
-          itemStyle: { color: COLORS.male },
+          itemStyle: { color: COLORS.male, borderRadius: [0, 0, 0, 0] },
         },
         {
           name: "Non-binary",
           type: "bar",
           stack: "coverage",
+          barMaxWidth: 16,
           data: rows.map((row) => row.non_binary_pct),
-          itemStyle: { color: COLORS.nonBinary },
+          itemStyle: { color: COLORS.nonBinary, borderRadius: [0, 0, 0, 0] },
         },
         ...(this.showUnknownCoverage ? [unknownSeries] : []),
       ],
@@ -344,7 +374,8 @@ export class Charts {
       return;
     }
     const options: EChartsOption = {
-      grid: { top: 44, bottom: 28, left: 12, right: 20, containLabel: true },
+      color: [COLORS.core],
+      grid: { top: 34, bottom: 28, left: 14, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -353,7 +384,7 @@ export class Charts {
           const index = Number(itemList[0]?.dataIndex ?? 0);
           const row = rows[index];
           return row
-            ? `<strong>${escapeHtml(row.country_code)}</strong><br/>` +
+            ? `<strong>${escapeHtml(formatCountryName(row.country_code))} (${escapeHtml(row.country_code)})</strong><br/>` +
               `Authors: ${row.total_authors.toLocaleString()}<br/>` +
               `Female among classified: ${row.female_pct.toFixed(1)}%<br/>` +
               `Classified: ${row.known_authors.toLocaleString()}`
@@ -364,23 +395,22 @@ export class Charts {
         type: "category",
         data: rows.map((row) => row.country_code),
         axisTick: { show: false },
+        axisLabel: { color: COLORS.text, fontSize: 11 },
         axisLine: { lineStyle: { color: COLORS.grid } },
       },
       yAxis: {
         type: "value",
         name: "Authors",
+        nameTextStyle: { color: COLORS.muted, fontSize: 11 },
+        axisLabel: { color: COLORS.muted, fontSize: 11 },
         splitLine: { lineStyle: { color: COLORS.grid } },
       },
-      legend: { top: 0, left: 0 },
       series: [{
         name: "Authors",
         type: "bar",
-        data: rows.map((row) => ({
-          value: row.total_authors,
-          itemStyle: { color: COLORS.core },
-        })),
-        barMaxWidth: 42,
-        itemStyle: { borderRadius: [5, 5, 0, 0] },
+        data: rows.map((row) => row.total_authors),
+        barMaxWidth: 36,
+        itemStyle: { color: COLORS.core, borderRadius: [2, 2, 0, 0] },
       }],
     };
     this.setOption(containerId, options);
@@ -389,7 +419,7 @@ export class Charts {
   private setHorizontalChartHeight(containerId: string, rowCount: number): void {
     const element = document.getElementById(containerId);
     if (!element) throw new Error(`Missing chart container "${containerId}"`);
-    element.style.height = `${Math.max(300, rowCount * 26 + 80)}px`;
+    element.style.height = `${Math.max(360, rowCount * 30 + 84)}px`;
   }
 
   private setOption(containerId: string, option: EChartsOption, emptyText?: string): void {

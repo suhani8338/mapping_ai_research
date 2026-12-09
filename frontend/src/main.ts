@@ -21,12 +21,12 @@ import { MethodologyReceipt } from "./components/MethodologyReceipt";
 import { GlobeBeat } from "./story/globeBeat";
 import { initializeLegendAndDrawer } from "./story/legendAndDrawer";
 import { initializeScrollEngine } from "./story/scrollEngine";
-import { UnitCanvas } from "./story/unitCanvas";
+import { UnitCanvas, type ConfidenceGate } from "./story/unitCanvas";
+import type { StorySummary } from "./types/story";
 
 const status = document.querySelector<HTMLElement>("#database-status");
 const filterContainer = document.querySelector<HTMLElement>("#filter-sidebar");
 const charts = new Charts();
-const unitCanvas = new UnitCanvas();
 const receiptElement = document.querySelector<HTMLElement>("#methodology-receipt");
 if (!receiptElement) throw new Error("Missing methodology receipt");
 const receipt = new MethodologyReceipt(receiptElement, showError);
@@ -34,6 +34,17 @@ let filterBar: FilterBar | undefined;
 let globe: GlobeBeat | undefined;
 let dossierRequest = 0;
 let filterOptions: FilterOptions | undefined;
+let loadedSummary: StorySummary | undefined;
+let filters: FilterState | undefined;
+let refreshSequence = 0;
+const confidenceControl = document.querySelector<HTMLSelectElement>("#confidence-gate");
+
+const unitCanvas = new UnitCanvas((gate) => {
+  receipt.setConfidenceGate(gate);
+  if (filters) {
+    void refreshDashboard(filters);
+  }
+});
 const dossierElement = document.querySelector<HTMLElement>("#country-dossier");
 if (!dossierElement) throw new Error("Missing required country dossier element");
 const countryDossier = new CountryDossier(
@@ -93,10 +104,6 @@ const table = new DataTable("#paper-table", async () => {
   status!.textContent = "Filtered CSV download started.";
 }, showError);
 
-let filters: FilterState | undefined;
-let refreshSequence = 0;
-const confidenceControl = document.querySelector<HTMLSelectElement>("#confidence-gate");
-
 if (!status || !filterContainer) {
   throw new Error("Missing required dashboard elements");
 }
@@ -107,13 +114,13 @@ function showError(error: unknown): void {
   status!.classList.add("status-error");
 }
 
-function currentConfidenceGate(): string {
-  return confidenceControl?.value ?? "0.95";
+function currentConfidenceGate(): ConfidenceGate {
+  return confidenceControl?.value === "0.90" ? "0.90" : "0.95";
 }
 
 function readSharedState(options: FilterOptions): {
   filters: FilterState;
-  confidenceGate: string;
+  confidenceGate: ConfidenceGate;
 } {
   const defaults: FilterState = {
     macroClusters: [],
@@ -156,7 +163,7 @@ function readSharedState(options: FilterOptions): {
       genders: readValues("gender", options.genders),
       yearRange: [from, to],
     },
-    confidenceGate: gate === "0.90" || gate === "pronouns-only" ? gate : "0.95",
+    confidenceGate: gate === "0.90" ? "0.90" : "0.95",
   };
 }
 
@@ -183,30 +190,72 @@ function writeSharedState(nextFilters: FilterState): void {
   }
 }
 
+function isUnfilteredCorpus(nextFilters: FilterState): boolean {
+  if (!filterOptions) return false;
+  return (
+    nextFilters.macroClusters.length === 0 &&
+    nextFilters.subfields.length === 0 &&
+    nextFilters.countries.length === 0 &&
+    nextFilters.academicCohorts.length === 0 &&
+    nextFilters.genders.length === 0 &&
+    nextFilters.yearRange[0] === filterOptions.yearRange[0] &&
+    nextFilters.yearRange[1] === filterOptions.yearRange[1]
+  );
+}
+
 async function refreshDashboard(nextFilters: FilterState): Promise<void> {
   filters = nextFilters;
   writeSharedState(nextFilters);
   const sequence = ++refreshSequence;
+  const gateStr = currentConfidenceGate();
+  const gateNum = Number(gateStr) as 0.9 | 0.95;
   status!.textContent = "Updating results…";
   status!.classList.remove("status-error");
 
   try {
     const queryStart = performance.now();
     const [metrics, dropoff, countries, paperRows] = await Promise.all([
-      querySubfieldMetrics(nextFilters),
-      queryPipelineDropoff(nextFilters),
-      queryCountryMetrics(nextFilters),
+      querySubfieldMetrics(nextFilters, gateNum),
+      queryPipelineDropoff(nextFilters, gateNum),
+      queryCountryMetrics(nextFilters, gateNum),
       queryFilteredPapers(nextFilters),
     ]);
     if (sequence !== refreshSequence) return;
     const queryLatencyMs = performance.now() - queryStart;
+    receipt.setConfidenceGate(gateStr);
     receipt.setQueryLatency(queryLatencyMs);
-    charts.render(metrics, dropoff, countries);
+    const publishedPValues = loadedSummary && gateStr === "0.95" && isUnfilteredCorpus(nextFilters)
+      ? new Map(loadedSummary.pipelineDropoff.map((row) => [row.subfield, row.p_value]))
+      : undefined;
+    charts.render(metrics, dropoff, countries, publishedPValues);
     await table.setData(paperRows);
+    const totalChartAuthors = metrics.reduce((sum, row) => sum + row.total_authors, 0);
     status!.textContent =
-      `BEAT 06 · EXPLORE THE CORPUS — ${paperRows.length.toLocaleString()} papers selected · ${queryLatencyMs.toFixed(1)} ms local query`;
+      `BEAT 06 · EXPLORE THE CORPUS — ${paperRows.length.toLocaleString()} papers · ${totalChartAuthors.toLocaleString()} author records (P ≥ ${gateStr}) · ${queryLatencyMs.toFixed(1)} ms local query`;
   } catch (error) {
     showError(error);
+  }
+}
+
+function populateHeroAndNotes(summary: StorySummary): void {
+  const set = (id: string, text: string) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set("hero-stat-papers", summary.corpusMeta.total_papers.toLocaleString());
+  set("hero-stat-authors", summary.corpusMeta.total_authors.toLocaleString());
+  set("hero-stat-subfields", String(summary.coverageBySubfield.length));
+  set("hero-stat-countries", String(Object.keys(summary.countrySummary).length));
+
+  const countryAuthors = Object.values(summary.countrySummary)
+    .reduce((sum, item) => sum + item.author_count, 0);
+  const countryPct = summary.corpusMeta.total_authors > 0
+    ? (100 * countryAuthors) / summary.corpusMeta.total_authors
+    : 0;
+  const note = document.getElementById("country-coverage-note");
+  if (note) {
+    note.textContent =
+      `Top 12 countries by OpenAlex/ROR-attributed authors (${countryAuthors.toLocaleString()} of ${summary.corpusMeta.total_authors.toLocaleString()} records, ${countryPct.toFixed(1)}% attributed across ${Object.keys(summary.countrySummary).length} countries). Unknown affiliations are excluded.`;
   }
 }
 
@@ -214,7 +263,9 @@ async function initialize(): Promise<void> {
   try {
     await prewarmDuckDB();
     const summary = await unitCanvas.load();
-    receipt.render(summary, undefined);
+    loadedSummary = summary;
+    populateHeroAndNotes(summary);
+    receipt.render(summary, undefined, currentConfidenceGate());
     const [options, globeMetrics]: [FilterOptions, Awaited<ReturnType<typeof queryCountryGlobeMetrics>>] =
       await Promise.all([queryFilterOptions(), queryCountryGlobeMetrics()]);
     filterOptions = options;
@@ -239,14 +290,18 @@ confidenceControl?.addEventListener("change", () => {
 });
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>(
-  'a[href="#story"], a[href="#explorer"]',
+  'a[href="#story"], a[href="#explorer"], a[href^="#beat-"]',
 )) {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    const target = document.querySelector<HTMLElement>(link.getAttribute("href")!);
+    const href = link.getAttribute("href");
+    if (!href) return;
+    const target = document.querySelector<HTMLElement>(href);
     if (!target) return;
-    document.body.classList.toggle("explorer-visible", target.id === "explorer");
-    target?.scrollIntoView({
+    if (target.id === "explorer" || target.id === "story") {
+      document.body.classList.toggle("explorer-visible", target.id === "explorer");
+    }
+    target.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "auto"
         : "smooth",
@@ -287,6 +342,7 @@ for (const tab of document.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
     for (const panel of document.querySelectorAll<HTMLElement>("[data-panel]")) {
       panel.hidden = panel.dataset.panel !== name;
     }
+    filterBar?.setGenderDisabled(name === "papers");
     if (name === "papers") table.redraw();
     else charts.resize();
   });

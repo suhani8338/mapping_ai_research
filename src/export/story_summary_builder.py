@@ -10,6 +10,9 @@ from typing import Any, Iterable
 
 import pandas as pd
 
+from src.analysis.statistical_tests import chi_square_2x2
+from src.export.schemas import canonical_subfield
+
 LOGGER = logging.getLogger(__name__)
 GENDER_CONFIDENCE_GATE = 0.95
 DEFAULT_MIN_YEAR = 2020
@@ -140,10 +143,12 @@ def build_coverage(root: Path, authors: pd.DataFrame, summary: pd.DataFrame) -> 
             }
 
     if not authors.empty:
-        subfield_series = _column(authors, "subfield")
-        subfields = sorted({_clean(value) for value in subfield_series if _clean(value)})
+        subfield_series = _column(authors, "subfield").map(
+            lambda value: canonical_subfield(_clean(value, "unknown"))
+        )
+        subfields = sorted({value for value in subfield_series if value and value != "unknown"})
         author_data = authors.copy()
-        author_data["_subfield"] = subfield_series.map(lambda value: _clean(value, "unknown"))
+        author_data["_subfield"] = subfield_series
         author_data["_gender"] = _column(author_data, "gender", "inferred_gender").map(_normalise_gender)
         if "gender_confidence" in author_data.columns:
             confidence = pd.to_numeric(author_data["gender_confidence"], errors="coerce").fillna(0.0)
@@ -266,28 +271,68 @@ def build_segregation(
     }
 
 
-def build_pipeline_dropoff(root: Path) -> list[dict[str, Any]]:
-    path = root / "data" / "processed" / "seniority_dropoff.csv"
-    dropoff = _read_csv(path)
-    if dropoff.empty:
-        return []
-
+def build_pipeline_dropoff(
+    root: Path, authors: pd.DataFrame | None = None
+) -> list[dict[str, Any]]:
     representation = _read_csv(
         root / "data" / "processed" / "subfield_representation_summary.csv"
     )
     notes: dict[str, str] = {}
     if not representation.empty and "subfield" in representation.columns:
         for row in representation.to_dict(orient="records"):
-            subfield = _clean(row.get("subfield"))
+            subfield = canonical_subfield(_clean(row.get("subfield")))
             if subfield:
                 notes[subfield] = _clean(
                     row.get("hypothesized_female_representation"),
                     "No cohort note available",
                 )
 
-    result: list[dict[str, Any]] = []
+    if authors is not None and not authors.empty and "author_order" in authors.columns:
+        frame = authors.copy()
+        frame["_subfield"] = _column(frame, "subfield").map(
+            lambda value: canonical_subfield(_clean(value, "unknown"))
+        )
+        frame["_gender"] = _column(frame, "gender", "inferred_gender").map(_normalise_gender)
+        if "gender_confidence" in frame.columns:
+            confidence = pd.to_numeric(frame["gender_confidence"], errors="coerce").fillna(0.0)
+            frame["_gender"] = frame["_gender"].mask(confidence < GENDER_CONFIDENCE_GATE, "unknown")
+        frame["_order"] = _column(frame, "author_order").map(lambda v: _clean(v).lower())
+        known = frame[frame["_gender"].isin({"female", "male"}) & frame["_order"].isin({"first", "last"})]
+        result: list[dict[str, Any]] = []
+        for subfield in sorted(s for s in known["_subfield"].unique() if s and s != "unknown"):
+            sub = known[known["_subfield"].eq(subfield)]
+            first_sub = sub[sub["_order"].eq("first")]
+            last_sub = sub[sub["_order"].eq("last")]
+            f_first = int(first_sub["_gender"].eq("female").sum())
+            m_first = int(first_sub["_gender"].eq("male").sum())
+            f_last = int(last_sub["_gender"].eq("female").sum())
+            m_last = int(last_sub["_gender"].eq("male").sum())
+            n_first = f_first + m_first
+            n_last = f_last + m_last
+            if n_first == 0 or n_last == 0:
+                continue
+            p_first = f_first / n_first
+            p_last = f_last / n_last
+            _, p_value = chi_square_2x2([[f_first, m_first], [f_last, m_last]])
+            result.append({
+                "subfield": subfield,
+                "p_first": round(p_first, 6),
+                "p_last": round(p_last, 6),
+                "delta": round(p_first - p_last, 6),
+                "p_value": round(float(p_value), 6),
+                "cohort_notes": notes.get(subfield),
+            })
+        if result:
+            return result
+
+    path = root / "data" / "processed" / "seniority_dropoff.csv"
+    dropoff = _read_csv(path)
+    if dropoff.empty:
+        return []
+
+    result = []
     for row in dropoff.to_dict(orient="records"):
-        subfield = _clean(row.get("subfield"), "unknown")
+        subfield = canonical_subfield(_clean(row.get("subfield"), "unknown"))
         result.append({
             "subfield": subfield,
             "p_first": _number(row.get("p_first")),
@@ -307,7 +352,7 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
     countries = _column(frame, "country_code", "country")
     frame["country_code"] = countries.map(_normalise_country).astype("object")
     frame["subfield"] = _column(frame, "subfield").map(
-        lambda value: _clean(value, "unknown")
+        lambda value: canonical_subfield(_clean(value, "unknown"))
     ).astype("object")
     frame = frame.loc[
         frame["country_code"].notna()
@@ -343,12 +388,15 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
             else 0
         )
 
-        ror_series = _column(country_frame, "ror_id", "ror")
-        ror_count = int(
-            ror_series.map(
-                lambda value: bool(_clean(value) and _clean(value).upper() not in {"UNKNOWN", "N/A", "NA"})
-            ).sum()
-        )
+        if "has_ror" in country_frame.columns:
+            ror_count = int(country_frame["has_ror"].fillna(False).astype(bool).sum())
+        else:
+            ror_series = _column(country_frame, "ror_id", "ror")
+            ror_count = int(
+                ror_series.map(
+                    lambda value: bool(_clean(value) and _clean(value).upper() not in {"UNKNOWN", "N/A", "NA"})
+                ).sum()
+            )
 
         if "tld" in country_frame.columns:
             tld_series = _column(country_frame, "tld")
@@ -357,7 +405,7 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
             tld_series = _column(country_frame, "top_level_domain")
             tld_count = int(tld_series.map(lambda value: bool(_clean(value))).sum())
         else:
-            tld_count = author_count
+            tld_count = max(0, author_count - ror_count)
 
         country_subfields = subfield_counts.xs(country, level="country_code")
         country_subfields = country_subfields.loc[
@@ -435,11 +483,26 @@ def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
     else:
         total_papers = 0
 
+    date_start = "2020-01-01"
+    date_end = "present"
+    if not papers.empty and "publication_date" in papers.columns:
+        valid_dates = sorted(
+            _clean(value) for value in papers["publication_date"].tolist() if _clean(value)
+        )
+        if valid_dates:
+            date_start = valid_dates[0]
+            date_end = valid_dates[-1]
+    elif not authors.empty and "publication_year" in authors.columns:
+        years = pd.to_numeric(authors["publication_year"], errors="coerce").dropna().astype(int)
+        if not years.empty:
+            date_start = f"{int(years.min())}-01-01"
+            date_end = f"{int(years.max())}-12-31"
+
     summary = {
         "corpusMeta": {
             "date_window": {
-                "start": "2020-01-01",
-                "end": "present",
+                "start": date_start,
+                "end": date_end,
             },
             "total_papers": total_papers,
             "total_authors": total_authors,
@@ -454,7 +517,7 @@ def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
         },
         "coverageBySubfield": build_coverage(root, authors, representation),
         "segregation": build_segregation(root, authors),
-        "pipelineDropoff": build_pipeline_dropoff(root),
+        "pipelineDropoff": build_pipeline_dropoff(root, authors),
         "countrySummary": build_country_summary(authors),
     }
     return summary

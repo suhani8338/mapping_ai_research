@@ -5,36 +5,41 @@
   --plum-deep: #221431;
   --plum-low: #1b0f28;
   --plum-raised: #2b1840;
+  --plum-surface: #331e4a;
   --fig-cream: #ebc390;
   --burnt-fig: #d4781a;
   --burnt-fig-bright: #e89238;
   --mulberry: #6a2567;
   --mulberry-light: #8a3a86;
+  --mulberry-stroke: #b565b0;
+
+  --radius-sharp: 2px;
 
   --bg: var(--plum-deep);
   --scene-bg-story: var(--plum-low);
   --scene-bg-explorer: var(--plum-raised);
   --ink: var(--fig-cream);
-  --ink-muted: #c3a98f;
-  --divider: rgb(138 58 134 / 45%);
+  --ink-muted: #c9b29a;
+  --divider: rgb(181 101 176 / 38%);
   --signal-female: var(--fig-cream);
   --signal-applied: var(--fig-cream);
   --signal-infrastructure: var(--burnt-fig);
   --signal-unknown: var(--mulberry);
-  --signal-unknown-highlight: var(--mulberry-light);
+  --signal-unknown-highlight: var(--mulberry-stroke);
 
   --chart-bg: var(--plum-deep);
   --chart-text: var(--fig-cream);
   --chart-muted: var(--ink-muted);
   --chart-grid: var(--divider);
+  --chart-connector: rgb(235 195 144 / 52%);
   --chart-applied: var(--fig-cream);
-  --chart-bridge: var(--mulberry-light);
+  --chart-bridge: var(--mulberry-stroke);
   --chart-female: var(--fig-cream);
   --chart-infrastructure: var(--burnt-fig);
   --chart-male: var(--mulberry-light);
   --chart-nonbinary: var(--burnt-fig-bright);
   --chart-unknown: transparent;
-  --chart-unknown-border: var(--mulberry-light);
+  --chart-unknown-border: var(--mulberry-stroke);
 
   --table-bg: var(--plum-deep);
   --table-header-bg: var(--plum-raised);

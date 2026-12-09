@@ -16,6 +16,7 @@ from src.export.schemas import (
     AUTHORS_ENRICHED_SCHEMA,
     GENDER_LABELS,
     PAPERS_SCHEMA,
+    canonical_subfield,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -148,14 +149,15 @@ def build_parquet(
     )
 
     paper_by_key: dict[tuple[str, str], dict[str, Any]] = {}
-    paper_rows: list[dict[str, Any]] = []
+    paper_rows_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for row_number, row in enumerate(papers.to_dict(orient="records"), start=2):
         paper_id = _clean_text(row["paper_id"])
-        subfield = _clean_text(row["subfield"])
+        raw_subfield = _clean_text(row["subfield"])
+        subfield = canonical_subfield(raw_subfield)
         key = (paper_id, subfield)
         if not paper_id or not subfield:
             raise ValueError(f"Paper CSV row {row_number} has an empty paper_id or subfield")
-        if key in paper_by_key:
+        if key in paper_by_key and raw_subfield == subfield:
             raise ValueError(
                 f"Duplicate paper_id/subfield at paper CSV row {row_number}: {key}"
             )
@@ -172,28 +174,30 @@ def build_parquet(
             "publication_year": int(publication_date[:4]),
         }
         paper_by_key[key] = paper
-        paper_rows.append(
-            {
-                "paper_id": paper_id,
-                "title": _clean_text(row["title"], "Unknown"),
-                "primary_category": _clean_text(row.get("primary_category"), "UNKNOWN"),
-                "subfield": subfield,
-                "macro_cluster": paper["macro_cluster"],
-                "publication_date": publication_date,
-                "arxiv_url": f"https://arxiv.org/abs/{paper_id}",
-                "total_authors": _bounded_integer(
-                    len(listed_authors),
-                    field=f"total_authors at paper CSV row {row_number}",
-                    default=0,
-                    minimum=0,
-                    maximum=32767,
-                ),
-            }
-        )
+        paper_rows_by_key[key] = {
+            "paper_id": paper_id,
+            "title": _clean_text(row["title"], "Unknown"),
+            "primary_category": _clean_text(row.get("primary_category"), "UNKNOWN"),
+            "subfield": subfield,
+            "macro_cluster": paper["macro_cluster"],
+            "publication_date": publication_date,
+            "arxiv_url": f"https://arxiv.org/abs/{paper_id}",
+            "total_authors": _bounded_integer(
+                len(listed_authors),
+                field=f"total_authors at paper CSV row {row_number}",
+                default=0,
+                minimum=0,
+                maximum=32767,
+            ),
+        }
+    paper_rows = list(paper_rows_by_key.values())
 
     author_rows: list[dict[str, Any]] = []
     for row_number, row in enumerate(authors.to_dict(orient="records"), start=2):
-        key = (_clean_text(row["paper_id"]), _clean_text(row["subfield"]))
+        key = (
+            _clean_text(row["paper_id"]),
+            canonical_subfield(_clean_text(row["subfield"])),
+        )
         paper = paper_by_key.get(key)
         if paper is None:
             raise ValueError(
@@ -212,6 +216,10 @@ def build_parquet(
             default=-1,
             minimum=-1,
             maximum=32767,
+        )
+        ror_value = _clean_text(row.get("ror_id", row.get("ror")), "")
+        has_ror = bool(
+            ror_value and ror_value.upper() not in {"UNKNOWN", "N/A", "NA"}
         )
         author_rows.append(
             {
@@ -232,6 +240,7 @@ def build_parquet(
                 "academic_cohort": _clean_text(
                     row.get("academic_cohort"), "unknown"
                 ).lower(),
+                "has_ror": has_ror,
             }
         )
 
@@ -242,8 +251,21 @@ def build_parquet(
                 "Cannot append unless both existing author and paper Parquet files are present"
             )
         if all(existing_outputs):
-            existing_authors = pq.read_table(author_output).to_pylist()
-            existing_papers = pq.read_table(paper_output).to_pylist()
+            existing_authors = [
+                {
+                    **existing,
+                    "subfield": canonical_subfield(str(existing["subfield"])),
+                    "has_ror": bool(existing.get("has_ror", False)),
+                }
+                for existing in pq.read_table(author_output).to_pylist()
+            ]
+            existing_papers = [
+                {
+                    **existing,
+                    "subfield": canonical_subfield(str(existing["subfield"])),
+                }
+                for existing in pq.read_table(paper_output).to_pylist()
+            ]
             author_rows = _merge_rows(
                 existing_authors,
                 author_rows,

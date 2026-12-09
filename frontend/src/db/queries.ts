@@ -88,6 +88,8 @@ export interface StoryCoverageRow {
   total_authors: number;
   known_authors: number;
   female_pct: number;
+  female_total_pct: number;
+  male_total_pct: number;
   unknown_pct: number;
 }
 
@@ -107,7 +109,6 @@ export interface StoryCanvasData {
 const AUTHORS_TABLE = "authors_enriched";
 const PAPERS_TABLE = "papers";
 const AUTHOR_SUMMARY_TABLE = "author_summary";
-const AUTHOR_CHART_SUMMARY_TABLE = "author_chart_summary";
 const MIN_PUBLICATION_YEAR = 2020;
 const COUNTRY_CONFIDENCE_GATE = 0.95;
 
@@ -267,22 +268,20 @@ export async function queryFilterOptions(): Promise<FilterOptions> {
 
 export async function querySubfieldMetrics(
   filters: FilterState,
+  confidenceGate: 0.9 | 0.95 = 0.95,
 ): Promise<MetricRow[]> {
-  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, true);
   const connection = await getDatabaseConnection();
   const result = await queryWithFilters(connection, `
     SELECT
       subfield,
       macro_cluster,
-      SUM(author_count) AS total_authors,
-      SUM(female_count) AS female_count,
-      SUM(male_count) AS male_count,
-      SUM(non_binary_count) AS non_binary_count,
-      SUM(unknown_count) AS unknown_count,
-      100.0 * SUM(female_count)
-        / NULLIF(SUM(female_count) + SUM(male_count), 0) AS female_pct,
-      100.0 * SUM(unknown_count) / NULLIF(SUM(author_count), 0) AS unknown_pct
-    FROM ${AUTHOR_CHART_SUMMARY_TABLE}
+      COUNT(*) AS total_authors,
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'female') AS female_count,
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'male') AS male_count,
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'non_binary') AS non_binary_count,
+      COUNT(*) FILTER (WHERE gender_confidence < ${confidenceGate} OR gender NOT IN ('female', 'male', 'non_binary')) AS unknown_count
+    FROM ${AUTHORS_TABLE}
     WHERE ${sqlFilters.whereClause}
     GROUP BY subfield, macro_cluster
     ORDER BY subfield
@@ -292,38 +291,55 @@ export async function querySubfieldMetrics(
     const totalAuthors = numericValue(result, "total_authors", rowIndex);
     const femaleCount = numericValue(result, "female_count", rowIndex);
     const maleCount = numericValue(result, "male_count", rowIndex);
+    const nonBinaryCount = numericValue(result, "non_binary_count", rowIndex);
+    const unknownCount = numericValue(result, "unknown_count", rowIndex);
+    const knownBinary = femaleCount + maleCount;
     return {
       subfield: stringValue(result, "subfield", rowIndex),
       macro_cluster: stringValue(result, "macro_cluster", rowIndex),
       total_authors: totalAuthors,
-      known_authors: femaleCount + maleCount,
+      known_authors: knownBinary,
       female_count: femaleCount,
-      female_pct: numericValue(result, "female_pct", rowIndex),
+      female_pct: percentage(femaleCount, knownBinary),
       female_total_pct: percentage(femaleCount, totalAuthors),
       male_pct: percentage(maleCount, totalAuthors),
-      non_binary_pct: percentage(
-        numericValue(result, "non_binary_count", rowIndex),
-        totalAuthors,
-      ),
-      unknown_pct: numericValue(result, "unknown_pct", rowIndex),
+      non_binary_pct: percentage(nonBinaryCount, totalAuthors),
+      unknown_pct: percentage(unknownCount, totalAuthors),
     };
   });
 }
 
 export async function queryPipelineDropoff(
   filters: FilterState,
+  confidenceGate: 0.9 | 0.95 = 0.95,
 ): Promise<PipelineDropoffRow[]> {
-  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, true);
   const connection = await getDatabaseConnection();
   const result = await queryWithFilters(connection, `
     WITH role_metrics AS (
       SELECT
         subfield,
-        SUM(first_known) AS first_known_authors,
-        SUM(last_known) AS last_known_authors,
-        SUM(first_female) AS first_female,
-        SUM(last_female) AS last_female
-      FROM ${AUTHOR_CHART_SUMMARY_TABLE}
+        COUNT(*) FILTER (
+          WHERE author_order = 'first'
+            AND gender_confidence >= ${confidenceGate}
+            AND gender IN ('female', 'male')
+        ) AS first_known_authors,
+        COUNT(*) FILTER (
+          WHERE author_order = 'last'
+            AND gender_confidence >= ${confidenceGate}
+            AND gender IN ('female', 'male')
+        ) AS last_known_authors,
+        COUNT(*) FILTER (
+          WHERE author_order = 'first'
+            AND gender_confidence >= ${confidenceGate}
+            AND gender = 'female'
+        ) AS first_female,
+        COUNT(*) FILTER (
+          WHERE author_order = 'last'
+            AND gender_confidence >= ${confidenceGate}
+            AND gender = 'female'
+        ) AS last_female
+      FROM ${AUTHORS_TABLE}
       WHERE ${sqlFilters.whereClause}
       GROUP BY subfield
     )
@@ -366,7 +382,11 @@ export async function queryStoryCanvasData(
         COUNT(*) FILTER (
           WHERE gender_confidence >= ${confidenceGate}
             AND gender = 'female'
-        ) AS female_authors
+        ) AS female_authors,
+        COUNT(*) FILTER (
+          WHERE gender_confidence >= ${confidenceGate}
+            AND gender = 'male'
+        ) AS male_authors
       FROM ${AUTHORS_TABLE}
       WHERE publication_year >= ${MIN_PUBLICATION_YEAR}
       GROUP BY subfield, macro_cluster
@@ -439,12 +459,15 @@ export async function queryStoryCanvasData(
     const totalAuthors = numericValue(coverageResult, "total_authors", rowIndex);
     const knownAuthors = numericValue(coverageResult, "known_authors", rowIndex);
     const femaleAuthors = numericValue(coverageResult, "female_authors", rowIndex);
+    const maleAuthors = numericValue(coverageResult, "male_authors", rowIndex);
     return {
       subfield: stringValue(coverageResult, "subfield", rowIndex),
       macro_cluster: stringValue(coverageResult, "macro_cluster", rowIndex),
       total_authors: totalAuthors,
       known_authors: knownAuthors,
       female_pct: percentage(femaleAuthors, knownAuthors),
+      female_total_pct: percentage(femaleAuthors, totalAuthors),
+      male_total_pct: percentage(maleAuthors, totalAuthors),
       unknown_pct: percentage(totalAuthors - knownAuthors, totalAuthors),
     };
   });
@@ -469,16 +492,17 @@ export async function queryStoryCanvasData(
 
 export async function queryCountryMetrics(
   filters: FilterState,
+  confidenceGate: 0.9 | 0.95 = 0.95,
 ): Promise<CountryMetricRow[]> {
-  const sqlFilters = buildAuthorWhereClause(filters, undefined, false);
+  const sqlFilters = buildAuthorWhereClause(filters, undefined, true);
   const connection = await getDatabaseConnection();
   const result = await queryWithFilters(connection, `
     SELECT
       country_code,
-      SUM(author_count) AS total_authors,
-      SUM(female_count) AS female_count,
-      SUM(male_count) AS male_count
-    FROM ${AUTHOR_CHART_SUMMARY_TABLE}
+      COUNT(*) AS total_authors,
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'female') AS female_count,
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'male') AS male_count
+    FROM ${AUTHORS_TABLE}
     WHERE ${sqlFilters.whereClause}
       AND country_code <> 'UNKNOWN'
       AND length(country_code) = 2
@@ -601,7 +625,7 @@ export async function queryCountrySubfields(
 export async function queryFilteredPapers(
   filters: FilterState,
 ): Promise<PaperBrowserRow[]> {
-  const sqlFilters = buildAuthorWhereClause(filters, "authors");
+  const sqlFilters = buildAuthorWhereClause(filters, "authors", false);
   const connection = await getDatabaseConnection();
   const result = await queryWithFilters(connection, `
     WITH selected_authors AS (

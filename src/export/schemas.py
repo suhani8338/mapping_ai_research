@@ -2,6 +2,24 @@
 
 import pyarrow as pa
 
+SUBFIELD_ALIASES: dict[str, str] = {
+    "multilingual_low_resource_nlp": "multilingual_nlp",
+    "multicultural_ai_value_alignment": "multicultural_alignment",
+    "ai_governance_policy_auditing": "ai_governance_policy",
+    "healthcare_biomedical_ai": "healthcare_ai",
+    "ai_systems_compilers_acceleration": "hardware_systems",
+    "ai_cybersecurity_adversarial_attacks": "cybersecurity_ai",
+    "robotics_kinematics_embodied_control": "robotics_kinematics",
+    "technical_safety_mechanistic_interpretability": "technical_safety_interp",
+}
+
+
+def canonical_subfield(value: str) -> str:
+    """Map legacy subfield slugs to the canonical 11-subfield taxonomy."""
+    cleaned = value.strip()
+    return SUBFIELD_ALIASES.get(cleaned, cleaned)
+
+
 AUTHORS_ENRICHED_SCHEMA = pa.schema(
     [
         pa.field("paper_id", pa.string()),
@@ -15,6 +33,7 @@ AUTHORS_ENRICHED_SCHEMA = pa.schema(
         pa.field("country_code", pa.dictionary(pa.int16(), pa.string())),
         pa.field("academic_age", pa.int16()),
         pa.field("academic_cohort", pa.string()),
+        pa.field("has_ror", pa.bool_()),
     ]
 )
 

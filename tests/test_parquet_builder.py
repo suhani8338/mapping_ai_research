@@ -131,3 +131,38 @@ def test_build_parquet_joins_repeated_paper_ids_by_subfield(tmp_path):
         ("nlp", 2025),
         ("vision", 2024),
     ]
+
+
+def test_build_parquet_normalizes_legacy_subfields_and_tracks_ror(tmp_path):
+    authors_path = tmp_path / "authors.csv"
+    papers_path = tmp_path / "papers.csv"
+    authors_path.write_text(
+        "paper_id,subfield,macro_cluster,author_order,full_name,inferred_gender,confidence,country,ror_id\n"
+        "2501.00001,multilingual_low_resource_nlp,applied_socio_technical,first,Ada,female,0.98,GB,https://ror.org/01\n"
+        "2501.00002,robotics_kinematics_embodied_control,core_infrastructure,last,Alan,male,0.97,US,UNKNOWN\n",
+        encoding="utf-8",
+    )
+    papers_path.write_text(
+        "paper_id,subfield,macro_cluster,published,title,authors\n"
+        "2501.00001,multilingual_low_resource_nlp,applied_socio_technical,2025-01-10,Paper 1,Ada\n"
+        "2501.00002,robotics_kinematics_embodied_control,core_infrastructure,2025-01-11,Paper 2,Alan\n",
+        encoding="utf-8",
+    )
+
+    author_path, paper_path = build_parquet(
+        tmp_path,
+        authors_csv=authors_path,
+        papers_csv=papers_path,
+        output_dir=tmp_path / "out",
+    )
+
+    author_rows = pq.read_table(author_path).to_pylist()
+    paper_rows = pq.read_table(paper_path).to_pylist()
+    assert [(r["subfield"], r["has_ror"]) for r in author_rows] == [
+        ("multilingual_nlp", True),
+        ("robotics_kinematics", False),
+    ]
+    assert [r["subfield"] for r in paper_rows] == [
+        "multilingual_nlp",
+        "robotics_kinematics",
+    ]

@@ -4,50 +4,34 @@ import {
   type StoryCoverageRow,
 } from "../db/queries";
 import type { CountryDossier, StorySummary } from "../types/story";
+import { escapeHtml, formatSubfield } from "../utils/formatters";
 import type { ScrollState } from "./scrollEngine";
 
 const COLORS = {
   cream: "#EBC390",
   amber: "#D4781A",
-  mulberry: "#6A2567",
+  amberBright: "#E89238",
+  mulberry: "#8A3A86",
+  mulberryStroke: "#B565B0",
   paper: "#221431",
-  muted: "#C3A98F",
+  paperLow: "#1B0F28",
+  muted: "#C9B29A",
+};
+
+const BEAT_LABELS: Record<number, string> = {
+  0: "00 · OVERVIEW",
+  1: "01 · VALIDATION",
+  2: "02 · COVERAGE",
+  3: "03 · RESEARCH CLUSTERS",
+  4: "04 · AUTHOR ORDER",
+  5: "05 · GEOGRAPHY",
 };
 
 type Cluster = "applied_socio_technical" | "core_infrastructure";
-type ConfidenceGate = "0.95" | "0.90" | "pronouns-only";
-
-interface Unit {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-}
+export type ConfidenceGate = "0.95" | "0.90";
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));
-
-function escapeMarkup(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]!);
-}
-
-function label(value: string): string {
-  return value.replaceAll("_", " ");
-}
-
-function shortLabel(value: string, maximum = 24): string {
-  const words = label(value).split(" ");
-  const shortened = words.join(" ");
-  return shortened.length > maximum
-    ? `${shortened.slice(0, maximum - 1)}…`
-    : shortened;
-}
 
 function clusterFor(value: string): Cluster {
   return value === "core_infrastructure" ? "core_infrastructure" : "applied_socio_technical";
@@ -55,12 +39,16 @@ function clusterFor(value: string): Cluster {
 
 export class UnitCanvas {
   private readonly stage: HTMLElement;
+  private readonly stageScreen: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
   private readonly context: CanvasRenderingContext2D;
   private readonly svg: SVGSVGElement;
   private readonly tooltip: HTMLElement;
   private readonly gateControl: HTMLSelectElement;
   private readonly gateControls: HTMLElement;
+  private readonly beatLabel: HTMLElement | null;
+  private readonly unknownToggleWrap: HTMLElement | null;
+  private readonly resetClustersBtn: HTMLButtonElement | null;
   private readonly summary: HTMLElement;
   private readonly resizeObserver: ResizeObserver;
   private data: StoryCanvasData | undefined;
@@ -69,7 +57,6 @@ export class UnitCanvas {
   private units = Array.from({ length: 112 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 }));
   private targets: Array<{ x: number; y: number; hollow: boolean; color: string }> = [];
   private beat = 0;
-  private sceneProgress = 0;
   private reducedMotion = false;
   private showUnknown = true;
   private gate: ConfidenceGate = "0.95";
@@ -80,35 +67,45 @@ export class UnitCanvas {
   private canvasWidth = 0;
   private canvasHeight = 0;
 
-  constructor() {
+  constructor(
+    private readonly onGateUpdated?: (gate: ConfidenceGate) => void,
+  ) {
     const stage = document.querySelector<HTMLElement>(".stage");
-    const canvas = stage?.querySelector<HTMLCanvasElement>("canvas");
-    const svg = stage?.querySelector<SVGSVGElement>("svg");
-    const tooltip = stage?.querySelector<HTMLElement>(".paper-tooltip");
+    const stageScreen = stage?.querySelector<HTMLElement>(".stage-screen");
+    const canvas = stageScreen?.querySelector<HTMLCanvasElement>("canvas");
+    const svg = stageScreen?.querySelector<SVGSVGElement>("svg");
+    const tooltip = stageScreen?.querySelector<HTMLElement>(".paper-tooltip");
     const gateControl = stage?.querySelector<HTMLSelectElement>("#confidence-gate");
     const gateControls = stage?.querySelector<HTMLElement>(".confidence-control");
     const summary = document.querySelector<HTMLElement>("#canvasA11ySummary");
-    if (!stage || !canvas || !svg || !tooltip || !gateControl || !gateControls || !summary) {
+    if (!stage || !stageScreen || !canvas || !svg || !tooltip || !gateControl || !gateControls || !summary) {
       throw new Error("Unit canvas requires its stage, canvas, SVG, tooltip, gate, and summary");
     }
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Could not initialize the story canvas 2D context");
 
     this.stage = stage;
+    this.stageScreen = stageScreen;
     this.canvas = canvas;
     this.context = context;
     this.svg = svg;
     this.tooltip = tooltip;
     this.gateControl = gateControl;
     this.gateControls = gateControls;
+    this.beatLabel = document.querySelector<HTMLElement>("#stage-beat-label");
+    this.unknownToggleWrap = document.querySelector<HTMLElement>("#stage-unknown-toggle");
+    this.resetClustersBtn = document.querySelector<HTMLButtonElement>("#reset-clusters-btn");
     this.summary = summary;
     this.resizeObserver = new ResizeObserver(() => this.resize());
-    this.resizeObserver.observe(stage);
+    this.resizeObserver.observe(stageScreen);
     this.svg.addEventListener("pointerdown", this.onPointerDown);
     this.svg.addEventListener("pointerup", this.onPointerUp);
     this.svg.addEventListener("pointercancel", this.onPointerCancel);
+    this.svg.addEventListener("pointermove", this.onPointerMove);
+    this.svg.addEventListener("pointerleave", this.onPointerLeave);
     this.svg.addEventListener("keydown", this.onKeyDown);
     this.gateControl.addEventListener("change", this.onGateChange);
+    this.resetClustersBtn?.addEventListener("click", this.onResetClusters);
     this.resize();
   }
 
@@ -123,9 +120,7 @@ export class UnitCanvas {
     const summary = await response.json() as StorySummary;
     this.storySummary = summary;
     this.data = this.addPublishedPValues(data, 0.95);
-    this.assignments = new Map(
-      this.data.coverage.map((row) => [row.subfield, clusterFor(row.macro_cluster)]),
-    );
+    this.resetDefaultAssignments();
     this.render();
     return summary;
   }
@@ -134,11 +129,22 @@ export class UnitCanvas {
     const beatChanged = state.sceneIndex !== this.beat;
     const motionChanged = state.reducedMotion !== this.reducedMotion;
     this.beat = state.sceneIndex;
-    this.sceneProgress = state.sceneProgress;
     this.reducedMotion = state.reducedMotion;
     this.canvas.style.visibility = this.beat === 5 ? "hidden" : "visible";
-    this.gateControls.hidden = this.beat !== 3;
+    if (this.beatLabel) {
+      this.beatLabel.textContent = BEAT_LABELS[this.beat] ?? `0${this.beat}`;
+    }
+    if (this.unknownToggleWrap) {
+      this.unknownToggleWrap.hidden = this.beat !== 2;
+    }
+    if (this.resetClustersBtn) {
+      this.resetClustersBtn.hidden = this.beat !== 3;
+    }
+    this.gateControls.hidden = this.beat < 1 || this.beat > 4;
     this.stage.style.setProperty("--scene-progress", String(state.sceneProgress));
+    if (beatChanged) {
+      this.hideTooltip();
+    }
     if (beatChanged || motionChanged) this.render();
   }
 
@@ -153,8 +159,15 @@ export class UnitCanvas {
     this.updateSummary();
   }
 
+  private resetDefaultAssignments(): void {
+    if (!this.data) return;
+    this.assignments = new Map(
+      this.data.coverage.map((row) => [row.subfield, clusterFor(row.macro_cluster)]),
+    );
+  }
+
   private resize(): void {
-    const bounds = this.stage.getBoundingClientRect();
+    const bounds = this.stageScreen.getBoundingClientRect();
     const ratio = Math.min(3, window.devicePixelRatio || 1);
     this.canvasWidth = bounds.width;
     this.canvasHeight = bounds.height;
@@ -215,16 +228,8 @@ export class UnitCanvas {
     const height = this.canvasHeight;
     if (!width || !height) return;
     context.clearRect(0, 0, width, height);
-    context.fillStyle = COLORS.paper;
+    context.fillStyle = COLORS.paperLow;
     context.fillRect(0, 0, width, height);
-    if (this.gate === "pronouns-only") {
-      context.fillStyle = COLORS.muted;
-      context.textAlign = "center";
-      context.font = "12px IBM Plex Sans, sans-serif";
-      context.fillText("Pronoun-source labels are not in this export.", width / 2, height / 2);
-      return;
-    }
-    this.drawBeatBackdrop(context, width, height);
 
     let moving = false;
     if (this.beat === 0) {
@@ -247,47 +252,6 @@ export class UnitCanvas {
     if (moving) this.requestDraw();
   };
 
-  private drawBeatBackdrop(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-  ): void {
-    if (this.beat === 2 && this.data?.coverage.length) {
-      this.data.coverage.forEach((row, index) => {
-        const y = height * (0.17 + index * (0.69 / this.data!.coverage.length));
-        const barWidth = width * 0.78;
-        const x = width * 0.11;
-        const unknownWidth = barWidth * row.unknown_pct / 100;
-        context.fillStyle = "rgba(235, 195, 144, 0.07)";
-        context.fillRect(x, y, barWidth - unknownWidth, 10);
-        if (this.showUnknown) {
-          context.fillStyle = "rgba(106, 37, 103, 0.13)";
-          context.fillRect(x + barWidth - unknownWidth, y, unknownWidth, 10);
-          context.strokeStyle = "rgba(138, 58, 134, 0.5)";
-          context.setLineDash([2, 4]);
-          context.strokeRect(x + barWidth - unknownWidth, y, unknownWidth, 10);
-          context.setLineDash([]);
-        }
-      });
-    } else if (this.beat === 3) {
-      context.strokeStyle = "rgba(235, 195, 144, 0.22)";
-      context.setLineDash([5, 6]);
-      context.beginPath();
-      context.moveTo(width / 2, height * 0.08);
-      context.lineTo(width / 2, height * 0.92);
-      context.stroke();
-      context.setLineDash([]);
-    } else if (this.beat === 4) {
-      context.strokeStyle = "rgba(235, 195, 144, 0.16)";
-      context.beginPath();
-      context.moveTo(width * 0.16, height * 0.14);
-      context.lineTo(width * 0.16, height * 0.88);
-      context.moveTo(width * 0.84, height * 0.14);
-      context.lineTo(width * 0.84, height * 0.88);
-      context.stroke();
-    }
-  }
-
   private drawUnit(
     context: CanvasRenderingContext2D,
     x: number,
@@ -296,10 +260,10 @@ export class UnitCanvas {
     color: string,
   ): void {
     const size = 6.5;
-    context.lineWidth = Math.max(0.7, Number(getComputedStyle(document.documentElement)
+    context.lineWidth = Math.max(0.8, Number(getComputedStyle(document.documentElement)
       .getPropertyValue("--k")) || 1);
     if (hollow) {
-      context.strokeStyle = COLORS.mulberry;
+      context.strokeStyle = COLORS.mulberryStroke;
       context.strokeRect(x - size / 2, y - size / 2, size, size);
     } else {
       context.fillStyle = color;
@@ -309,300 +273,306 @@ export class UnitCanvas {
 
   private renderSvg(): void {
     if (!this.svg || !this.data) return;
-    this.svg.setAttribute("viewBox", this.beat === 3 ? "0 0 640 700" : "0 0 640 560");
-    if (this.gate === "pronouns-only") {
-      this.svg.innerHTML = `
-        <title id="stage-title">Pronouns-only view unavailable</title>
-        <desc id="stage-description">The exported dataset does not retain pronoun-source labels.</desc>
-        <text x="320" y="270" fill="${COLORS.cream}" text-anchor="middle" font-size="16">
-          Pronouns-only view unavailable
-        </text>
-        <text x="320" y="298" fill="${COLORS.muted}" text-anchor="middle" font-size="10">
-          No pronoun-source labels are retained in this export.
-        </text>`;
-      this.svg.setAttribute("aria-labelledby", "stage-title stage-description");
-      this.requestDraw();
-      return;
-    }
+    const content = this.beat === 1
+      ? this.anatomySvg()
+      : this.beat === 2
+        ? this.coverageSvg()
+        : this.beat === 3
+          ? this.splitSvg()
+          : this.beat === 4
+            ? this.pipelineSvg()
+            : { height: 520, markup: "" };
+    this.svg.setAttribute("viewBox", `0 0 640 ${content.height}`);
     this.svg.innerHTML = `
       <title id="stage-title">Story visualization, beat ${String(this.beat).padStart(2, "0")}</title>
-      <desc id="stage-description">${escapeMarkup(this.descriptionForBeat())}</desc>
-      <rect x="0" y="0" width="640" height="560" fill="transparent" pointer-events="none" />
-      ${this.beat === 1 ? this.anatomySvg() : ""}
-      ${this.beat === 2 ? this.coverageSvg() : ""}
-      ${this.beat === 3 ? this.splitSvg() : ""}
-      ${this.beat >= 4 ? this.pipelineSvg() : ""}
+      <desc id="stage-description">${escapeHtml(this.descriptionForBeat())}</desc>
+      <rect x="0" y="0" width="640" height="${content.height}" fill="transparent" pointer-events="none" />
+      ${content.markup}
     `;
     this.svg.setAttribute("aria-labelledby", "stage-title stage-description");
   }
 
-  private anatomySvg(): string {
+  private anatomySvg(): { height: number; markup: string } {
     const layers = [
-      "arXiv XML author records",
-      "OpenAlex · ROR · country · academic age",
-      "Explicit biography pronouns",
-      `P ≥ ${this.gate === "0.90" ? "0.90" : "0.95"} confidence gate`,
-      "Solid classification · hollow Unknown",
+      { title: "1. arXiv XML author records", detail: "Public authorship & submission dates", accent: COLORS.cream },
+      { title: "2. OpenAlex · ROR · country · academic age", detail: "Institutional affiliation & seniority", accent: COLORS.cream },
+      { title: "3. Explicit biography pronouns", detail: "Self-authored bio evidence when available", accent: COLORS.cream },
+      { title: `4. P ≥ ${this.gate} confidence gate`, detail: "Threshold separating classified estimates", accent: COLORS.amberBright },
+      { title: "5. Solid estimate · dashed unknown", detail: "Unclassified records remain visible", accent: COLORS.mulberryStroke },
     ];
-    const centerX = 184;
-    const centerY = 252;
-    const layerRows = layers.map((name, index) => {
-      const y = 122 + index * 64;
-      const x = 92 + index * 24;
-      const accent = index === 4 ? COLORS.mulberry : index === 3 ? COLORS.amber : COLORS.cream;
-      const start = 0.05 + index * 0.05;
-      const end = 0.25 + index * 0.05;
+    const layerRows = layers.map((layer, index) => {
+      const y = 76 + index * 74;
+      const x = 44 + index * 14;
+      const start = 0.04 + index * 0.06;
+      const end = 0.16 + index * 0.06;
+      const dashed = index === 4 ? 'stroke-dasharray="4 3"' : "";
       return `
-        <g data-w="${start.toFixed(2)},${end.toFixed(2)},0.92,1.00">
-          <path d="M${centerX} ${centerY} L${x + 54} ${y + 10}" fill="none"
-            stroke="${accent}" stroke-width="calc(var(--k) * 1px)" stroke-dasharray="3 5" />
-          <path d="M${x} ${y + 10} l54 -18 l54 18 l-54 18 z"
-            fill="${COLORS.paper}" stroke="${accent}"
-            stroke-width="calc(var(--k) * 1px)" />
-          <path d="M${x} ${y + 10} v8 l54 18 v-8 M${x + 108} ${y + 10} v8 l-54 18"
-            fill="none" stroke="${accent}" stroke-width="calc(var(--k) * 1px)" opacity="0.72" />
-          <path d="M${x + 116} ${y + 10} H330" fill="none" stroke="${accent}"
-            stroke-width="calc(var(--k) * 1px)" />
-          <text x="342" y="${y + 14}" fill="${COLORS.cream}" font-size="10">
-            ${escapeMarkup(name)}
+        <g data-w="${start.toFixed(2)},${end.toFixed(2)}">
+          ${index > 0 ? `<line x1="${x + 48}" y1="${y - 24}" x2="${x + 48}" y2="${y - 6}"
+            stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.2px)" stroke-dasharray="3 3" opacity="0.7" />` : ""}
+          <path d="M${x} ${y + 14} l48 -16 l48 16 l-48 16 z"
+            fill="${COLORS.paper}" stroke="${layer.accent}"
+            stroke-width="calc(var(--k) * 1.4px)" ${dashed} />
+          <path d="M${x} ${y + 14} v9 l48 16 v-9 M${x + 96} ${y + 14} v9 l-48 16"
+            fill="none" stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.1px)" opacity="0.75" ${dashed} />
+          <line x1="${x + 104}" y1="${y + 14}" x2="236" y2="${y + 14}"
+            stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.2px)" opacity="0.85" />
+          <circle cx="236" cy="${y + 14}" r="3" fill="${layer.accent}" />
+          <text x="248" y="${y + 11}" fill="${COLORS.cream}" font-size="13" font-weight="600">
+            ${escapeHtml(layer.title)}
+          </text>
+          <text x="248" y="${y + 28}" fill="${COLORS.muted}" font-size="11">
+            ${escapeHtml(layer.detail)}
           </text>
         </g>`;
     }).join("");
-    return `
-      <text x="28" y="38" fill="${COLORS.amber}" font-size="10" letter-spacing="2">01 · ANATOMY</text>
-      <rect x="166" y="234" width="36" height="36" fill="${COLORS.cream}" opacity="0.9" />
-      <path d="M184 234 L222 207 L240 234" fill="none" stroke="${COLORS.cream}"
-        stroke-width="calc(var(--k) * 1px)" />
-      ${layerRows}
-      <text x="320" y="504" fill="${COLORS.muted}" text-anchor="middle" font-size="10">
-        Each layer is a check, not a claim about identity.
-      </text>`;
+    return {
+      height: 500,
+      markup: `
+        <text x="28" y="34" fill="${COLORS.cream}" font-size="14" font-weight="600">
+          Five verification checks before a label is assigned
+        </text>
+        ${layerRows}
+        <text x="320" y="476" fill="${COLORS.muted}" text-anchor="middle" font-size="11">
+          Each layer is a statistical check, not a claim about personal identity.
+        </text>`,
+    };
   }
 
-  private coverageSvg(): string {
-    const rows = this.data!.coverage.slice(0, 10);
-    const rowHeight = 37;
-    const startY = 90;
-    const barX = 202;
-    const barWidth = 334;
+  private coverageSvg(): { height: number; markup: string } {
+    const rows = [...this.data!.coverage].sort((a, b) => b.unknown_pct - a.unknown_pct);
+    const rowHeight = 35;
+    const startY = 82;
+    const barX = 216;
+    const barWidth = 312;
+    const legend = `
+      <g font-size="11">
+        <rect x="28" y="46" width="10" height="10" rx="2" fill="${COLORS.cream}" />
+        <text x="44" y="55" fill="${COLORS.cream}">Female</text>
+        <rect x="108" y="46" width="10" height="10" rx="2" fill="${COLORS.mulberry}" />
+        <text x="124" y="55" fill="${COLORS.cream}">Male</text>
+        ${this.showUnknown ? `
+          <rect x="176" y="46" width="10" height="10" rx="2" fill="none" stroke="${COLORS.mulberryStroke}" stroke-dasharray="2 2" stroke-width="1.3" />
+          <text x="192" y="55" fill="${COLORS.muted}">Unknown (unclassified)</text>
+        ` : `<text x="176" y="55" fill="${COLORS.muted}">Unknown coverage hidden</text>`}
+      </g>`;
     const bars = rows.map((row, index) => {
       const y = startY + index * rowHeight;
-      const knownWidth = barWidth * (1 - row.unknown_pct / 100);
-      const unknownWidth = barWidth - knownWidth;
-      const progress = index / Math.max(1, rows.length - 1);
-      const start = 0.06 + progress * 0.18;
-      const end = 0.2 + progress * 0.28;
+      const femaleW = barWidth * (row.female_total_pct / 100);
+      const maleW = barWidth * (row.male_total_pct / 100);
+      const unknownW = Math.max(0, barWidth - femaleW - maleW);
+      const labelText = formatSubfield(row.subfield);
+      const short = labelText.length > 27 ? `${labelText.slice(0, 26)}…` : labelText;
+      const rightLabel = this.showUnknown
+        ? `${row.unknown_pct.toFixed(0)}% unknown`
+        : `${(100 - row.unknown_pct).toFixed(0)}% known`;
       return `
-        <g data-w="${start.toFixed(2)},${end.toFixed(2)},0.92,1.00">
-          <text x="28" y="${y + 13}" fill="${COLORS.cream}" font-size="10">
-            ${escapeMarkup(shortLabel(row.subfield, 25))}
+        <g>
+          <text x="${barX - 10}" y="${y + 13}" fill="${COLORS.cream}" font-size="11" text-anchor="end">
+            ${escapeHtml(short)}
           </text>
-          <rect x="${barX}" y="${y}" width="${barWidth}" height="15"
-            fill="rgba(235,195,144,0.12)" />
-          <rect x="${barX}" y="${y}" width="${knownWidth}" height="15" fill="${COLORS.cream}" />
-          ${this.showUnknown ? `<rect x="${barX + knownWidth}" y="${y}" width="${unknownWidth}" height="15"
-            fill="none" stroke="${COLORS.mulberry}" stroke-width="calc(var(--k) * 1px)"
-            stroke-dasharray="2 3" />` : ""}
-          <text x="548" y="${y + 12}" fill="${COLORS.muted}" font-size="9">
-            ${this.showUnknown ? `${row.unknown_pct.toFixed(0)}% unknown` : `${(100 - row.unknown_pct).toFixed(0)}% known`}
+          <rect x="${barX}" y="${y}" width="${barWidth}" height="16" rx="2" fill="rgba(235,195,144,0.08)" />
+          <rect x="${barX}" y="${y}" width="${femaleW}" height="16" rx="1" fill="${COLORS.cream}" />
+          <rect x="${barX + femaleW}" y="${y}" width="${maleW}" height="16" fill="${COLORS.mulberry}" />
+          ${this.showUnknown ? `<rect x="${barX + femaleW + maleW}" y="${y}" width="${unknownW}" height="16" rx="1"
+            fill="none" stroke="${COLORS.mulberryStroke}" stroke-width="calc(var(--k) * 1.2px)"
+            stroke-dasharray="3 3" />` : ""}
+          <text x="${barX + barWidth + 10}" y="${y + 12}" fill="${COLORS.muted}" font-size="10">
+            ${rightLabel}
           </text>
         </g>`;
     }).join("");
-    return `
-      <text x="28" y="38" fill="${COLORS.amber}" font-size="10" letter-spacing="2">02 · COVERAGE FOG</text>
-      <text x="28" y="64" fill="${COLORS.cream}" font-size="12">
-        ${this.showUnknown ? "Known labels beside the hollow Unknown share" : "Unknown coverage hidden"}
-      </text>
-      ${bars}
-      <text x="28" y="510" fill="${COLORS.muted}" font-size="10">
-        ${rows.length} subfields · hollow outlines preserve unclassified records
-      </text>`;
+    const totalHeight = startY + rows.length * rowHeight + 40;
+    return {
+      height: totalHeight,
+      markup: `
+        <text x="28" y="30" fill="${COLORS.cream}" font-size="14" font-weight="600">
+          Classification breakdown across all ${rows.length} subfields
+        </text>
+        ${legend}
+        ${bars}
+        <text x="28" y="${totalHeight - 14}" fill="${COLORS.muted}" font-size="11">
+          Sorted by unclassified share · dashed outlines preserve unclassified records
+        </text>`,
+    };
   }
 
-  private splitSvg(): string {
+  private splitSvg(): { height: number; markup: string } {
     const rows = this.data!.coverage;
     const left = rows.filter((row) => this.assignments.get(row.subfield) !== "core_infrastructure");
     const right = rows.filter((row) => this.assignments.get(row.subfield) === "core_infrastructure");
     const metrics = this.clusterMetrics();
-    const leftPills = this.pillRows(left, 20, "left");
-    const rightPills = this.pillRows(right, 340, "right");
-    return `
-      <text x="28" y="30" fill="${COLORS.amber}" font-size="10" letter-spacing="2">03 · THE DIVIDER</text>
-      <text x="28" y="54" fill="${COLORS.cream}" font-size="13">Where do you draw the line?</text>
-      <line x1="320" y1="76" x2="320" y2="690" stroke="${COLORS.cream}"
-        stroke-width="calc(var(--k) * 1px)" stroke-dasharray="4 5" opacity="0.72" />
-      <text x="24" y="78" fill="${COLORS.cream}" font-size="10">APPLIED &amp; SOCIO-TECHNICAL</text>
-      <text x="344" y="78" fill="${COLORS.amber}" font-size="10">CORE INFRASTRUCTURE</text>
-      <text x="24" y="96" fill="${COLORS.muted}" font-size="9">
-        Female among known · ${metrics.applied.toFixed(1)}%
-      </text>
-      <text x="344" y="96" fill="${COLORS.muted}" font-size="9">
-        Female among known · ${metrics.core.toFixed(1)}%
-      </text>
-      ${leftPills}${rightPills}`;
+    const maxCount = Math.max(left.length, right.length, 1);
+    const pillPitch = 52;
+    const startY = 104;
+    const totalHeight = Math.max(460, startY + maxCount * pillPitch + 34);
+    const leftPills = this.pillRows(left, 18, "left", startY, pillPitch);
+    const rightPills = this.pillRows(right, 336, "right", startY, pillPitch);
+    return {
+      height: totalHeight,
+      markup: `
+        <text x="20" y="28" fill="${COLORS.cream}" font-size="14" font-weight="600">
+          Click or drag any subfield pill across the divider
+        </text>
+        <text x="20" y="46" fill="${COLORS.muted}" font-size="11">
+          Test how reclassifying borderline subfields shifts cluster female representation.
+        </text>
+        <line x1="320" y1="64" x2="320" y2="${totalHeight - 16}" stroke="${COLORS.cream}"
+          stroke-width="calc(var(--k) * 1.2px)" stroke-dasharray="4 5" opacity="0.5" />
+        <text x="20" y="74" fill="${COLORS.cream}" font-size="11" font-weight="700" letter-spacing="0.8">
+          APPLIED &amp; SOCIO-TECHNICAL (${left.length})
+        </text>
+        <text x="338" y="74" fill="${COLORS.amberBright}" font-size="11" font-weight="700" letter-spacing="0.8">
+          CORE INFRASTRUCTURE (${right.length})
+        </text>
+        <text x="20" y="92" fill="${COLORS.muted}" font-size="11">
+          Female among classified: <tspan fill="${COLORS.cream}" font-weight="700">${metrics.applied.toFixed(1)}%</tspan>
+        </text>
+        <text x="338" y="92" fill="${COLORS.muted}" font-size="11">
+          Female among classified: <tspan fill="${COLORS.amberBright}" font-weight="700">${metrics.core.toFixed(1)}%</tspan>
+        </text>
+        ${leftPills}${rightPills}`,
+    };
   }
 
-  private pillRows(rows: StoryCoverageRow[], x: number, side: "left" | "right"): string {
-    const entries = rows.slice(0, 11);
-    return entries.map((row, index) => {
-      const y = 106 + index * 54;
+  private pillRows(
+    rows: StoryCoverageRow[],
+    x: number,
+    side: "left" | "right",
+    startY: number,
+    pitch: number,
+  ): string {
+    return rows.map((row, index) => {
+      const y = startY + index * pitch;
       const assigned = this.assignments.get(row.subfield) ?? clusterFor(row.macro_cluster);
-      const color = assigned === "core_infrastructure" ? COLORS.amber : COLORS.cream;
-      const labelLines = this.wrapSubfieldLabel(label(row.subfield), 31);
-      const labelMarkup = labelLines.map((line, lineIndex) =>
-        `<tspan x="${x + 8}" dy="${lineIndex === 0 ? 0 : 15}">${escapeMarkup(line)}</tspan>`,
-      ).join("");
+      const color = assigned === "core_infrastructure" ? COLORS.amberBright : COLORS.cream;
+      const isBridge = row.macro_cluster === "methodological_bridge";
+      const displayName = formatSubfield(row.subfield);
+      const shortName = displayName.length > 26 ? `${displayName.slice(0, 25)}…` : displayName;
+      const moveArrow = side === "left" ? "→" : "←";
       return `
-        <g class="subfield-pill" data-subfield="${escapeMarkup(row.subfield)}"
+        <g class="subfield-pill" data-subfield="${escapeHtml(row.subfield)}"
           data-side="${side}" data-cluster="${assigned}" tabindex="0" role="button"
-          aria-label="Move ${escapeMarkup(label(row.subfield))} to the other research cluster">
-          <rect x="${x}" y="${y}" width="276" height="44" rx="2" fill="rgba(34,20,49,0.92)"
-            stroke="${color}" stroke-width="calc(var(--k) * 1px)" />
-          <text class="subfield-pill__label" x="${x + 8}" y="${y + 20}" fill="${COLORS.cream}">
-            ${labelMarkup}
+          aria-label="Move ${escapeHtml(displayName)} to the other research cluster">
+          <rect x="${x}" y="${y}" width="286" height="44" rx="2" fill="rgba(34,20,49,0.94)"
+            stroke="${color}" stroke-width="calc(var(--k) * 1.1px)" />
+          <text x="${x + 10}" y="${y + 25}" fill="${COLORS.muted}" font-size="11" aria-hidden="true">⋮⋮</text>
+          <text class="subfield-pill__label" x="${x + 24}" y="${y + 19}" fill="${COLORS.cream}">
+            ${escapeHtml(shortName)}
           </text>
-          <text class="subfield-pill__count" x="${x + 265}" y="${y + 28}" fill="${color}" text-anchor="end">
-            ${row.known_authors.toLocaleString()} known
+          <text x="${x + 24}" y="${y + 35}" fill="${COLORS.muted}" font-size="10">
+            ${row.known_authors.toLocaleString()} classified${isBridge ? " · Bridge" : ""}
+          </text>
+          <text class="subfield-pill__count" x="${x + 266}" y="${y + 20}" fill="${color}" text-anchor="end" font-weight="700">
+            ${row.female_pct.toFixed(1)}% F
+          </text>
+          <text x="${x + 278}" y="${y + 35}" fill="${COLORS.muted}" text-anchor="end" font-size="10" aria-hidden="true">
+            ${moveArrow}
           </text>
         </g>`;
     }).join("");
   }
 
-  private wrapSubfieldLabel(value: string, maximum: number): string[] {
-    const words = value.split(" ");
-    const lines: string[] = [];
-    let current = "";
-    words.forEach((word) => {
-      const candidate = current ? `${current} ${word}` : word;
-      if (candidate.length > maximum && current) {
-        lines.push(current);
-        current = word;
-      } else {
-        current = candidate;
-      }
-    });
-    if (current) lines.push(current);
-    return lines.slice(0, 2);
-  }
-
-  private pipelineSvg(): string {
-    const displayNames: Record<string, string> = {
-      ai_cybersecurity_adversarial_attacks: "Cybersecurity",
-      ai_governance_policy: "AI Governance",
-      ai_governance_policy_auditing: "AI Governance",
-      ai_systems_compilers_acceleration: "AI Systems & Compilers",
-      core_theory_statistical_optimization: "Core Theory",
-      cybersecurity_ai: "Cybersecurity",
-      healthcare_biomedical_ai: "Healthcare & Biomedical AI",
-      human_ai_interaction_edtech: "Human-AI Interaction",
-      multicultural_ai_value_alignment: "Multicultural AI Alignment",
-      multicultural_alignment: "Multicultural Alignment",
-      multilingual_low_resource_nlp: "Multilingual & Low-Resource NLP",
-      multilingual_nlp: "Multilingual NLP",
-      pretraining_foundations_architectures: "Pretraining Foundations",
-      robotics_kinematics: "Robotics",
-      robotics_kinematics_embodied_control: "Robotics",
-      technical_safety_mechanistic_interpretability: "Technical Safety & Interpretability",
-    };
+  private pipelineSvg(): { height: number; markup: string } {
     const rows = this.data!.pipeline
       .filter((row) => row.p_first !== null && row.p_last !== null)
       .sort((a, b) => (b.p_first ?? 0) - (a.p_first ?? 0));
-    const x0 = 194;
-    const graphWidth = 392;
-    const graphStartY = 122;
-    const rowHeight = 32;
-    const valueX = (value: number) => x0 + clamp(value, 0, 0.5) / 0.5 * graphWidth;
-    const axis = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((tick) => {
+    const maxObserved = Math.max(
+      0.5,
+      ...rows.flatMap((row) => [row.p_first ?? 0, row.p_last ?? 0]),
+    );
+    const maxAxis = Math.min(1, Math.ceil(maxObserved * 10) / 10);
+    const x0 = 210;
+    const graphWidth = 394;
+    const graphStartY = 98;
+    const rowHeight = 35;
+    const axisY = graphStartY + rows.length * rowHeight + 8;
+    const totalHeight = axisY + 52;
+    const valueX = (value: number) => x0 + clamp(value, 0, maxAxis) / maxAxis * graphWidth;
+
+    const tickStep = maxAxis > 0.6 ? 0.2 : 0.1;
+    const ticks: number[] = [];
+    for (let t = 0; t <= maxAxis + 1e-6; t += tickStep) {
+      ticks.push(Math.round(t * 100) / 100);
+    }
+
+    const axis = ticks.map((tick) => {
       const x = valueX(tick);
       return `
-        <line x1="${x}" y1="112" x2="${x}" y2="472"
+        <line x1="${x}" y1="${graphStartY - 14}" x2="${x}" y2="${axisY}"
           stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)"
-          stroke-opacity="${tick === 0 ? "0.28" : "0.12"}" />
-        <text x="${x}" y="492" fill="${COLORS.muted}" text-anchor="middle" font-size="10">
-          ${(tick * 100).toFixed(0)}%
+          stroke-opacity="${tick === 0 ? "0.32" : "0.14"}" />
+        <text x="${x}" y="${axisY + 18}" fill="${COLORS.muted}" text-anchor="middle" font-size="11">
+          ${Math.round(tick * 100)}%
         </text>`;
     }).join("");
+
     const legend = `
-      <g class="pipeline-legend" aria-label="Chart legend">
-        <circle cx="30" cy="69" r="5" fill="${COLORS.paper}" stroke="${COLORS.cream}"
-          stroke-width="calc(var(--k) * 1.5px)" />
-        <text x="41" y="73" fill="${COLORS.cream}" font-size="10">○ First Author (Junior Lead)</text>
-        <circle cx="206" cy="69" r="5" fill="${COLORS.amber}" />
-        <text x="217" y="73" fill="${COLORS.cream}" font-size="10">● Last Author (Senior PI)</text>
-        <line x1="390" y1="69" x2="406" y2="69" stroke="${COLORS.cream}"
+      <g class="pipeline-legend" aria-label="Chart legend" font-size="11">
+        <circle cx="28" cy="56" r="5" fill="${COLORS.paper}" stroke="${COLORS.cream}"
+          stroke-width="calc(var(--k) * 1.8px)" />
+        <text x="40" y="60" fill="${COLORS.cream}">First author (junior lead)</text>
+        <circle cx="206" cy="56" r="5" fill="${COLORS.amberBright}" />
+        <text x="218" y="60" fill="${COLORS.cream}">Last author (senior PI)</text>
+        <line x1="376" y1="56" x2="398" y2="56" stroke="${COLORS.cream}"
           stroke-width="calc(var(--k) * 1.5px)" marker-end="url(#pipeline-arrow)" />
-        <text x="414" y="73" fill="${COLORS.muted}" font-size="10">→ shift</text>
+        <text x="406" y="60" fill="${COLORS.muted}">Direction of shift</text>
       </g>`;
+
     const lines = rows.map((row, index) => {
       const y = graphStartY + index * rowHeight;
-      const firstX = valueX(row.p_first ?? 0);
-      const lastX = valueX(row.p_last ?? 0);
-      const name = displayNames[row.subfield] ?? label(row.subfield);
-      const robotics = row.subfield === "robotics_kinematics_embodied_control";
-      const coreTheory = row.subfield === "core_theory_statistical_optimization";
-      const aiGovernance = row.subfield === "ai_governance_policy_auditing";
-      const highlighted = robotics || coreTheory || aiGovernance;
-      let badge = "";
-      if (robotics) {
-        badge = `
-          <g class="pipeline-callout pipeline-callout--amber" aria-label="Robotics: 18.2 percent to 10.8 percent, 7.4 point drop-off, p equals 0.014">
-            <rect x="330" y="${y - 12}" width="254" height="24" rx="12" fill="${COLORS.amber}" />
-            <text x="457" y="${y + 4}" fill="${COLORS.paper}" text-anchor="middle" font-size="9" font-weight="700">
-              18.2% → 10.8% · -7.4% drop-off, p = 0.014*
-            </text>
-          </g>`;
-      } else if (coreTheory) {
-        badge = `
-          <g class="pipeline-callout" aria-label="Core Theory: 7.4 percent to 15.2 percent, entry bottleneck">
-            <rect x="330" y="${y - 12}" width="254" height="24" rx="12"
-              fill="rgba(235,195,144,0.12)" stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" />
-            <text x="457" y="${y + 4}" fill="${COLORS.cream}" text-anchor="middle" font-size="9" font-weight="600">
-              7.4% → 15.2% · entry bottleneck
-            </text>
-          </g>`;
-      } else if (aiGovernance) {
-        badge = `
-          <g class="pipeline-callout" aria-label="AI Governance: 31.7 percent to 30.7 percent, near parity">
-            <rect x="330" y="${y - 12}" width="254" height="24" rx="12"
-              fill="rgba(235,195,144,0.12)" stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" />
-            <text x="457" y="${y + 4}" fill="${COLORS.cream}" text-anchor="middle" font-size="9" font-weight="600">
-              31.7% → 30.7% · near parity
-            </text>
-          </g>`;
-      }
+      const firstVal = row.p_first ?? 0;
+      const lastVal = row.p_last ?? 0;
+      const firstX = valueX(firstVal);
+      const lastX = valueX(lastVal);
+      const name = formatSubfield(row.subfield);
+      const shortName = name.length > 26 ? `${name.slice(0, 25)}…` : name;
+      const isSignificant = row.p_value !== null && row.p_value < 0.05;
+      const deltaPp = (lastVal - firstVal) * 100;
+      const deltaLabel = `${deltaPp >= 0 ? "+" : ""}${deltaPp.toFixed(1)} pp${isSignificant ? "*" : ""}`;
+      const labelX = Math.min(x0 + graphWidth - 4, Math.max(firstX, lastX) + 12);
+      const showRightLabel = labelX < x0 + graphWidth - 46;
       return `
-        <g class="pipeline-row${highlighted ? " pipeline-row--highlighted" : ""}">
-          <text x="${x0 - 12}" y="${y + 4}" fill="${robotics ? COLORS.amber : COLORS.cream}"
-            text-anchor="end" font-size="${name.length > 28 ? "10" : "11"}">
-            ${escapeMarkup(name)}
+        <g class="pipeline-row${isSignificant ? " pipeline-row--highlighted" : ""}"
+          data-pipeline-subfield="${escapeHtml(row.subfield)}">
+          <rect class="pipeline-row__bg" x="12" y="${y - 15}" width="616" height="30" rx="2" fill="transparent" />
+          <text x="${x0 - 12}" y="${y + 4}" fill="${isSignificant ? COLORS.amberBright : COLORS.cream}"
+            text-anchor="end" font-size="11" font-weight="${isSignificant ? "600" : "400"}">
+            ${escapeHtml(shortName)}
           </text>
           <line x1="${firstX}" y1="${y}" x2="${lastX}" y2="${y}"
-            stroke="${robotics ? COLORS.amber : COLORS.cream}"
-            stroke-width="calc(var(--k) * ${robotics ? "2" : "1.5"}px)"
-            opacity="${highlighted ? "1" : "0.72"}"
+            stroke="${isSignificant ? COLORS.amberBright : COLORS.cream}"
+            stroke-width="calc(var(--k) * ${isSignificant ? "2.2" : "1.6"}px)"
+            opacity="${isSignificant ? "1" : "0.78"}"
             marker-end="url(#pipeline-arrow)" />
-          <circle cx="${firstX}" cy="${y}" r="5" fill="${COLORS.paper}"
-            stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1.5px)" />
-          <circle cx="${lastX}" cy="${y}" r="5" fill="${robotics ? COLORS.amber : COLORS.cream}" />
-          ${badge}
+          <circle cx="${firstX}" cy="${y}" r="5.2" fill="${COLORS.paper}"
+            stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1.8px)" />
+          <circle cx="${lastX}" cy="${y}" r="5.2" fill="${COLORS.amberBright}" />
+          ${showRightLabel ? `<text x="${labelX}" y="${y + 4}" fill="${isSignificant ? COLORS.amberBright : COLORS.muted}" font-size="10" font-weight="${isSignificant ? "700" : "400"}">${deltaLabel}</text>` : ""}
         </g>`;
     }).join("");
-    return `
-      <defs>
-        <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="8" refY="5"
-          markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="${COLORS.cream}" />
-        </marker>
-      </defs>
-      <text x="28" y="30" fill="${COLORS.amber}" font-size="10" letter-spacing="2">04 · THE SENIORITY PIPELINE</text>
-      ${legend}
-      ${axis}
-      <line x1="${x0}" y1="472" x2="${x0 + graphWidth}" y2="472"
-        stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" opacity="0.28" />
-      ${lines}
-      <text x="586" y="492" fill="${COLORS.muted}" text-anchor="end" font-size="9">
-        Female share
-      </text>`;
+
+    return {
+      height: totalHeight,
+      markup: `
+        <defs>
+          <marker id="pipeline-arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="${COLORS.cream}" />
+          </marker>
+        </defs>
+        <text x="28" y="30" fill="${COLORS.cream}" font-size="14" font-weight="600">
+          First-to-last author female share across all ${rows.length} subfields
+        </text>
+        ${legend}
+        ${axis}
+        <line x1="${x0}" y1="${axisY}" x2="${x0 + graphWidth}" y2="${axisY}"
+          stroke="${COLORS.cream}" stroke-width="calc(var(--k) * 1px)" opacity="0.32" />
+        ${lines}
+        <text x="${x0 + graphWidth / 2}" y="${axisY + 38}" fill="${COLORS.muted}" text-anchor="middle" font-size="11">
+          Female share among classified authors (* indicates p &lt; 0.05) · Hover any row for details
+        </text>`,
+    };
   }
 
   private clusterMetrics(): { applied: number; core: number } {
@@ -667,6 +637,55 @@ export class UnitCanvas {
     this.dragging = undefined;
   };
 
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    if (this.beat !== 4 || !this.data) return;
+    const rowGroup = (event.target as Element).closest<SVGGElement>("[data-pipeline-subfield]");
+    if (!rowGroup) {
+      this.hideTooltip();
+      return;
+    }
+    const subfield = rowGroup.dataset.pipelineSubfield;
+    const row = this.data.pipeline.find((item) => item.subfield === subfield);
+    if (!row || row.p_first === null || row.p_last === null) {
+      this.hideTooltip();
+      return;
+    }
+    const deltaPp = (row.p_last - row.p_first) * 100;
+    const pText = row.p_value !== null
+      ? `Chi-square p = ${row.p_value < 0.001 ? "< 0.001" : row.p_value.toFixed(3)}`
+      : "Significance test shown at P ≥ 0.95";
+    this.tooltip.classList.remove("paper-tooltip--notice");
+    this.tooltip.innerHTML = `
+      <strong>${escapeHtml(formatSubfield(row.subfield))}</strong>
+      <span>First author: ${(row.p_first * 100).toFixed(1)}% female (n=${row.first_known_authors.toLocaleString()})</span>
+      <span>Last author: ${(row.p_last * 100).toFixed(1)}% female (n=${row.last_known_authors.toLocaleString()})</span>
+      <span>Shift (last − first): ${deltaPp >= 0 ? "+" : ""}${deltaPp.toFixed(1)} pp</span>
+      <span>${escapeHtml(pText)}</span>
+    `;
+    const bounds = this.stageScreen.getBoundingClientRect();
+    const x = clamp(event.clientX - bounds.left + 14, 10, Math.max(10, bounds.width - 260));
+    const y = clamp(event.clientY - bounds.top - 12, 10, Math.max(10, bounds.height - 130));
+    this.tooltip.style.left = `${x}px`;
+    this.tooltip.style.top = `${y}px`;
+    this.tooltip.hidden = false;
+  };
+
+  private readonly onPointerLeave = (): void => {
+    if (!this.tooltip.classList.contains("paper-tooltip--notice")) {
+      this.hideTooltip();
+    }
+  };
+
+  private hideTooltip(): void {
+    this.tooltip.hidden = true;
+    this.tooltip.classList.remove("paper-tooltip--notice");
+  }
+
+  private readonly onResetClusters = (): void => {
+    this.resetDefaultAssignments();
+    this.render();
+  };
+
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== "Enter" && event.key !== " ") return;
     const pill = (event.target as Element).closest<SVGGElement>(".subfield-pill");
@@ -683,21 +702,10 @@ export class UnitCanvas {
   };
 
   private readonly onGateChange = (): void => {
-    const value = this.gateControl.value as ConfidenceGate;
+    const value: ConfidenceGate = this.gateControl.value === "0.90" ? "0.90" : "0.95";
     const previousGate = this.gate;
     this.gate = value;
-    if (value === "pronouns-only") {
-      this.querySequence += 1;
-      this.gateLoading = false;
-      this.renderSvg();
-      this.updateSummary();
-      this.showGateMessage(
-        "Pronouns-only results are unavailable: the exported author table does not retain pronoun-source labels.",
-        true,
-      );
-      return;
-    }
-    this.tooltip.hidden = true;
+    this.hideTooltip();
     const sequence = ++this.querySequence;
     this.gateLoading = true;
     this.showGateMessage("Recalculating aggregate coverage…");
@@ -707,6 +715,7 @@ export class UnitCanvas {
       this.data = this.addPublishedPValues(data, Number(value) as 0.9 | 0.95);
       this.gateLoading = false;
       this.render();
+      this.onGateUpdated?.(value);
     }).catch((error: unknown) => {
       if (sequence !== this.querySequence) return;
       console.error("Could not recalculate story coverage.", error);
@@ -724,33 +733,27 @@ export class UnitCanvas {
   private showGateMessage(message: string, persistent = false): void {
     this.tooltip.textContent = message;
     this.tooltip.hidden = false;
+    this.tooltip.style.left = "";
+    this.tooltip.style.top = "";
     this.tooltip.classList.add("paper-tooltip--notice");
     if (persistent) return;
     window.setTimeout(() => {
-      if (this.tooltip.textContent === message && this.gate !== "pronouns-only") {
-        this.tooltip.hidden = true;
-        this.tooltip.classList.remove("paper-tooltip--notice");
+      if (this.tooltip.textContent === message) {
+        this.hideTooltip();
       }
     }, 2200);
   }
 
   private descriptionForBeat(): string {
     if (this.beat === 1) return "Five validation layers lead to a confidence gate and unknown output.";
-    if (this.beat === 2) return "Known and unknown author classification coverage by subfield.";
+    if (this.beat === 2) return "Female, male, and unclassified author coverage across all 11 subfields.";
     if (this.beat === 3) return "Interactive subfield assignments compare weighted representation across two research clusters.";
-    if (this.beat >= 4) return "First-to-last author trajectories show representation changes by subfield.";
+    if (this.beat === 4) return "First-to-last author trajectories show representation changes across all 11 subfields.";
     return "The story opens with a full-width introduction to representation and classification coverage across AI research.";
   }
 
   private updateSummary(): void {
-    if (!this.data) return;
-    if (this.gate === "pronouns-only") {
-      this.summary.textContent =
-        `Story beat ${String(this.beat).padStart(2, "0")} of 04. ` +
-        "Pronouns-only results are unavailable because the export does not retain pronoun-source labels. " +
-        "No author-level inferred gender is shown in paper metadata.";
-      return;
-    }
+    if (!this.data || this.beat === 5) return;
     if (this.gateLoading) {
       this.summary.textContent = `Recalculating aggregate coverage for P >= ${this.gate}.`;
       return;
@@ -763,7 +766,7 @@ export class UnitCanvas {
     const metrics = this.clusterMetrics();
     const gateDescription = `Confidence gate: P >= ${this.gate}.`;
     this.summary.textContent =
-      `Story beat ${String(this.beat).padStart(2, "0")} of 04. ` +
+      `Story beat ${String(this.beat).padStart(2, "0")} of 05. ` +
       `${known.toLocaleString()} classified and ${unknown.toLocaleString()} unknown author records. ` +
       `Applied and socio-technical subfields: ${metrics.applied.toFixed(1)}% female among known; ` +
       `core infrastructure: ${metrics.core.toFixed(1)}%. ${gateDescription}`;

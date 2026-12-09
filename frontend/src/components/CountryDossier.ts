@@ -3,6 +3,7 @@ import type {
   CountrySubfieldMetric,
 } from "../db/queries";
 import type { CountryDossier as CountryDossierData } from "../types/story";
+import { formatSubfield } from "../utils/formatters";
 
 type ExploreCountry = (countryCode: string) => void;
 
@@ -86,6 +87,16 @@ export class CountryDossier {
       node("span", "country-dossier__code", countryCode),
       node("h2", "", this.countryName),
     );
+    const hasData = Boolean(this.dossier && this.dossier.author_count > 0);
+    if (hasData && this.dossier) {
+      title.append(
+        node(
+          "p",
+          "country-dossier__subtitle",
+          `${this.dossier.author_count.toLocaleString()} authors · ${this.dossier.paper_count.toLocaleString()} papers`,
+        ),
+      );
+    }
     const closeButton = node("button", "country-dossier__close", "×");
     closeButton.type = "button";
     closeButton.setAttribute("aria-label", `Close ${this.countryName} dossier`);
@@ -93,14 +104,45 @@ export class CountryDossier {
     header.append(title, closeButton);
     this.container.append(header);
 
+    if (!hasData) {
+      const empty = node("section", "country-dossier__section");
+      empty.append(
+        node(
+          "p",
+          "country-dossier__caveat",
+          `No OpenAlex-attributed papers for ${this.countryName} are recorded in this corpus snapshot.`,
+        ),
+      );
+      this.container.append(empty);
+      const disabledExplore = node(
+        "button",
+        "button button-primary country-dossier__explore",
+        `No ${this.countryName} papers available`,
+      );
+      disabledExplore.type = "button";
+      disabledExplore.disabled = true;
+      this.container.append(disabledExplore);
+      return;
+    }
+
+    if (this.dossier && this.dossier.author_count < 15) {
+      this.container.append(
+        node(
+          "p",
+          "country-dossier__caveat",
+          `Small sample (n=${this.dossier.author_count}): percentages are noisy and should be read cautiously.`,
+        ),
+      );
+    }
+
     const attribution = node("section", "country-dossier__section");
     attribution.append(
-      node("h3", "", "Attribution · corpus snapshot"),
-      node("p", "country-dossier__note", "OpenAlex ROR vs. email TLD"),
+      node("h3", "", "Affiliation attribution"),
+      node("p", "country-dossier__note", "OpenAlex ROR institution links vs. non-ROR affiliation codes"),
     );
     const attributionRows = node("div", "country-dossier__attribution");
     this.addMetric(attributionRows, "ROR-linked", this.dossier?.ror_share);
-    this.addMetric(attributionRows, "Email TLD", this.dossier?.tld_share);
+    this.addMetric(attributionRows, "Other affiliation", this.dossier?.tld_share);
     attribution.append(attributionRows);
     this.container.append(attribution);
 
@@ -146,12 +188,15 @@ export class CountryDossier {
     const maxSubfieldCount = Math.max(1, ...subfieldRows.map((row) => row.author_count));
     for (const row of subfieldRows) {
       const item = node("li", "country-dossier__bar-row");
-      item.append(node("span", "country-dossier__bar-label", row.subfield.replaceAll("_", " ")));
+      const formatted = formatSubfield(row.subfield);
+      const labelEl = node("span", "country-dossier__bar-label", formatted);
+      labelEl.title = formatted;
+      item.append(labelEl);
       const track = node("span", "country-dossier__bar-track");
       const fill = node("span", "country-dossier__bar-fill");
       fill.style.width = `${(row.author_count / maxSubfieldCount) * 100}%`;
       track.append(fill);
-      item.append(track, node("span", "country-dossier__bar-value", String(row.author_count)));
+      item.append(track, node("span", "country-dossier__bar-value", row.author_count.toLocaleString()));
       subfields.append(item);
     }
     if (!subfieldRows.length) {
@@ -176,7 +221,13 @@ export class CountryDossier {
       ] as const) {
         const row = node("p", "country-dossier__role-row");
         row.append(node("strong", "", label));
-        row.append(node("span", "", `${percent(femalePct)} female · n=${count.toLocaleString()}`));
+        row.append(
+          node(
+            "span",
+            "",
+            count > 0 ? `${percent(femalePct)} female · n=${count.toLocaleString()}` : "No records",
+          ),
+        );
         roles.append(row);
       }
       senioritySection.append(roles);
@@ -188,30 +239,35 @@ export class CountryDossier {
     const ageSection = node("section", "country-dossier__section");
     ageSection.append(node("h3", "", "Academic age"));
     const cohorts = this.dossier?.academic_age_breakdown ?? { junior: 0, mid: 0, senior: 0 };
-    const cohortRows = [
-      ["Junior · 0–3y", cohorts.junior],
-      ["Mid · 4–7y", cohorts.mid],
-      ["Senior · 8+y", cohorts.senior],
-    ] as const;
-    const maxCohortCount = Math.max(1, ...cohortRows.map(([, count]) => count));
-    const ageBars = node("ul", "country-dossier__bars");
-    for (const [label, count] of cohortRows) {
-      const item = node("li", "country-dossier__bar-row");
-      item.append(node("span", "country-dossier__bar-label", label));
-      const track = node("span", "country-dossier__bar-track");
-      const fill = node("span", "country-dossier__bar-fill country-dossier__bar-fill--age");
-      fill.style.width = `${(count / maxCohortCount) * 100}%`;
-      track.append(fill);
-      item.append(track, node("span", "country-dossier__bar-value", count.toLocaleString()));
-      ageBars.append(item);
+    const totalCohort = cohorts.junior + cohorts.mid + cohorts.senior;
+    if (totalCohort === 0) {
+      ageSection.append(node("p", "country-dossier__note", "Academic age records not available for these authors."));
+    } else {
+      const cohortRows = [
+        ["Junior (0–3y)", cohorts.junior],
+        ["Mid-career (4–7y)", cohorts.mid],
+        ["Senior (8+y)", cohorts.senior],
+      ] as const;
+      const maxCohortCount = Math.max(1, ...cohortRows.map(([, count]) => count));
+      const ageBars = node("ul", "country-dossier__bars");
+      for (const [label, count] of cohortRows) {
+        const item = node("li", "country-dossier__bar-row");
+        item.append(node("span", "country-dossier__bar-label", label));
+        const track = node("span", "country-dossier__bar-track");
+        const fill = node("span", "country-dossier__bar-fill country-dossier__bar-fill--age");
+        fill.style.width = `${(count / maxCohortCount) * 100}%`;
+        track.append(fill);
+        item.append(track, node("span", "country-dossier__bar-value", count.toLocaleString()));
+        ageBars.append(item);
+      }
+      ageSection.append(ageBars);
     }
-    ageSection.append(ageBars);
     this.container.append(ageSection);
 
     const explore = node(
       "button",
       "button button-primary country-dossier__explore",
-      `EXPLORE ${this.countryName.toUpperCase()} PAPERS →`,
+      `Explore ${this.countryName} papers →`,
     );
     explore.type = "button";
     explore.addEventListener("click", () => this.onExplore(countryCode));

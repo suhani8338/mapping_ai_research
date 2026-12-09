@@ -50,13 +50,31 @@ export function initializeScrollEngine(
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const progressIndicator = document.querySelector<HTMLElement>("#scroll-progress");
   const anatomyScene = scenes.find((scene) => scene.dataset.beat === "01");
+  const explorer = document.querySelector<HTMLElement>("#explorer");
+  const chapterLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(".chapter-track a[data-step]"),
+  );
   let frame = 0;
 
   const updateSceneRunway = (): void => {
     if (!anatomyScene) return;
-    anatomyScene.style.setProperty("--len", "3.4");
+    if (window.innerWidth <= 720) {
+      anatomyScene.style.minHeight = "";
+      return;
+    }
+    anatomyScene.style.setProperty("--len", "1.8");
     const length = Number(anatomyScene.style.getPropertyValue("--len"));
-    anatomyScene.style.minHeight = `${window.innerHeight * length}px`;
+    anatomyScene.style.minHeight = `${Math.round(window.innerHeight * length)}px`;
+  };
+
+  const updateChapterTrack = (activeStep: string): void => {
+    for (const link of chapterLinks) {
+      if (link.dataset.step === activeStep) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
   };
 
   const update = (): void => {
@@ -92,14 +110,18 @@ export function initializeScrollEngine(
     });
 
     const activeScene = scenes[sceneIndex];
-    const artworkDim = Number(activeScene.dataset.dim ?? 0);
-    const effectiveProgress = motionPreference.matches ? 1 : sceneProgress;
-    stage.style.setProperty("--art-dim", String(1 - clamp(artworkDim) * effectiveProgress));
-    stage.dataset.activeBeat = activeScene.dataset.beat ?? String(sceneIndex);
+    const activeBeat = activeScene.dataset.beat ?? String(sceneIndex).padStart(2, "0");
+    stage.style.setProperty("--art-dim", "1");
+    stage.dataset.activeBeat = activeBeat;
     if (progressIndicator) {
       progressIndicator.style.transform = `scaleY(${progress})`;
       progressIndicator.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     }
+
+    const explorerInView = Boolean(
+      explorer && explorer.getBoundingClientRect().top < window.innerHeight * 0.48,
+    );
+    updateChapterTrack(explorerInView ? "06" : activeBeat);
 
     listener({
       progress,
@@ -108,7 +130,7 @@ export function initializeScrollEngine(
       reducedMotion: motionPreference.matches,
     });
 
-    document.querySelectorAll<HTMLElement>("[data-w], [data-dim]").forEach((element) => {
+    document.querySelectorAll<HTMLElement>("[data-w]").forEach((element) => {
       const scene = element.closest<HTMLElement>(".scene");
       const bounds = scene?.getBoundingClientRect();
       const localProgress = motionPreference.matches
@@ -127,11 +149,6 @@ export function initializeScrollEngine(
           : 1 - smoothstep((localProgress - fadeOutStart) / (fadeOutEnd - fadeOutStart));
       const windowProgress = motionPreference.matches ? 1 : entranceProgress * exitProgress;
       element.style.setProperty("--w", String(windowProgress));
-
-      const dim = Number(element.dataset.dim);
-      if (Number.isFinite(dim) && !element.classList.contains("scene")) {
-        element.style.opacity = String(clamp(1 - clamp(dim) * windowProgress));
-      }
     });
   };
 

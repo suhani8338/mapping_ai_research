@@ -110,14 +110,21 @@ export class GlobeBeat {
   private readonly stageScreen: HTMLElement;
   private readonly controls: HTMLElement;
   private readonly modeSelect: HTMLSelectElement;
+  private readonly countrySelect: HTMLSelectElement | null;
+  private readonly legend: HTMLElement | null;
+  private readonly legendTitle: HTMLElement | null;
+  private readonly legendMin: HTMLElement | null;
+  private readonly legendMax: HTMLElement | null;
+  private readonly tooltip: HTMLElement | null;
   private readonly dossier: HTMLElement;
   private readonly features: CountryFeature[];
   private readonly featureCodes = new Map<CountryFeature, string>();
+  private readonly featureByCode = new Map<string, CountryFeature>();
   private readonly metrics = new Map<string, CountryGlobeMetric>();
   private readonly resizeObserver: ResizeObserver;
   private projection: GeoProjection = geoOrthographic();
   private path = geoPath(this.projection);
-  private rotation: [number, number, number] = [0, -18, 0];
+  private rotation: [number, number, number] = [-35, -24, 0];
   private mode: HeatmapMode = "volume";
   private active = false;
   private hovered: CountryFeature | undefined;
@@ -157,6 +164,12 @@ export class GlobeBeat {
     this.context = context;
     this.controls = controls;
     this.modeSelect = modeSelect;
+    this.countrySelect = stage.querySelector<HTMLSelectElement>("#globe-country-select");
+    this.legend = stage.querySelector<HTMLElement>("#globe-legend");
+    this.legendTitle = stage.querySelector<HTMLElement>("#globe-legend-title");
+    this.legendMin = stage.querySelector<HTMLElement>("#globe-legend-min");
+    this.legendMax = stage.querySelector<HTMLElement>("#globe-legend-max");
+    this.tooltip = stage.querySelector<HTMLElement>("#globe-tooltip");
     this.dossier = dossier;
 
     const topology = worldTopology as unknown as Topology;
@@ -167,7 +180,10 @@ export class GlobeBeat {
     this.features = [...worldCountries.features] as CountryFeature[];
     for (const country of this.features) {
       const code = featureCountryCode(country);
-      if (code) this.featureCodes.set(country, code);
+      if (code) {
+        this.featureCodes.set(country, code);
+        this.featureByCode.set(code, country);
+      }
     }
     const mappedCodes = new Set(this.featureCodes.values());
     for (const [code, coordinates] of Object.entries(smallCountryCoordinates)) {
@@ -180,6 +196,7 @@ export class GlobeBeat {
       };
       this.features.unshift(country);
       this.featureCodes.set(country, code);
+      this.featureByCode.set(code, country);
     }
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -190,12 +207,15 @@ export class GlobeBeat {
     this.canvas.addEventListener("pointercancel", this.onPointerCancel);
     this.canvas.addEventListener("pointerleave", this.onPointerLeave);
     this.modeSelect.addEventListener("change", this.onModeChange);
+    this.countrySelect?.addEventListener("change", this.onCountryDropdownChange);
     this.resize();
   }
 
   setMetrics(metrics: CountryGlobeMetric[]): void {
     this.metrics.clear();
     for (const metric of metrics) this.metrics.set(metric.country_code, metric);
+    this.populateCountrySelect(metrics);
+    this.updateLegend();
     this.draw();
     this.updateAccessibleSummary();
   }
@@ -206,8 +226,11 @@ export class GlobeBeat {
     this.active = active;
     this.canvas.hidden = !active;
     this.controls.hidden = !active;
+    if (this.legend) this.legend.hidden = !active;
+    if (!active && this.tooltip) this.tooltip.hidden = true;
     this.stageScreen.classList.toggle("stage-screen--globe", active);
     if (active) {
+      this.updateLegend();
       this.draw();
       this.updateAccessibleSummary();
     } else {
@@ -216,24 +239,77 @@ export class GlobeBeat {
   }
 
   setUnknownCoverageVisible(visible: boolean): void {
-    const label = this.modeSelect.previousElementSibling;
-    if (label instanceof HTMLElement) label.hidden = !visible;
-    this.modeSelect.hidden = !visible;
+    const field = this.modeSelect.closest<HTMLElement>(".globe-controls__field");
+    if (field) field.hidden = !visible;
     if (!visible) {
       this.mode = "volume";
       this.modeSelect.value = "volume";
     }
+    this.updateLegend();
     this.draw();
     this.updateAccessibleSummary();
   }
 
   clearSelection(): void {
     this.selected = undefined;
+    if (this.countrySelect) this.countrySelect.value = "";
     this.draw();
   }
 
+  private populateCountrySelect(metrics: CountryGlobeMetric[]): void {
+    if (!this.countrySelect) return;
+    const sorted = [...metrics].sort((a, b) => b.paper_count - a.paper_count);
+    this.countrySelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = `Select a country (${sorted.length})…`;
+    this.countrySelect.append(placeholder);
+    for (const metric of sorted) {
+      const option = document.createElement("option");
+      option.value = metric.country_code;
+      const name = prettyCountryName(metric.country_code, metric.country_code);
+      const unit = metric.paper_count === 1 ? "paper" : "papers";
+      option.textContent = `${name} (${metric.paper_count.toLocaleString()} ${unit})`;
+      this.countrySelect.append(option);
+    }
+  }
+
+  private updateLegend(): void {
+    if (!this.legendTitle || !this.legendMin || !this.legendMax) return;
+    if (this.mode === "volume") {
+      const maxVolume = Math.max(1, ...Array.from(this.metrics.values(), (row) => row.paper_count));
+      this.legendTitle.textContent = "Paper volume (log scale)";
+      this.legendMin.textContent = "1 paper";
+      this.legendMax.textContent = `${maxVolume.toLocaleString()} papers`;
+    } else {
+      this.legendTitle.textContent = "Known classification coverage";
+      this.legendMin.textContent = "0%";
+      this.legendMax.textContent = "100%";
+    }
+  }
+
+  private readonly onCountryDropdownChange = (): void => {
+    const code = this.countrySelect?.value;
+    if (!code) return;
+    const country = this.featureByCode.get(code);
+    if (country) {
+      this.selected = country;
+      const [lon, lat] = country.geometry.type === "Point"
+        ? [country.geometry.coordinates[0], country.geometry.coordinates[1]]
+        : geoCentroid(country as GeoPermissibleObjects);
+      if (Number.isFinite(lon) && Number.isFinite(lat)) {
+        this.rotation = [-lon, Math.max(-75, Math.min(75, -lat)), 0];
+      }
+      this.updateProjection();
+      this.draw();
+    }
+    this.onCountrySelect(code, prettyCountryName(code, code));
+    this.updateAccessibleSummary();
+  };
+
   private readonly onModeChange = (): void => {
     this.mode = this.modeSelect.value === "coverage" ? "coverage" : "volume";
+    this.updateLegend();
     this.draw();
     this.updateAccessibleSummary();
   };
@@ -291,7 +367,41 @@ export class GlobeBeat {
       this.canvas.style.cursor = country ? "pointer" : "grab";
       this.draw();
     }
+    this.updateHoverTooltip(country, event.clientX, event.clientY);
   };
+
+  private updateHoverTooltip(
+    country: CountryFeature | undefined,
+    clientX: number,
+    clientY: number,
+  ): void {
+    if (!this.tooltip) return;
+    if (!country || this.drag?.moved) {
+      this.tooltip.hidden = true;
+      return;
+    }
+    const code = this.featureCodes.get(country);
+    if (!code) {
+      this.tooltip.hidden = true;
+      return;
+    }
+    const name = prettyCountryName(code, country.properties?.name ?? code);
+    const metric = this.metrics.get(code);
+    this.tooltip.replaceChildren();
+    const heading = document.createElement("strong");
+    heading.textContent = `${name} (${code})`;
+    const line = document.createElement("span");
+    line.textContent = metric?.paper_count
+      ? `${metric.paper_count.toLocaleString()} papers · ${metric.coverage_pct.toFixed(1)}% classified`
+      : "No attributed papers in corpus";
+    this.tooltip.append(heading, line);
+    const bounds = this.stageScreen.getBoundingClientRect();
+    const x = Math.max(10, Math.min(bounds.width - 230, clientX - bounds.left + 14));
+    const y = Math.max(10, Math.min(bounds.height - 70, clientY - bounds.top + 14));
+    this.tooltip.style.left = `${x}px`;
+    this.tooltip.style.top = `${y}px`;
+    this.tooltip.hidden = false;
+  }
 
   private readonly onPointerUp = (event: PointerEvent): void => {
     if (!this.drag || this.drag.pointerId !== event.pointerId) return;
@@ -302,6 +412,9 @@ export class GlobeBeat {
       const countryCode = country ? this.featureCodes.get(country) : undefined;
       if (country && countryCode) {
         this.selected = country;
+        if (this.countrySelect) {
+          this.countrySelect.value = this.metrics.has(countryCode) ? countryCode : "";
+        }
         this.onCountrySelect(
           countryCode,
           prettyCountryName(countryCode, country.properties?.name ?? countryCode),
@@ -316,12 +429,14 @@ export class GlobeBeat {
 
   private readonly onPointerCancel = (): void => {
     this.drag = undefined;
+    if (this.tooltip) this.tooltip.hidden = true;
   };
 
   private readonly onPointerLeave = (): void => {
     if (!this.drag) {
       this.hovered = undefined;
       this.canvas.style.cursor = "grab";
+      if (this.tooltip) this.tooltip.hidden = true;
       this.draw();
     }
   };
@@ -510,6 +625,7 @@ export class GlobeBeat {
       "aria-label",
       "Rotatable orthographic map of paper volume by country. Drag to rotate and select a country for its dossier.",
     );
+    if (!this.active) return;
     const summary = document.querySelector<HTMLElement>("#canvasA11ySummary");
     if (summary) {
       summary.textContent = this.mode === "volume"
