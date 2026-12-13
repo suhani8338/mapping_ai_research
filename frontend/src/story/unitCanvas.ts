@@ -19,12 +19,12 @@ const COLORS = {
 };
 
 const BEAT_LABELS: Record<number, string> = {
-  0: "00 · OVERVIEW",
-  1: "01 · VALIDATION",
-  2: "02 · COVERAGE",
-  3: "03 · RESEARCH CLUSTERS",
-  4: "04 · AUTHOR ORDER",
-  5: "05 · GEOGRAPHY",
+  0: "OVERVIEW",
+  1: "VALIDATION",
+  2: "COVERAGE",
+  3: "RESEARCH CLUSTERS",
+  4: "AUTHOR ORDER",
+  5: "GEOGRAPHY",
 };
 
 type Cluster = "applied_socio_technical" | "core_infrastructure";

@@ -231,7 +231,7 @@ async function refreshDashboard(nextFilters: FilterState): Promise<void> {
     await table.setData(paperRows);
     const totalChartAuthors = metrics.reduce((sum, row) => sum + row.total_authors, 0);
     status!.textContent =
-      `BEAT 06 · EXPLORE THE CORPUS — ${paperRows.length.toLocaleString()} papers · ${totalChartAuthors.toLocaleString()} author records (P ≥ ${gateStr}) · ${queryLatencyMs.toFixed(1)} ms local query`;
+      `EXPLORE THE CORPUS — ${paperRows.length.toLocaleString()} papers · ${totalChartAuthors.toLocaleString()} author records (P ≥ ${gateStr}) · ${queryLatencyMs.toFixed(1)} ms local query`;
   } catch (error) {
     showError(error);
   }

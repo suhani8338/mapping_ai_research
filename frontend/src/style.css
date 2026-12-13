@@ -38,14 +38,12 @@ a {
   z-index: 20;
   top: 0;
   display: flex;
-  min-height: 66px;
+  min-height: 56px;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 20px;
   padding: 14px clamp(20px, 5vw, 72px);
-  border-bottom: 1px solid var(--divider);
-  background: rgb(34 20 49 / 94%);
-  backdrop-filter: blur(12px);
+  background: transparent;
 }
 
 .brand-mark {
@@ -128,12 +126,8 @@ body.explorer-visible .story-link {
 }
 
 .hero-visual__frame {
-  width: min(440px, 100%);
-  padding: 28px;
-  border: 1px dashed var(--mulberry-stroke);
-  border-radius: var(--radius-sharp);
-  background: rgb(34 20 49 / 76%);
-  box-shadow: 0 18px 44px rgb(0 0 0 / 28%);
+  width: min(460px, 100%);
+  padding: 0;
 }
 
 .hero-visual__grid {
@@ -217,7 +211,7 @@ body.explorer-visible .story-link {
 
 .story-sequence {
   display: grid;
-  grid-template-columns: minmax(300px, 0.78fr) minmax(460px, 1.22fr);
+  grid-template-columns: minmax(280px, 0.68fr) minmax(520px, 1.32fr);
   align-items: stretch;
   background: var(--scene-bg-story);
 }
@@ -265,7 +259,7 @@ body.explorer-visible .story-link {
 }
 
 .story-beat:nth-of-type(odd) {
-  background-color: var(--plum-deep);
+  background-color: var(--scene-bg-story);
 }
 
 .story-beat h2 {
@@ -282,22 +276,19 @@ body.explorer-visible .story-link {
   --art-dim: 1;
   position: sticky;
   z-index: 4;
-  top: 78px;
+  top: 66px;
   grid-column: 2;
   grid-row: 2 / span 5;
   display: flex;
-  height: calc(100svh - 150px);
-  min-height: 460px;
+  height: calc(100svh - 110px);
+  min-height: 520px;
   margin-right: clamp(44px, 4vw, 64px);
-  margin-bottom: 72px;
+  margin-bottom: 44px;
   flex-direction: column;
   align-self: start;
   gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-sharp);
-  background: rgb(27 15 40 / 97%);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
+  padding: 0;
+  background: transparent;
 }
 
 .stage-toolbar {
@@ -307,8 +298,7 @@ body.explorer-visible .story-link {
   justify-content: space-between;
   gap: 8px 12px;
   min-height: 34px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--divider);
+  padding-bottom: 4px;
 }
 
 .stage-toolbar__label {
@@ -363,9 +353,7 @@ body.explorer-visible .story-link {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgb(106 37 103 / 10%), transparent 62%),
-    var(--plum-low);
+  background: transparent;
 }
 
 .stage-screen canvas,
@@ -945,11 +933,9 @@ body.explorer-visible .story-link {
 .filter-ribbon {
   position: sticky;
   z-index: 12;
-  top: 66px;
+  top: 56px;
   padding: 14px clamp(18px, 3vw, 44px) 12px;
-  border-bottom: 1px solid var(--divider);
-  background: rgb(34 20 49 / 97%);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 16%);
+  background: rgb(34 20 49 / 94%);
   backdrop-filter: blur(12px);
 }
 
@@ -1293,17 +1279,15 @@ body.explorer-visible .story-link {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 1.25rem;
+  gap: 2rem;
 }
 
 .chart-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 24px;
-  border: 1px solid var(--divider);
-  border-radius: var(--radius-sharp);
-  background: rgb(34 20 49 / 86%);
+  padding: 8px 0;
+  background: transparent;
 }
 
 .card-heading {
@@ -1327,12 +1311,12 @@ body.explorer-visible .story-link {
 }
 
 .chart-tall {
-  height: 360px;
+  height: 420px;
   margin-top: 10px;
 }
 
 .chart-country {
-  height: 360px;
+  height: 420px;
   margin-top: 10px;
 }
 
@@ -1483,10 +1467,8 @@ body.explorer-visible .story-link {
   gap: 16px;
   min-width: 0;
   padding: 10px clamp(20px, 5vw, 72px);
-  border-top: 1px solid var(--divider);
   color: var(--ink);
-  background: rgb(27 15 40 / 92%);
-  backdrop-filter: blur(12px);
+  background: transparent;
   font-size: 12px;
 }
 
