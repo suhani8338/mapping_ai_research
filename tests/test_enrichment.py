@@ -130,14 +130,17 @@ def test_openalex_enriches_exact_author_and_computes_career_cohort():
         ],
     )["record-1"]
 
-    assert result == {
-        "openalex_author_id": "https://openalex.org/A123",
-        "country": "IN",
-        "ror_id": "https://ror.org/012345678",
-        "first_publication_year": 2018,
-        "academic_age": 7,
-        "academic_cohort": "mid",
-    }
+    assert result["openalex_author_id"] == "https://openalex.org/A123"
+    assert result["country"] == "IN"
+    assert result["all_countries"] == "IN"
+    assert result["ror_id"] == "https://ror.org/012345678"
+    assert result["country_source"] == "openalex_ror"
+    assert result["country_weight"] == 1.0
+    assert result["first_publication_year"] == 2018
+    assert result["academic_age"] == 7
+    assert result["academic_cohort"] == "mid"
+    assert result["academic_cohort_5yr"] == "5-9"
+    assert result["academic_cohort_rg2020"] == "early_career"
     assert all(params["mailto"] == "research@example.org" for _, params in session.requests)
     assert session.headers["User-Agent"] == (
         "gendered-ai-research (mailto:research@example.org)"
@@ -300,13 +303,13 @@ def test_openalex_career_stats_returns_unknown_age_when_author_lookup_is_unavail
         arxiv_client=FakeArxivClient(),
     )
 
-    assert client.get_author_career_stats(
+    stats = client.get_author_career_stats(
         "https://openalex.org/A123", pub_year=2025
-    ) == {
-        "first_publication_year": -1,
-        "academic_age": -1,
-        "academic_cohort": "unknown",
-    }
+    )
+    assert stats["first_publication_year"] == -1
+    assert stats["academic_age"] == -1
+    assert stats["academic_cohort"] == "unknown"
+    assert stats["academic_cohort_5yr"] == "unknown"
 
 
 def test_author_rate_limit_preserves_paper_affiliation_but_unknowns_academic_age():
@@ -361,14 +364,12 @@ def test_author_rate_limit_preserves_paper_affiliation_but_unknowns_academic_age
         ],
     )["record-1"]
 
-    assert result == {
-        "openalex_author_id": "https://openalex.org/A123",
-        "country": "IN",
-        "ror_id": "https://ror.org/012345678",
-        "first_publication_year": -1,
-        "academic_age": -1,
-        "academic_cohort": "unknown",
-    }
+    assert result["openalex_author_id"] == "https://openalex.org/A123"
+    assert result["country"] == "IN"
+    assert result["ror_id"] == "https://ror.org/012345678"
+    assert result["first_publication_year"] == -1
+    assert result["academic_age"] == -1
+    assert result["academic_cohort"] == "unknown"
 
 
 def test_openalex_uses_earliest_counts_by_year_when_first_year_is_not_top_level():
@@ -390,13 +391,14 @@ def test_openalex_uses_earliest_counts_by_year_when_first_year_is_not_top_level(
         arxiv_client=FakeArxivClient(),
     )
 
-    assert client.get_author_career_stats(
+    stats = client.get_author_career_stats(
         "https://openalex.org/A123", pub_year=2025
-    ) == {
-        "first_publication_year": 2018,
-        "academic_age": 7,
-        "academic_cohort": "mid",
-    }
+    )
+    assert stats["first_publication_year"] == 2018
+    assert stats["academic_age"] == 7
+    assert stats["academic_cohort"] == "mid"
+    assert stats["academic_cohort_5yr"] == "5-9"
+    assert stats["age_source"] == "openalex_counts_by_year"
 
 
 def test_senior_cohort_has_no_upper_age_limit():
@@ -548,8 +550,8 @@ def test_demographic_validator_applies_all_configured_gates():
     assert validator.validate_gender(
         "female", 0.99, sample_count=100, country_code="ZZ"
     ) == "unknown"
-    with pytest.raises(ValueError, match="between 0.95 and 1"):
-        DemographicValidator(gender_min_confidence=0.94)
+    with pytest.raises(ValueError, match="between 0.5 and 1"):
+        DemographicValidator(gender_min_confidence=0.49)
 
 
 def test_author_validator_prioritizes_strong_pronoun_evidence_and_requires_count():

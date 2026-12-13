@@ -62,7 +62,9 @@ subfields:
     query: '(cat:cs.LG OR cat:cs.AI) AND (ti:"mechanistic interpretability" OR ti:"sparse autoencoder" OR ti:"linear probe" OR ti:"circuit tracing" OR ti:"steering vector" OR ti:"representation engineering" OR abs:"RLHF")'
 
 inference:
+  primary_engine: nomquamgender
   confidence_threshold: 0.95
+  sensitivity_thresholds: [0.90, 0.95]
   min_sample_count: 100
   target_pronouns:
     female: ["she", "her", "hers"]
@@ -74,14 +76,30 @@ validation:
   min_known_authors_per_subfield: 350
 
 enrichment:
-  enabled: false
-  openalex_mailto: ""
+  enabled: true
+  openalex_mailto: "mapping-ai-research@users.noreply.github.com"
   rate_limit_delay: 0.1
+  enable_ror_api: true
+  ror_rate_limit_delay: 0.1
+  enable_arxiv_html_fallback: true
+  arxiv_html_delay: 0.4
+  min_plausible_first_year: 1960
+  max_career_span_without_orcid: 50
   academic_age_brackets:
     junior: [0, 3]
     mid: [4, 7]
     senior: [8, null]
+  academic_age_5yr_brackets:
+    "0-4": [0, 4]
+    "5-9": [5, 9]
+    "10-14": [10, 14]
+    "15+": [15, null]
+  academic_age_rg2020_brackets:
+    junior: [0, 4]
+    early_career: [5, 14]
+    mid_career: [15, 29]
+    late_career: [30, null]
   classification_thresholds:
     gender_min_confidence: 0.95
     gender_min_sample_count: 100
-    require_country_validation: true
+    require_country_validation: false

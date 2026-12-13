@@ -22,10 +22,19 @@ def main() -> None:
         action="store_true",
         help="Skip generating figures.",
     )
+    parser.add_argument(
+        "--no-enrichment",
+        action="store_true",
+        help="Disable external OpenAlex/ROR/arXiv-HTML enrichment for offline runs.",
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-    outputs = run_pipeline(args.config, make_plots=not args.no_plots)
+    outputs = run_pipeline(
+        args.config,
+        make_plots=not args.no_plots,
+        disable_enrichment=args.no_enrichment,
+    )
     for name, path in outputs.items():
         print(f"{name}: {path}")
 

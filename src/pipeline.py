@@ -14,8 +14,18 @@ from typing import Any, Protocol
 import pandas as pd
 
 from src.analysis.plotting import plot_analysis_exports
+from src.analysis.robustness import (
+    build_academic_age_robustness,
+    build_alphabetical_order_sensitivity,
+    build_audit_evaluation_table,
+    build_country_representation_summary,
+    build_gender_sensitivity_table,
+)
+from src.analysis.statistical_tests import is_alphabetical_authors
+from src.enrichment.arxiv_html_extractor import ArxivHtmlAffiliationExtractor
 from src.enrichment.openalex_client import UNKNOWN_AUTHOR_METADATA, OpenAlexEnricher
 from src.enrichment.pronoun_resolver import BioPronounExtractor, PronounEvidence
+from src.enrichment.ror_matcher import RorAffiliationMatcher
 from src.enrichment.validator import AuthorValidator
 from src.inference.name_parser import parse_name
 from src.inference.probabilistic_tagger import GenderInferenceEngine, TagResult
@@ -32,17 +42,29 @@ AUTHOR_COLUMNS = [
     "macro_cluster",
     "hypothesized_female_representation",
     "author_order",
+    "is_paper_alphabetical",
     "full_name",
     "given_name",
     "inferred_gender",
     "inference_source",
     "confidence",
+    "female_prob",
     "openalex_author_id",
+    "orcid",
     "country",
+    "all_countries",
     "ror_id",
+    "all_ror_ids",
+    "country_source",
+    "country_weight",
     "first_publication_year",
+    "first_year_min2",
     "academic_age",
     "academic_cohort",
+    "academic_cohort_5yr",
+    "academic_cohort_rg2020",
+    "age_source",
+    "age_plausibility_flag",
     "pronoun_label",
     "pronoun_count",
     "pronoun_margin",
@@ -231,6 +253,7 @@ def collect_arxiv_records(
                 raise ValueError(
                     f"arXiv author_records must match authors for paper {paper_id}"
                 )
+            is_alpha = is_alphabetical_authors([str(name) for name in authors])
             normalized_paper = {
                 "paper_id": paper_id,
                 "subfield": subfield,
@@ -246,6 +269,7 @@ def collect_arxiv_records(
                 "primary_category": str(paper.get("primary_category", "")),
                 "title": str(paper.get("title", "")),
                 "authors": " | ".join(str(name) for name in authors),
+                "is_paper_alphabetical": is_alpha,
             }
             all_papers.append(normalized_paper)
             for author_index, full_name in enumerate(authors):
@@ -278,6 +302,7 @@ def collect_arxiv_records(
                         "macro_cluster": macro_cluster,
                         "hypothesized_female_representation": hypothesis,
                         "author_order": author_order,
+                        "is_paper_alphabetical": is_alpha,
                         "full_name": full_name.strip(),
                         **(
                             {"email": author_record["email"]}
@@ -299,6 +324,7 @@ def infer_author_names(
     confidence_threshold: float,
     min_sample_count: int,
     api_key: str | None,
+    primary_engine: str = "nomquamgender",
     tagger: GenderInferenceEngine | None = None,
     validator: AuthorValidator | None = None,
     pronoun_resolver: PronounEvidenceResolver | None = None,
@@ -315,6 +341,7 @@ def infer_author_names(
             api_key=api_key,
             confidence_threshold=confidence_threshold,
             min_sample_count=min_sample_count,
+            primary_engine=primary_engine,
         )
     if not api_key:
         LOGGER.warning(
@@ -327,7 +354,7 @@ def infer_author_names(
         parsed = parse_name(author["full_name"])
         given_name = parsed.given_name
         if not given_name:
-            result = TagResult("unknown", 0.0, 0)
+            result = TagResult("unknown", 0.0, 0, "name_unavailable", None)
             source = "name_unavailable"
         else:
             cache_key = given_name.casefold()
@@ -350,6 +377,7 @@ def infer_author_names(
                 "inferred_gender": result.inferred_gender,
                 "inference_source": source,
                 "confidence": result.confidence,
+                "female_prob": result.female_prob,
                 "inference_count": result.count,
                 "validation_tier": 0,
             }
@@ -372,6 +400,7 @@ def infer_author_names(
         parsed_rows.append(
             {
                 **author,
+                "is_paper_alphabetical": bool(author.get("is_paper_alphabetical", False)),
                 "given_name": given_name or "",
                 **classification,
                 **{
@@ -646,6 +675,7 @@ def run_pipeline(
     author_profile_urls: Mapping[str, Mapping[str, str]] | None = None,
     pronoun_resolver: PronounEvidenceResolver | None = None,
     make_plots: bool = True,
+    disable_enrichment: bool = False,
 ) -> dict[str, Path]:
     """Run the configured research workflow and return paths to generated outputs."""
     config_file = Path(config_path).resolve()
@@ -663,9 +693,14 @@ def run_pipeline(
     papers, raw_authors = collect_arxiv_records(config, arxiv_client)
     interim_path = project_root / "data" / "interim" / "arxiv_papers.csv"
     interim_path.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(papers).to_csv(interim_path, index=False)
+    papers_df = pd.DataFrame(papers)
+    papers_df.to_csv(interim_path, index=False)
 
     inference_config = config.get("inference", {})
+    primary_engine = str(inference_config.get("primary_engine", "nomquamgender"))
+    sensitivity_thresholds = tuple(
+        float(t) for t in inference_config.get("sensitivity_thresholds", [0.90, 0.95])
+    )
     target_pronouns = inference_config.get(
         "target_pronouns",
         {
@@ -675,20 +710,47 @@ def run_pipeline(
         },
     )
     api_key = os.environ.get("GENDERIZE_API_KEY")
-    confidence_threshold = float(inference_config.get("confidence_threshold", 0.9))
+    confidence_threshold = float(inference_config.get("confidence_threshold", 0.95))
     min_sample_count = int(inference_config.get("min_sample_count", 100))
 
     enrichment_config = config["enrichment"]
     validator: AuthorValidator | None = None
     resolved_pronoun_resolver: PronounEvidenceResolver | None = None
     inference_engine = tagger
-    if enrichment_config["enabled"]:
-        enrichment_client = openalex_client or OpenAlexEnricher(
-            mailto=enrichment_config["openalex_mailto"],
-            rate_limit_delay=enrichment_config["rate_limit_delay"],
-            academic_age_brackets=enrichment_config["academic_age_brackets"],
-        )
+    if enrichment_config["enabled"] and not disable_enrichment:
+        if openalex_client is not None:
+            enrichment_client = openalex_client
+        else:
+            ror_matcher = (
+                RorAffiliationMatcher(
+                    rate_limit_delay=enrichment_config["ror_rate_limit_delay"],
+                    cache_path=project_root / "data" / "interim" / "ror_cache.json",
+                )
+                if enrichment_config["enable_ror_api"]
+                else None
+            )
+            html_extractor = (
+                ArxivHtmlAffiliationExtractor(
+                    ror_matcher=ror_matcher,
+                    delay_seconds=enrichment_config["arxiv_html_delay"],
+                )
+                if enrichment_config["enable_arxiv_html_fallback"]
+                else None
+            )
+            enrichment_client = OpenAlexEnricher(
+                mailto=enrichment_config["openalex_mailto"],
+                rate_limit_delay=enrichment_config["rate_limit_delay"],
+                academic_age_brackets=enrichment_config["academic_age_brackets"],
+                academic_age_5yr_brackets=enrichment_config["academic_age_5yr_brackets"],
+                academic_age_rg2020_brackets=enrichment_config["academic_age_rg2020_brackets"],
+                min_plausible_first_year=enrichment_config["min_plausible_first_year"],
+                max_career_span_without_orcid=enrichment_config["max_career_span_without_orcid"],
+                ror_matcher=ror_matcher,
+                html_extractor=html_extractor,
+            )
         metadata = enrichment_client.enrich_authors(papers, raw_authors)
+        if getattr(enrichment_client, "_ror_matcher", None) is not None:
+            enrichment_client._ror_matcher.save_cache()
         for author in raw_authors:
             author.update(
                 metadata.get(
@@ -704,6 +766,7 @@ def run_pipeline(
                 api_key=api_key,
                 confidence_threshold=confidence_threshold,
                 min_sample_count=min_sample_count,
+                primary_engine=primary_engine,
             )
         if author_profile_urls:
             resolved_pronoun_resolver = pronoun_resolver or BioPronounExtractor()
@@ -743,6 +806,7 @@ def run_pipeline(
         confidence_threshold=confidence_threshold,
         min_sample_count=min_sample_count,
         api_key=api_key,
+        primary_engine=primary_engine,
         tagger=inference_engine,
         validator=validator,
         pronoun_resolver=resolved_pronoun_resolver,
@@ -754,7 +818,7 @@ def run_pipeline(
     audit_rate = float(config.get("validation", {}).get("audit_sample_rate", 0.1))
     if not 0 < audit_rate <= 1:
         raise ValueError("validation.audit_sample_rate must be greater than 0 and at most 1")
-    _create_audit_file(authors, audit_path, audit_rate)
+    audit_df = _create_audit_file(authors, audit_path, audit_rate)
 
     author_path = processed_dir / "arxiv_authors_final.csv"
     authors.reindex(columns=AUTHOR_COLUMNS).to_csv(author_path, index=False)
@@ -780,6 +844,23 @@ def run_pipeline(
     faculty_summary = _faculty_summary(project_root)
     faculty_summary.to_csv(faculty_path, index=False)
 
+    gender_sens_path = processed_dir / "gender_sensitivity_analysis.csv"
+    build_gender_sensitivity_table(
+        authors, thresholds=sensitivity_thresholds
+    ).to_csv(gender_sens_path, index=False)
+    country_summary_path = processed_dir / "country_representation_summary.csv"
+    build_country_representation_summary(authors).to_csv(
+        country_summary_path, index=False
+    )
+    age_robustness_path = processed_dir / "academic_age_robustness.csv"
+    build_academic_age_robustness(authors).to_csv(age_robustness_path, index=False)
+    alpha_sens_path = processed_dir / "alphabetical_order_sensitivity.csv"
+    build_alphabetical_order_sensitivity(authors, papers_df).to_csv(
+        alpha_sens_path, index=False
+    )
+    audit_eval_path = processed_dir / "audit_evaluation_metrics.csv"
+    build_audit_evaluation_table(audit_df).to_csv(audit_eval_path, index=False)
+
     outputs = {
         "interim_papers": interim_path,
         "authors": author_path,
@@ -789,6 +870,11 @@ def run_pipeline(
         "chi_square_tests": chi_square_path,
         "seniority_dropoff": dropoff_path,
         "faculty_summary": faculty_path,
+        "gender_sensitivity": gender_sens_path,
+        "country_representation_summary": country_summary_path,
+        "academic_age_robustness": age_robustness_path,
+        "alphabetical_order_sensitivity": alpha_sens_path,
+        "audit_evaluation_metrics": audit_eval_path,
     }
     if make_plots:
         outputs.update(

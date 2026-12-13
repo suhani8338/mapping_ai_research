@@ -89,11 +89,16 @@ export class CountryDossier {
     );
     const hasData = Boolean(this.dossier && this.dossier.author_count > 0);
     if (hasData && this.dossier) {
+      const fracText =
+        this.dossier.fractional_author_count !== undefined &&
+        Math.abs(this.dossier.fractional_author_count - this.dossier.author_count) >= 0.05
+          ? ` (${this.dossier.fractional_author_count.toLocaleString(undefined, { maximumFractionDigits: 1 })} fractional)`
+          : "";
       title.append(
         node(
           "p",
           "country-dossier__subtitle",
-          `${this.dossier.author_count.toLocaleString()} authors · ${this.dossier.paper_count.toLocaleString()} papers`,
+          `${this.dossier.author_count.toLocaleString()} authors${fracText} · ${this.dossier.paper_count.toLocaleString()} papers`,
         ),
       );
     }
@@ -138,11 +143,14 @@ export class CountryDossier {
     const attribution = node("section", "country-dossier__section");
     attribution.append(
       node("h3", "", "Affiliation attribution"),
-      node("p", "country-dossier__note", "OpenAlex ROR institution links vs. non-ROR affiliation codes"),
+      node("p", "country-dossier__note", "Point-in-time OpenAlex ROR, arXiv HTML fallback, and academic email/TLD provenance"),
     );
     const attributionRows = node("div", "country-dossier__attribution");
     this.addMetric(attributionRows, "ROR-linked", this.dossier?.ror_share);
-    this.addMetric(attributionRows, "Other affiliation", this.dossier?.tld_share);
+    if (this.dossier?.html_share && this.dossier.html_share > 0) {
+      this.addMetric(attributionRows, "arXiv HTML", this.dossier.html_share);
+    }
+    this.addMetric(attributionRows, "Email / TLD", this.dossier?.tld_share);
     attribution.append(attributionRows);
     this.container.append(attribution);
 
@@ -238,16 +246,27 @@ export class CountryDossier {
 
     const ageSection = node("section", "country-dossier__section");
     ageSection.append(node("h3", "", "Academic age"));
+    const cohorts5 = this.dossier?.academic_age_5yr_breakdown;
+    const totalCohort5 = cohorts5
+      ? cohorts5["0-4"] + cohorts5["5-9"] + cohorts5["10-14"] + cohorts5["15+"]
+      : 0;
     const cohorts = this.dossier?.academic_age_breakdown ?? { junior: 0, mid: 0, senior: 0 };
     const totalCohort = cohorts.junior + cohorts.mid + cohorts.senior;
-    if (totalCohort === 0) {
+    if (totalCohort5 === 0 && totalCohort === 0) {
       ageSection.append(node("p", "country-dossier__note", "Academic age records not available for these authors."));
     } else {
-      const cohortRows = [
-        ["Junior (0–3y)", cohorts.junior],
-        ["Mid-career (4–7y)", cohorts.mid],
-        ["Senior (8+y)", cohorts.senior],
-      ] as const;
+      const cohortRows: ReadonlyArray<readonly [string, number]> = totalCohort5 > 0 && cohorts5
+        ? [
+            ["0–4y (Early)", cohorts5["0-4"]],
+            ["5–9y (Mid)", cohorts5["5-9"]],
+            ["10–14y (Established)", cohorts5["10-14"]],
+            ["15+y (Senior)", cohorts5["15+"]],
+          ]
+        : [
+            ["Junior (0–3y)", cohorts.junior],
+            ["Mid-career (4–7y)", cohorts.mid],
+            ["Senior (8+y)", cohorts.senior],
+          ];
       const maxCohortCount = Math.max(1, ...cohortRows.map(([, count]) => count));
       const ageBars = node("ul", "country-dossier__bars");
       for (const [label, count] of cohortRows) {

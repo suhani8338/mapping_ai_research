@@ -385,8 +385,8 @@ export class Charts {
           const row = rows[index];
           return row
             ? `<strong>${escapeHtml(formatCountryName(row.country_code))} (${escapeHtml(row.country_code)})</strong><br/>` +
-              `Authors: ${row.total_authors.toLocaleString()}<br/>` +
-              `Female among classified: ${row.female_pct.toFixed(1)}%<br/>` +
+              `Authors (whole / fractional): ${row.total_authors.toLocaleString()} / ${row.fractional_authors.toLocaleString(undefined, { maximumFractionDigits: 1 })}<br/>` +
+              `Female among classified (whole / frac): ${row.female_pct.toFixed(1)}% / ${row.female_fractional_pct.toFixed(1)}%<br/>` +
               `Classified: ${row.known_authors.toLocaleString()}`
             : "";
         },

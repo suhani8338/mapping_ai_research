@@ -33,8 +33,10 @@ export interface MetricRow {
 export interface CountryMetricRow {
   country_code: string;
   total_authors: number;
+  fractional_authors: number;
   known_authors: number;
   female_pct: number;
+  female_fractional_pct: number;
 }
 
 export interface CountryGlobeMetric {
@@ -500,8 +502,15 @@ export async function queryCountryMetrics(
     SELECT
       country_code,
       COUNT(*) AS total_authors,
+      SUM(CASE WHEN country_weight > 0 THEN country_weight ELSE 1.0 END) AS fractional_authors,
       COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'female') AS female_count,
-      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'male') AS male_count
+      COUNT(*) FILTER (WHERE gender_confidence >= ${confidenceGate} AND gender = 'male') AS male_count,
+      SUM(CASE WHEN gender_confidence >= ${confidenceGate} AND gender = 'female'
+               THEN (CASE WHEN country_weight > 0 THEN country_weight ELSE 1.0 END)
+               ELSE 0.0 END) AS female_frac,
+      SUM(CASE WHEN gender_confidence >= ${confidenceGate} AND gender IN ('female', 'male')
+               THEN (CASE WHEN country_weight > 0 THEN country_weight ELSE 1.0 END)
+               ELSE 0.0 END) AS binary_frac
     FROM ${AUTHORS_TABLE}
     WHERE ${sqlFilters.whereClause}
       AND country_code <> 'UNKNOWN'
@@ -513,11 +522,15 @@ export async function queryCountryMetrics(
   return Array.from({ length: result.numRows }, (_, rowIndex) => {
     const femaleCount = numericValue(result, "female_count", rowIndex);
     const maleCount = numericValue(result, "male_count", rowIndex);
+    const femaleFrac = numericValue(result, "female_frac", rowIndex);
+    const binaryFrac = numericValue(result, "binary_frac", rowIndex);
     return {
       country_code: stringValue(result, "country_code", rowIndex),
       total_authors: numericValue(result, "total_authors", rowIndex),
+      fractional_authors: numericValue(result, "fractional_authors", rowIndex),
       known_authors: femaleCount + maleCount,
       female_pct: percentage(femaleCount, femaleCount + maleCount),
+      female_fractional_pct: percentage(femaleFrac, binaryFrac),
     };
   });
 }

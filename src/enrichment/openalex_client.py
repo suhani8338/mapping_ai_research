@@ -1,28 +1,56 @@
-"""OpenAlex works and author lookup for paper-level author enrichment."""
+"""OpenAlex works and author lookup for point-in-time affiliation and academic age enrichment."""
 
 from __future__ import annotations
 
 import logging
 import re
 import time
+import unicodedata
 from collections.abc import Mapping, Sequence
 from math import isfinite
 from typing import Any, Protocol
 
 import requests
 
+from src.enrichment.arxiv_html_extractor import ArxivHtmlAffiliationExtractor
 from src.enrichment.countries import is_iso_country_code
+from src.enrichment.email_domains import resolve_country_from_email
+from src.enrichment.ror_matcher import RorAffiliationMatcher
 from src.ingestion.arxiv_client import ArxivClient
 
 OPENALEX_API_URL = "https://api.openalex.org"
 LOGGER = logging.getLogger(__name__)
+
+DEFAULT_AGE_5YR_BRACKETS: dict[str, tuple[int, int | None]] = {
+    "0-4": (0, 4),
+    "5-9": (5, 9),
+    "10-14": (10, 14),
+    "15+": (15, None),
+}
+DEFAULT_AGE_RG2020_BRACKETS: dict[str, tuple[int, int | None]] = {
+    "junior": (0, 4),
+    "early_career": (5, 14),
+    "mid_career": (15, 29),
+    "late_career": (30, None),
+}
+
 UNKNOWN_AUTHOR_METADATA: dict[str, Any] = {
     "openalex_author_id": "UNKNOWN",
+    "orcid": "UNKNOWN",
     "country": "UNKNOWN",
+    "all_countries": "",
     "ror_id": "UNKNOWN",
+    "all_ror_ids": "",
+    "country_source": "unknown",
+    "country_weight": 0.0,
     "first_publication_year": -1,
+    "first_year_min2": -1,
     "academic_age": -1,
     "academic_cohort": "unknown",
+    "academic_cohort_5yr": "unknown",
+    "academic_cohort_rg2020": "unknown",
+    "age_source": "unknown",
+    "age_plausibility_flag": "none",
 }
 
 
@@ -39,11 +67,109 @@ class ArxivAuthorSearch(Protocol):
 
 
 def _normalized_text(value: str) -> str:
-    return " ".join(value.casefold().split())
+    decomposed = unicodedata.normalize("NFKD", value)
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return " ".join(re.sub(r"[^a-z0-9 ]+", " ", ascii_only.casefold()).split())
+
+
+def _valid_ror(ror_id: Any) -> str | None:
+    if isinstance(ror_id, str) and re.fullmatch(
+        r"https://ror\.org/[0-9a-z]{9}",
+        ror_id.strip(),
+        flags=re.IGNORECASE,
+    ):
+        return ror_id.strip()
+    return None
+
+
+def cohort_for_age(
+    academic_age: int,
+    brackets: Mapping[str, Sequence[int | None]],
+) -> str:
+    if academic_age < 0:
+        return "unknown"
+    for cohort, bounds in brackets.items():
+        if bounds[0] <= academic_age and (
+            bounds[1] is None or academic_age <= bounds[1]
+        ):
+            return cohort
+    return "unknown"
+
+
+def extract_plausible_first_year(
+    author_payload: Mapping[str, Any] | None,
+    *,
+    min_plausible_year: int = 1960,
+) -> tuple[int | None, int | None, str, str, str]:
+    """Return (first_year, first_year_min2, orcid, age_source, plausibility_flag).
+
+    Live OpenAlex author objects expose `counts_by_year` (not `summary_stats.first_publication_year`)
+    and occasionally contain `1900` sentinel entries or pre-1960 homonym merges.
+    """
+    if not isinstance(author_payload, Mapping):
+        return None, None, "UNKNOWN", "unknown", "none"
+
+    orcid_raw = author_payload.get("orcid")
+    orcid = (
+        orcid_raw.strip()
+        if isinstance(orcid_raw, str) and orcid_raw.strip()
+        else "UNKNOWN"
+    )
+    has_orcid = orcid != "UNKNOWN"
+
+    # Legacy/mock field check first for backward compatibility with existing fixtures
+    stats = author_payload.get("summary_stats")
+    direct_year = (
+        stats.get("first_publication_year")
+        if isinstance(stats, Mapping)
+        else None
+    )
+    if direct_year is None:
+        direct_year = author_payload.get("first_publication_year")
+    if isinstance(direct_year, int) and not isinstance(direct_year, bool):
+        if direct_year <= 1900:
+            return None, None, orcid, "unknown", "sentinel_1900_filtered"
+        if direct_year < min_plausible_year and not has_orcid:
+            return None, None, orcid, "unknown", "pre_1960_filtered"
+        source = "openalex_orcid" if has_orcid else "openalex_first_year"
+        return direct_year, direct_year, orcid, source, "none"
+
+    counts_by_year = author_payload.get("counts_by_year")
+    if not isinstance(counts_by_year, list) or not counts_by_year:
+        return None, None, orcid, "unknown", "none"
+
+    flag = "none"
+    plausible_rows: list[tuple[int, int]] = []
+    for row in counts_by_year:
+        if not isinstance(row, Mapping):
+            continue
+        year = row.get("year")
+        works = row.get("works_count", 1)
+        if not isinstance(year, int) or isinstance(year, bool):
+            continue
+        works_int = works if isinstance(works, int) and not isinstance(works, bool) else 1
+        if works_int <= 0:
+            continue
+        if year <= 1900:
+            flag = "sentinel_1900_filtered"
+            continue
+        if year < min_plausible_year and not has_orcid:
+            flag = "pre_1960_filtered"
+            continue
+        plausible_rows.append((year, works_int))
+
+    if not plausible_rows:
+        return None, None, orcid, "unknown", flag
+
+    first_year = min(y for y, _ in plausible_rows)
+    min2_years = [y for y, w in plausible_rows if w >= 2]
+    first_year_min2 = min(min2_years) if min2_years else first_year
+    source = "openalex_orcid" if has_orcid else "openalex_counts_by_year"
+    return first_year, first_year_min2, orcid, source, flag
 
 
 class OpenAlexClient:
-    """Resolve paper identifiers and exact author-name matches from OpenAlex."""
+    """Resolve paper identifiers, all point-in-time affiliations, and plausibility-guarded academic age."""
 
     def __init__(
         self,
@@ -51,8 +177,14 @@ class OpenAlexClient:
         mailto: str = "",
         rate_limit_delay: float = 0.1,
         academic_age_brackets: Mapping[str, Sequence[int | None]] | None = None,
+        academic_age_5yr_brackets: Mapping[str, Sequence[int | None]] | None = None,
+        academic_age_rg2020_brackets: Mapping[str, Sequence[int | None]] | None = None,
+        min_plausible_first_year: int = 1960,
+        max_career_span_without_orcid: int = 50,
         session: requests.Session | None = None,
         arxiv_client: ArxivAuthorSearch | None = None,
+        ror_matcher: RorAffiliationMatcher | None = None,
+        html_extractor: ArxivHtmlAffiliationExtractor | None = None,
         timeout_seconds: float = 20.0,
     ) -> None:
         if not isinstance(mailto, str):
@@ -81,16 +213,26 @@ class OpenAlexClient:
         self._timeout_seconds = timeout_seconds
         self._last_request_at: float | None = None
         self._works: dict[str, Mapping[str, Any] | None] = {}
-        self._first_publication_years: dict[str, int | None] = {}
+        self._author_profiles: dict[str, tuple[int | None, int | None, str, str, str]] = {}
         self._arxiv_first_publication_years: dict[str, int | None] = {}
         self._arxiv_client = (
             arxiv_client if arxiv_client is not None else ArxivClient()
         )
+        self._ror_matcher = ror_matcher
+        self._html_extractor = html_extractor
+        self._min_plausible_year = int(min_plausible_first_year)
+        self._max_career_span_without_orcid = int(max_career_span_without_orcid)
         self._brackets = dict(
             academic_age_brackets
             or {"junior": (0, 3), "mid": (4, 7), "senior": (8, None)}
         )
+        self._brackets_5yr = dict(academic_age_5yr_brackets or DEFAULT_AGE_5YR_BRACKETS)
+        self._brackets_rg2020 = dict(
+            academic_age_rg2020_brackets or DEFAULT_AGE_RG2020_BRACKETS
+        )
         self._validate_brackets(self._brackets)
+        self._validate_brackets(self._brackets_5yr)
+        self._validate_brackets(self._brackets_rg2020)
 
     @staticmethod
     def _validate_brackets(
@@ -197,6 +339,40 @@ class OpenAlexClient:
         arxiv_suffix = arxiv_id.strip().lower().removeprefix("arxiv:")
         arxiv_suffix = re.sub(r"v\d+$", "", arxiv_suffix)
         if arxiv_suffix:
+            # Prefer arXiv's DataCite DOI first (higher recall on merged/published works)
+            arxiv_doi = f"10.48550/arxiv.{arxiv_suffix}"
+            payload = self._get_json(
+                "/works",
+                params={"filter": f"doi:{arxiv_doi}", "per-page": 50},
+            )
+            if payload is None:
+                return None
+            results = payload.get("results") if isinstance(payload, Mapping) else None
+            candidates = [
+                work for work in results or [] if isinstance(work, Mapping)
+            ] if isinstance(results, list) else []
+            if candidates:
+                exact_matches = [
+                    work
+                    for work in candidates
+                    if self._work_matches_arxiv(work, arxiv_suffix)
+                    or (
+                        isinstance(work.get("doi"), str)
+                        and arxiv_doi in work["doi"].lower()
+                    )
+                    or (
+                        title.strip()
+                        and isinstance(work.get("title"), str)
+                        and _normalized_text(work["title"]) == _normalized_text(title)
+                    )
+                ]
+                if len(exact_matches) == 1:
+                    return exact_matches[0]
+                if len(candidates) == 1:
+                    return candidates[0]
+                return None
+
+            # Fallback to landing_page_url when arXiv DOI was not indexed
             payload = self._get_json(
                 "/works",
                 params={
@@ -276,33 +452,22 @@ class OpenAlexClient:
         self._works[paper_id] = work
         return work
 
-    def _first_publication_year(self, author_id: str) -> int | None:
-        if author_id in self._first_publication_years:
-            return self._first_publication_years[author_id]
+    def _author_profile_stats(
+        self, author_id: str
+    ) -> tuple[int | None, int | None, str, str, str]:
+        if author_id in self._author_profiles:
+            return self._author_profiles[author_id]
         payload = self._get_json(
             f"/authors/{author_id.rsplit('/', 1)[-1]}",
         )
-        stats = payload.get("summary_stats") if isinstance(payload, Mapping) else None
-        year = (
-            stats.get("first_publication_year")
-            if isinstance(stats, Mapping)
-            else None
+        result = extract_plausible_first_year(
+            payload, min_plausible_year=self._min_plausible_year
         )
-        if year is None and isinstance(payload, Mapping):
-            year = payload.get("first_publication_year")
-        if year is None and isinstance(payload, Mapping):
-            counts_by_year = payload.get("counts_by_year")
-            years = [
-                row.get("year")
-                for row in counts_by_year or []
-                if isinstance(row, Mapping)
-                and isinstance(row.get("year"), int)
-                and not isinstance(row.get("year"), bool)
-            ]
-            year = min(years) if years else None
-        result = year if isinstance(year, int) and not isinstance(year, bool) else None
-        self._first_publication_years[author_id] = result
+        self._author_profiles[author_id] = result
         return result
+
+    def _first_publication_year(self, author_id: str) -> int | None:
+        return self._author_profile_stats(author_id)[0]
 
     def _arxiv_first_publication_year(self, author_name: str) -> int | None:
         cache_key = _normalized_text(author_name)
@@ -334,18 +499,63 @@ class OpenAlexClient:
 
     @staticmethod
     def _country_from_email(email: object) -> str:
-        if not isinstance(email, str):
-            return "UNKNOWN"
-        addresses = re.findall(
-            r"(?<![\w.+-])[\w.+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})(?![\w.-])",
-            email,
-        )
-        for domain in addresses:
-            top_level_domain = domain.rsplit(".", 1)[-1].upper()
-            country_code = {"UK": "GB"}.get(top_level_domain, top_level_domain)
-            if is_iso_country_code(country_code):
-                return country_code
-        return "UNKNOWN"
+        country, _ = resolve_country_from_email(email)
+        return country
+
+    def _affiliations_from_authorship(
+        self,
+        authorship: Mapping[str, Any],
+        email: object,
+    ) -> tuple[list[str], list[str], str]:
+        """Extract ALL point-in-time countries & RORs from an OpenAlex authorship."""
+        countries: list[str] = []
+        rors: list[str] = []
+
+        institutions = authorship.get("institutions")
+        if isinstance(institutions, list):
+            for inst in institutions:
+                if not isinstance(inst, Mapping):
+                    continue
+                code = str(inst.get("country_code") or "").strip().upper()
+                if is_iso_country_code(code) and code not in countries:
+                    countries.append(code)
+                ror = _valid_ror(inst.get("ror"))
+                if ror and ror not in rors:
+                    rors.append(ror)
+
+        # OpenAlex may populate authorship.countries directly from raw address strings
+        raw_countries = authorship.get("countries")
+        has_direct_country = False
+        if isinstance(raw_countries, list):
+            for raw_code in raw_countries:
+                code = str(raw_code or "").strip().upper()
+                if is_iso_country_code(code) and code not in countries:
+                    countries.append(code)
+                    has_direct_country = True
+
+        if countries:
+            source = "openalex_ror" if rors else ("openalex_raw_country" if has_direct_country else "openalex_institution")
+            return countries, rors, source
+
+        # Fallback: match OpenAlex raw_affiliation_strings via ROR v2 chosen=true
+        raw_strings = authorship.get("raw_affiliation_strings")
+        if self._ror_matcher is not None and isinstance(raw_strings, list):
+            for raw_str in raw_strings:
+                if not isinstance(raw_str, str):
+                    continue
+                matched = self._ror_matcher.match(raw_str)
+                if matched is not None:
+                    if matched.country_code not in countries:
+                        countries.append(matched.country_code)
+                    if matched.ror_id not in rors:
+                        rors.append(matched.ror_id)
+            if countries:
+                return countries, rors, "openalex_raw_ror_v2"
+
+        email_country, email_source = resolve_country_from_email(email)
+        if email_country != "UNKNOWN":
+            return [email_country], [], email_source
+        return [], [], "unknown"
 
     @classmethod
     def _country_from_affiliation(
@@ -365,26 +575,58 @@ class OpenAlexClient:
             else None
         )
         ror_id = (
-            first_institution.get("ror")
+            _valid_ror(first_institution.get("ror"))
             if isinstance(first_institution, Mapping)
             else None
-        )
-        valid_ror_id = (
-            ror_id.strip()
-            if isinstance(ror_id, str)
-            and re.fullmatch(
-                r"https://ror\.org/[0-9a-z]{9}",
-                ror_id.strip(),
-                flags=re.IGNORECASE,
-            )
-            else "UNKNOWN"
         )
         return (
             country_code
             if is_iso_country_code(country_code)
             else cls._country_from_email(email),
-            valid_ror_id,
+            ror_id or "UNKNOWN",
         )
+
+    @staticmethod
+    def _match_authorship(
+        authorships: Sequence[Any], full_name: str
+    ) -> Mapping[str, Any] | None:
+        target = _normalized_text(full_name)
+        if not target:
+            return None
+        exact = [
+            authorship
+            for authorship in authorships
+            if isinstance(authorship, Mapping)
+            and isinstance(authorship.get("author"), Mapping)
+            and isinstance(authorship["author"].get("display_name"), str)
+            and _normalized_text(authorship["author"]["display_name"]) == target
+        ]
+        if len(exact) == 1:
+            return exact[0]
+        if len(exact) > 1:
+            return None
+
+        parts = target.split()
+        if len(parts) < 2:
+            return None
+        surname, first_init = parts[-1], parts[0][0]
+        fuzzy = []
+        for authorship in authorships:
+            if not (
+                isinstance(authorship, Mapping)
+                and isinstance(authorship.get("author"), Mapping)
+                and isinstance(authorship["author"].get("display_name"), str)
+            ):
+                continue
+            cand_norm = _normalized_text(authorship["author"]["display_name"])
+            cand_parts = cand_norm.split()
+            if (
+                len(cand_parts) >= 2
+                and cand_parts[-1] == surname
+                and cand_parts[0].startswith(first_init)
+            ):
+                fuzzy.append(authorship)
+        return fuzzy[0] if len(fuzzy) == 1 else None
 
     def get_paper_affiliations(
         self, arxiv_id: str, title: str
@@ -406,38 +648,91 @@ class OpenAlexClient:
         *,
         pub_year: int | None = None,
     ) -> dict[str, Any]:
-        """Fetch first publication year and derive age/cohort for a paper year."""
-        first_year = self._first_publication_year(openalex_author_id)
-        academic_age = (
-            pub_year - first_year
-            if isinstance(pub_year, int)
-            and not isinstance(pub_year, bool)
-            and first_year is not None
-            and pub_year >= first_year
-            else -1
+        """Fetch first publication year and derive plausibility-guarded age/cohorts."""
+        first_year, first_year_min2, orcid, age_source, flag = self._author_profile_stats(
+            openalex_author_id
         )
+        return self._build_career_dict(
+            first_year=first_year,
+            first_year_min2=first_year_min2,
+            pub_year=pub_year,
+            orcid=orcid,
+            age_source=age_source,
+            flag=flag,
+        )
+
+    def _build_career_dict(
+        self,
+        *,
+        first_year: int | None,
+        first_year_min2: int | None,
+        pub_year: int | None,
+        orcid: str,
+        age_source: str,
+        flag: str,
+    ) -> dict[str, Any]:
+        if (
+            first_year is None
+            or not isinstance(pub_year, int)
+            or isinstance(pub_year, bool)
+        ):
+            return {
+                "orcid": orcid,
+                "first_publication_year": first_year if first_year is not None else -1,
+                "first_year_min2": first_year_min2 if first_year_min2 is not None else -1,
+                "academic_age": -1,
+                "academic_cohort": "unknown",
+                "academic_cohort_5yr": "unknown",
+                "academic_cohort_rg2020": "unknown",
+                "age_source": "unknown",
+                "age_plausibility_flag": flag,
+            }
+        if pub_year < first_year:
+            return {
+                "orcid": orcid,
+                "first_publication_year": first_year,
+                "first_year_min2": first_year_min2 if first_year_min2 is not None else -1,
+                "academic_age": -1,
+                "academic_cohort": "unknown",
+                "academic_cohort_5yr": "unknown",
+                "academic_cohort_rg2020": "unknown",
+                "age_source": age_source,
+                "age_plausibility_flag": "negative_age_and_error",
+            }
+        academic_age = pub_year - first_year
+        if academic_age > self._max_career_span_without_orcid and orcid == "UNKNOWN":
+            return {
+                "orcid": orcid,
+                "first_publication_year": first_year,
+                "first_year_min2": first_year_min2 if first_year_min2 is not None else -1,
+                "academic_age": -1,
+                "academic_cohort": "unknown",
+                "academic_cohort_5yr": "unknown",
+                "academic_cohort_rg2020": "unknown",
+                "age_source": age_source,
+                "age_plausibility_flag": "implausible_homonym_suspect",
+            }
         return {
-            "first_publication_year": first_year if first_year is not None else -1,
+            "orcid": orcid,
+            "first_publication_year": first_year,
+            "first_year_min2": first_year_min2 if first_year_min2 is not None else first_year,
             "academic_age": academic_age,
-            "academic_cohort": (
-                self._cohort_for_age(academic_age) if academic_age >= 0 else "unknown"
-            ),
+            "academic_cohort": self._cohort_for_age(academic_age),
+            "academic_cohort_5yr": cohort_for_age(academic_age, self._brackets_5yr),
+            "academic_cohort_rg2020": cohort_for_age(academic_age, self._brackets_rg2020),
+            "age_source": age_source,
+            "age_plausibility_flag": flag,
         }
 
     def _cohort_for_age(self, academic_age: int) -> str:
-        for cohort, bounds in self._brackets.items():
-            if bounds[0] <= academic_age and (
-                bounds[1] is None or academic_age <= bounds[1]
-            ):
-                return cohort
-        return "unknown"
+        return cohort_for_age(academic_age, self._brackets)
 
     def enrich_authors(
         self,
         papers: Sequence[Mapping[str, Any]],
         authors: Sequence[Mapping[str, Any]],
     ) -> dict[str, dict[str, Any]]:
-        """Return OpenAlex metadata keyed by each pipeline author's record_id."""
+        """Return OpenAlex + optional ROR/arXiv-HTML metadata keyed by record_id."""
         papers_by_id = {
             str(paper.get("paper_id", "")): paper
             for paper in papers
@@ -458,18 +753,10 @@ class OpenAlexClient:
             work = work_cache[paper_id]
             full_name = author.get("full_name")
             authorships = work.get("authorships") if isinstance(work, Mapping) else []
-            matched_authorships = [
-                authorship
-                for authorship in authorships or []
-                if isinstance(authorship, Mapping)
-                and isinstance(authorship.get("author"), Mapping)
-                and isinstance(authorship["author"].get("display_name"), str)
-                and isinstance(full_name, str)
-                and _normalized_text(authorship["author"]["display_name"])
-                == _normalized_text(full_name)
-            ]
             matched_authorship = (
-                matched_authorships[0] if len(matched_authorships) == 1 else None
+                self._match_authorship(authorships or [], full_name)
+                if isinstance(full_name, str)
+                else None
             )
             openalex_author = (
                 matched_authorship.get("author")
@@ -489,48 +776,78 @@ class OpenAlexClient:
             )
 
             email = author.get("email")
-            country, ror_id = (
-                self._country_from_affiliation(matched_authorship, email)
-                if matched_authorship is not None
-                else (self._country_from_email(email), "UNKNOWN")
-            )
+            if matched_authorship is not None:
+                countries, rors, country_source = self._affiliations_from_authorship(
+                    matched_authorship, email
+                )
+            else:
+                email_country, email_source = resolve_country_from_email(email)
+                countries = [email_country] if email_country != "UNKNOWN" else []
+                rors = []
+                country_source = email_source
+
+            # Fallback to arXiv LaTeXML HTML when OpenAlex + email yielded no country
+            if not countries and self._html_extractor is not None:
+                html_res = self._html_extractor.extract_paper(paper_id)
+                if html_res is not None:
+                    norm = _normalized_text(full_name) if isinstance(full_name, str) else ""
+                    if norm and norm in html_res.by_author:
+                        countries, rors, country_source = html_res.by_author[norm]
+                    elif html_res.paper_countries:
+                        countries = list(html_res.paper_countries)
+                        rors = list(html_res.paper_rors)
+                        country_source = html_res.paper_source
+
+            primary_country = countries[0] if countries else "UNKNOWN"
+            primary_ror = rors[0] if rors else "UNKNOWN"
+            country_weight = round(1.0 / len(countries), 6) if countries else 0.0
+
             paper_year_value = str(paper.get("published", ""))[:4]
             paper_year = int(paper_year_value) if paper_year_value.isdigit() else None
-            first_year: int | None = None
-            academic_age = -1
-            cohort = "unknown"
 
+            career: dict[str, Any]
             if author_id is not None:
-                first_year = self._first_publication_year(author_id)
-                if (
-                    first_year is not None
-                    and paper_year is not None
-                    and paper_year >= first_year
-                ):
-                    academic_age = paper_year - first_year
-                    cohort = self._cohort_for_age(academic_age)
+                career = self.get_author_career_stats(author_id, pub_year=paper_year)
+            else:
+                career = {
+                    "orcid": "UNKNOWN",
+                    "first_publication_year": -1,
+                    "first_year_min2": -1,
+                    "academic_age": -1,
+                    "academic_cohort": "unknown",
+                    "academic_cohort_5yr": "unknown",
+                    "academic_cohort_rg2020": "unknown",
+                    "age_source": "unknown",
+                    "age_plausibility_flag": "none",
+                }
 
             if (
-                academic_age < 0
+                career["academic_age"] < 0
+                and career["age_plausibility_flag"] == "none"
                 and isinstance(full_name, str)
                 and full_name.strip()
                 and paper_year is not None
             ):
                 arxiv_year = self._arxiv_first_publication_year(full_name)
                 if arxiv_year is not None and paper_year >= arxiv_year:
-                    first_year = arxiv_year
-                    academic_age = paper_year - arxiv_year
-                    cohort = self._cohort_for_age(academic_age)
-                else:
-                    first_year = None
+                    career = self._build_career_dict(
+                        first_year=arxiv_year,
+                        first_year_min2=arxiv_year,
+                        pub_year=paper_year,
+                        orcid=career["orcid"],
+                        age_source="arxiv_fallback",
+                        flag="left_censored_arxiv",
+                    )
 
             metadata_by_record[record_id] = {
                 "openalex_author_id": author_id or "UNKNOWN",
-                "country": country,
-                "ror_id": ror_id,
-                "first_publication_year": first_year if first_year is not None else -1,
-                "academic_age": academic_age,
-                "academic_cohort": cohort,
+                "country": primary_country,
+                "all_countries": "|".join(countries),
+                "ror_id": primary_ror,
+                "all_ror_ids": "|".join(rors),
+                "country_source": country_source,
+                "country_weight": country_weight,
+                **career,
             }
         return metadata_by_record
 

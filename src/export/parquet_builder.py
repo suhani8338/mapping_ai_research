@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import math
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,9 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from src.analysis.statistical_tests import is_alphabetical_authors
 from src.enrichment.countries import is_iso_country_code
+from src.enrichment.openalex_client import DEFAULT_AGE_5YR_BRACKETS, cohort_for_age
 from src.export.schemas import (
     AUTHORS_ENRICHED_SCHEMA,
     GENDER_LABELS,
@@ -85,6 +88,31 @@ def _confidence(value: Any, *, row_number: int) -> float:
             f"Confidence at author CSV row {row_number} must be between 0 and 1"
         )
     return confidence
+
+
+def _optional_float(value: Any, *, fallback: float | None = None) -> float:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return math.nan if fallback is None else float(fallback)
+    if isinstance(value, str) and not value.strip():
+        return math.nan if fallback is None else float(fallback)
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return math.nan if fallback is None else float(fallback)
+    return parsed if math.isfinite(parsed) else (math.nan if fallback is None else float(fallback))
+
+
+def _bool_value(value: Any, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return default
+    text = str(value).strip().lower()
+    if text in {"true", "1", "yes"}:
+        return True
+    if text in {"false", "0", "no", ""}:
+        return False
+    return default
 
 
 def _publication_date(value: Any, *, row_number: int) -> str:
@@ -172,6 +200,10 @@ def build_parquet(
             "subfield": subfield,
             "macro_cluster": _clean_text(row["macro_cluster"], "unknown"),
             "publication_year": int(publication_date[:4]),
+            "is_paper_alphabetical": _bool_value(
+                row.get("is_paper_alphabetical"),
+                default=is_alphabetical_authors(listed_authors),
+            ),
         }
         paper_by_key[key] = paper
         paper_rows_by_key[key] = {
@@ -210,6 +242,20 @@ def build_parquet(
             )
         country = _clean_text(row.get("country_code", row.get("country")), "UNKNOWN").upper()
         country = country if is_iso_country_code(country) else "UNKNOWN"
+        all_countries_raw = _clean_text(row.get("all_countries"), "")
+        valid_all_countries = [
+            c.strip().upper()
+            for c in all_countries_raw.split("|")
+            if is_iso_country_code(c.strip().upper())
+        ]
+        if not valid_all_countries and country != "UNKNOWN":
+            valid_all_countries = [country]
+        valid_all_countries = list(dict.fromkeys(valid_all_countries))
+        all_countries = "|".join(valid_all_countries)
+        default_weight = round(1.0 / len(valid_all_countries), 6) if valid_all_countries else 0.0
+        country_weight = _optional_float(row.get("country_weight"), fallback=default_weight)
+        if not valid_all_countries:
+            country_weight = 0.0
         age = _bounded_integer(
             row.get("academic_age"),
             field=f"academic_age at author CSV row {row_number}",
@@ -221,6 +267,28 @@ def build_parquet(
         has_ror = bool(
             ror_value and ror_value.upper() not in {"UNKNOWN", "N/A", "NA"}
         )
+        gender_val = _gender(row.get("inferred_gender"), row_number=row_number)
+        conf_val = _confidence(row.get("confidence"), row_number=row_number)
+        default_fprob = (
+            conf_val
+            if gender_val == "female"
+            else (1.0 - conf_val)
+            if gender_val == "male"
+            else math.nan
+        )
+        female_prob = _optional_float(row.get("female_prob"), fallback=default_fprob)
+        country_source = _clean_text(
+            row.get("country_source"),
+            "openalex_ror" if has_ror else ("openalex_institution" if country != "UNKNOWN" else "unknown"),
+        ).lower()
+        cohort_5yr = _clean_text(
+            row.get("academic_cohort_5yr"),
+            cohort_for_age(age, DEFAULT_AGE_5YR_BRACKETS) if age >= 0 else "unknown",
+        ).lower()
+        age_source = _clean_text(
+            row.get("age_source"),
+            "openalex_counts_by_year" if age >= 0 else "unknown",
+        ).lower()
         author_rows.append(
             {
                 "paper_id": key[0],
@@ -230,16 +298,24 @@ def build_parquet(
                 ),
                 "publication_year": paper["publication_year"],
                 "author_order": order,
-                "full_name": _clean_text(row["full_name"], "unknown"),
-                "gender": _gender(row.get("inferred_gender"), row_number=row_number),
-                "gender_confidence": _confidence(
-                    row.get("confidence"), row_number=row_number
+                "is_paper_alphabetical": _bool_value(
+                    row.get("is_paper_alphabetical"),
+                    default=paper["is_paper_alphabetical"],
                 ),
+                "full_name": _clean_text(row["full_name"], "unknown"),
+                "gender": gender_val,
+                "gender_confidence": conf_val,
+                "female_prob": female_prob,
                 "country_code": country,
+                "all_countries": all_countries,
+                "country_source": country_source,
+                "country_weight": country_weight,
                 "academic_age": age,
                 "academic_cohort": _clean_text(
                     row.get("academic_cohort"), "unknown"
                 ).lower(),
+                "academic_cohort_5yr": cohort_5yr,
+                "age_source": age_source,
                 "has_ror": has_ror,
             }
         )
@@ -251,14 +327,52 @@ def build_parquet(
                 "Cannot append unless both existing author and paper Parquet files are present"
             )
         if all(existing_outputs):
-            existing_authors = [
-                {
-                    **existing,
-                    "subfield": canonical_subfield(str(existing["subfield"])),
-                    "has_ror": bool(existing.get("has_ror", False)),
-                }
-                for existing in pq.read_table(author_output).to_pylist()
-            ]
+            existing_authors = []
+            for existing in pq.read_table(author_output).to_pylist():
+                ex_country = str(existing.get("country_code", "UNKNOWN"))
+                ex_all = str(existing.get("all_countries") or ("" if ex_country == "UNKNOWN" else ex_country))
+                ex_has_ror = bool(existing.get("has_ror", False))
+                ex_age = int(existing.get("academic_age", -1))
+                ex_gender = str(existing.get("gender", "unknown"))
+                ex_conf = float(existing.get("gender_confidence", 0.0))
+                ex_fprob = existing.get("female_prob")
+                if ex_fprob is None:
+                    ex_fprob = ex_conf if ex_gender == "female" else (1.0 - ex_conf) if ex_gender == "male" else math.nan
+                ex_c_list = [c for c in ex_all.split("|") if c]
+                existing_authors.append(
+                    {
+                        **existing,
+                        "subfield": canonical_subfield(str(existing["subfield"])),
+                        "is_paper_alphabetical": bool(existing.get("is_paper_alphabetical", False)),
+                        "female_prob": float(ex_fprob) if ex_fprob is not None else math.nan,
+                        "all_countries": ex_all,
+                        "country_source": str(
+                            existing.get(
+                                "country_source",
+                                "openalex_ror" if ex_has_ror else ("openalex_institution" if ex_country != "UNKNOWN" else "unknown"),
+                            )
+                        ),
+                        "country_weight": float(
+                            existing.get(
+                                "country_weight",
+                                (1.0 / len(ex_c_list)) if ex_c_list else 0.0,
+                            )
+                        ),
+                        "academic_cohort_5yr": str(
+                            existing.get(
+                                "academic_cohort_5yr",
+                                cohort_for_age(ex_age, DEFAULT_AGE_5YR_BRACKETS) if ex_age >= 0 else "unknown",
+                            )
+                        ),
+                        "age_source": str(
+                            existing.get(
+                                "age_source",
+                                "openalex_counts_by_year" if ex_age >= 0 else "unknown",
+                            )
+                        ),
+                        "has_ror": ex_has_ror,
+                    }
+                )
             existing_papers = [
                 {
                     **existing,
@@ -297,7 +411,10 @@ def build_parquet(
         "author_order",
         "gender",
         "country_code",
+        "country_source",
         "academic_cohort",
+        "academic_cohort_5yr",
+        "age_source",
     ]
     pq.write_table(
         author_table,

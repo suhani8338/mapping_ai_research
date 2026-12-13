@@ -18,7 +18,7 @@ class GenderInferenceProtocol(Protocol):
 
 
 class AuthorValidator:
-    """Prefer explicit profile pronouns; fail closed below 95% confidence."""
+    """Prefer explicit profile pronouns; apply calibrated probabilistic thresholds without hard country gating by default."""
 
     def __init__(
         self,
@@ -27,15 +27,15 @@ class AuthorValidator:
         bio_pronoun_extractor: BioPronounExtractor | None = None,
         gender_min_confidence: float = 0.95,
         gender_min_sample_count: int = 100,
-        require_country_validation: bool = True,
+        require_country_validation: bool = False,
     ) -> None:
         if (
             isinstance(gender_min_confidence, bool)
             or not isinstance(gender_min_confidence, (int, float))
             or not math.isfinite(gender_min_confidence)
-            or not 0.95 <= gender_min_confidence <= 1
+            or not 0.5 <= gender_min_confidence <= 1
         ):
-            raise ValueError("gender_min_confidence must be between 0.95 and 1")
+            raise ValueError("gender_min_confidence must be between 0.5 and 1")
         if (
             not isinstance(gender_min_sample_count, int)
             or isinstance(gender_min_sample_count, bool)
@@ -84,10 +84,18 @@ class AuthorValidator:
         if pronoun_evidence.label in {"female", "male", "non_binary"} and (
             pronoun_evidence.explicit or pronoun_evidence.margin >= 2
         ):
+            tier1_prob = (
+                1.0
+                if pronoun_evidence.label == "female"
+                else 0.0
+                if pronoun_evidence.label == "male"
+                else None
+            )
             return {
                 "inferred_gender": pronoun_evidence.label,
                 "inference_source": "verified_bio_pronouns",
                 "confidence": 1.0,
+                "female_prob": tier1_prob,
                 "inference_count": pronoun_evidence.count,
                 "validation_tier": 1,
                 "pronoun_label": pronoun_evidence.label,
@@ -116,6 +124,7 @@ class AuthorValidator:
                 result.inference_source if label != "unknown" else "unknown"
             ),
             "confidence": result.confidence,
+            "female_prob": result.female_prob,
             "inference_count": result.count,
             "validation_tier": 2 if label != "unknown" else 3,
             "pronoun_label": pronoun_evidence.label,

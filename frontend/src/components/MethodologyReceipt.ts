@@ -59,8 +59,16 @@ export class MethodologyReceipt {
     this.gateValue.textContent = `P ≥ ${confidenceGate}`;
     gateRow.append(gateLabel, this.gateValue);
 
+    const coverageSummary =
+      summary.corpusMeta.country_coverage_pct !== undefined &&
+      summary.corpusMeta.age_coverage_pct !== undefined
+        ? `${summary.corpusMeta.country_coverage_pct.toFixed(1)}% country · ${summary.corpusMeta.age_coverage_pct.toFixed(1)}% age`
+        : "Measured per corpus";
+
     details.append(
       gateRow,
+      receiptRow("Gender classifier", summary.corpusMeta.gender_engine ?? "nomquamgender"),
+      receiptRow("Enrichment coverage", coverageSummary),
       receiptRow("Surname race profiling", "0"),
       receiptRow("Backend servers", "0"),
       receiptRow(

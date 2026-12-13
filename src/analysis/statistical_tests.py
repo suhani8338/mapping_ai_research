@@ -74,3 +74,62 @@ def _hypergeometric_probability(x: int, row_one: int, col_one: int, total: int) 
     from math import comb
 
     return comb(col_one, x) * comb(total - col_one, row_one - x) / comb(total, row_one)
+
+
+_SURNAME_PARTICLES = frozenset(
+    {"van", "von", "de", "del", "della", "der", "den", "la", "le", "da", "di", "du", "dos", "das", "st", "saint"}
+)
+
+
+def _surname_sort_key(full_name: str) -> str:
+    """Extract normalized surname key ignoring common aristocratic/locative particles."""
+    import re
+    import unicodedata
+
+    decomposed = unicodedata.normalize("NFKD", str(full_name))
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    tokens = [
+        tok
+        for tok in re.sub(r"[^a-zA-Z\s\-]", " ", ascii_only).lower().split()
+        if tok not in {"jr", "sr", "ii", "iii", "iv"}
+    ]
+    if not tokens:
+        return ""
+    if len(tokens) == 1:
+        return tokens[0]
+    # Walk backwards to include leading particles only if desired; compare on final surname token
+    surname = tokens[-1]
+    if len(tokens) >= 3 and tokens[-2] in _SURNAME_PARTICLES:
+        return f"{tokens[-2]} {surname}"
+    return surname
+
+
+def is_alphabetical_authors(authors: Sequence[str]) -> bool:
+    """Return True if a multi-author list (>=2 authors) is in non-decreasing surname order.
+
+    Follows Milojevic (2012) and Fernandes & Cortez (2020) for detecting alphabetical
+    authorship regimes (e.g. theoretical computer science / mathematics).
+    """
+    cleaned = [str(a).strip() for a in authors if isinstance(a, str) and str(a).strip()]
+    if len(cleaned) < 2:
+        return False
+    # Check both particle-stripped and particle-included surname orderings
+    keys_with_particles = [_surname_sort_key(name) for name in cleaned]
+    keys_last_token = [k.split()[-1] if k else "" for k in keys_with_particles]
+    if any(not k for k in keys_last_token):
+        return False
+    return (
+        keys_with_particles == sorted(keys_with_particles)
+        or keys_last_token == sorted(keys_last_token)
+    )
+
+
+def expected_random_alphabetical_prob(author_count: int) -> float:
+    """Expected probability (1/n!) of alphabetical ordering by chance for n >= 2 authors."""
+    from math import factorial
+
+    if author_count < 2:
+        return 0.0
+    if author_count > 12:
+        return 0.0
+    return 1.0 / factorial(author_count)

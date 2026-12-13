@@ -6,12 +6,15 @@
     },
     "total_papers": 9126,
     "total_authors": 50065,
-    "overall_unknown_pct": 63.499451,
-    "overall_unknown_rate": 0.63499451,
+    "overall_unknown_pct": 63.50744,
+    "overall_unknown_rate": 0.6350744,
+    "country_coverage_pct": 80.16,
+    "age_coverage_pct": 56.81,
+    "gender_engine": "nomquamgender",
     "gender_confidence_gate": 0.95,
     "gender_confidence_gate_p": 0.95,
     "parquet_file_sizes": {
-      "authors_enriched": 766990,
+      "authors_enriched": 1184284,
       "papers": 628329
     }
   },
@@ -19,270 +22,284 @@
     {
       "subfield": "ai_governance_policy",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 14.917826,
-      "male_pct": 34.80826,
-      "unknown_pct": 50.273915,
-      "known_count": 1180,
+      "female_pct": 15.297092,
+      "male_pct": 35.229667,
+      "unknown_pct": 49.473241,
+      "known_count": 1199,
       "total_count": 2373
     },
     {
       "subfield": "core_theory_statistical_optimization",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 5.357143,
-      "male_pct": 35.714286,
-      "unknown_pct": 58.928571,
-      "known_count": 345,
+      "female_pct": 4.642857,
+      "male_pct": 34.880952,
+      "unknown_pct": 60.47619,
+      "known_count": 332,
       "total_count": 840
     },
     {
       "subfield": "cybersecurity_ai",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 3.934325,
-      "male_pct": 18.711276,
-      "unknown_pct": 77.354399,
-      "known_count": 731,
+      "female_pct": 3.376704,
+      "male_pct": 19.052045,
+      "unknown_pct": 77.571252,
+      "known_count": 724,
       "total_count": 3228
     },
     {
       "subfield": "hardware_systems",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 5.721989,
-      "male_pct": 30.077891,
-      "unknown_pct": 64.20012,
-      "known_count": 2390,
+      "female_pct": 5.24266,
+      "male_pct": 30.497304,
+      "unknown_pct": 64.260036,
+      "known_count": 2386,
       "total_count": 6676
     },
     {
       "subfield": "healthcare_ai",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 10.338367,
-      "male_pct": 30.860796,
-      "unknown_pct": 58.800838,
-      "known_count": 3738,
+      "female_pct": 10.228149,
+      "male_pct": 31.841728,
+      "unknown_pct": 57.930122,
+      "known_count": 3817,
       "total_count": 9073
     },
     {
       "subfield": "human_ai_interaction_edtech",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 12.889548,
-      "male_pct": 30.188679,
-      "unknown_pct": 56.921772,
-      "known_count": 2032,
+      "female_pct": 12.44435,
+      "male_pct": 30.01908,
+      "unknown_pct": 57.53657,
+      "known_count": 2003,
       "total_count": 4717
     },
     {
       "subfield": "multicultural_alignment",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 14.25762,
-      "male_pct": 21.828909,
-      "unknown_pct": 63.913471,
-      "known_count": 367,
+      "female_pct": 14.060964,
+      "male_pct": 23.59882,
+      "unknown_pct": 62.340216,
+      "known_count": 383,
       "total_count": 1017
     },
     {
       "subfield": "multilingual_nlp",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 13.323693,
-      "male_pct": 36.376782,
-      "unknown_pct": 50.299525,
-      "known_count": 2406,
+      "female_pct": 13.447635,
+      "male_pct": 37.512911,
+      "unknown_pct": 49.039455,
+      "known_count": 2467,
       "total_count": 4841
     },
     {
       "subfield": "pretraining_foundations_architectures",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 5.781029,
-      "male_pct": 29.896177,
-      "unknown_pct": 64.322794,
-      "known_count": 1512,
+      "female_pct": 5.191128,
+      "male_pct": 29.093912,
+      "unknown_pct": 65.71496,
+      "known_count": 1453,
       "total_count": 4238
     },
     {
       "subfield": "robotics_kinematics",
       "macro_cluster": "core_infrastructure",
-      "female_pct": 3.813426,
-      "male_pct": 19.46633,
-      "unknown_pct": 76.720244,
-      "known_count": 2216,
+      "female_pct": 3.046539,
+      "male_pct": 19.634415,
+      "unknown_pct": 77.319046,
+      "known_count": 2159,
       "total_count": 9519
     },
     {
       "subfield": "technical_safety_interp",
       "macro_cluster": "methodological_bridge",
-      "female_pct": 8.128704,
-      "male_pct": 30.17217,
-      "unknown_pct": 61.699125,
-      "known_count": 1357,
+      "female_pct": 7.67711,
+      "male_pct": 30.341518,
+      "unknown_pct": 61.981372,
+      "known_count": 1347,
       "total_count": 3543
     }
   ],
   "segregation": {
     "macro_cluster_averages": {
-      "applied_socio_technical": 22.307692,
-      "core_infrastructure": 17.272727,
-      "rate_difference": 5.034965
+      "applied_socio_technical": 28.654405,
+      "core_infrastructure": 15.090329,
+      "rate_difference": 13.564075
     },
     "chi_square_tests": [
       {
         "author_order": "first",
-        "chi2_statistic": 4.227926770056145,
-        "p_value": 0.9364795352519996,
+        "chi2_statistic": 78.51634334765558,
+        "p_value": 9.80069709609587e-13,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       },
       {
         "author_order": "last",
-        "chi2_statistic": 12.136546948829,
-        "p_value": 0.2760218908847183,
+        "chi2_statistic": 69.67738390164291,
+        "p_value": 5.11737455474499e-11,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       }
     ],
     "contrast": {
-      "z_statistic": 1.3740858372430336,
-      "p_value": 0.16941503573900552,
-      "applied_known_first_authors": 260,
-      "core_known_first_authors": 220
+      "z_statistic": 7.243960486713268,
+      "p_value": 4.357684245249216e-13,
+      "applied_known_first_authors": 1033,
+      "core_known_first_authors": 941
     }
   },
   "pipelineDropoff": [
     {
       "subfield": "ai_governance_policy",
-      "p_first": 0.2607,
-      "p_last": 0.282051,
-      "delta": -0.021351,
-      "p_value": 0.580785,
+      "p_first": 0.269784,
+      "p_last": 0.281369,
+      "delta": -0.011585,
+      "p_value": 0.763055,
       "cohort_notes": ">30%"
     },
     {
       "subfield": "core_theory_statistical_optimization",
       "p_first": 0.078652,
-      "p_last": 0.161905,
-      "delta": -0.083253,
-      "p_value": 0.079271,
+      "p_last": 0.134021,
+      "delta": -0.055369,
+      "p_value": 0.223344,
       "cohort_notes": "<15%"
     },
     {
       "subfield": "cybersecurity_ai",
-      "p_first": 0.140845,
-      "p_last": 0.186441,
-      "delta": -0.045596,
-      "p_value": 0.276881,
+      "p_first": 0.12,
+      "p_last": 0.169492,
+      "delta": -0.049492,
+      "p_value": 0.207624,
       "cohort_notes": "<15%"
     },
     {
       "subfield": "hardware_systems",
-      "p_first": 0.15367,
-      "p_last": 0.169625,
-      "delta": -0.015956,
-      "p_value": 0.507583,
+      "p_first": 0.131291,
+      "p_last": 0.158513,
+      "delta": -0.027222,
+      "p_value": 0.2307,
       "cohort_notes": "<15%"
     },
     {
       "subfield": "healthcare_ai",
-      "p_first": 0.222689,
-      "p_last": 0.206897,
-      "delta": 0.015793,
-      "p_value": 0.533549,
+      "p_first": 0.21063,
+      "p_last": 0.188119,
+      "delta": 0.022511,
+      "p_value": 0.348041,
       "cohort_notes": ">25%"
     },
     {
       "subfield": "human_ai_interaction_edtech",
-      "p_first": 0.338192,
-      "p_last": 0.295964,
-      "delta": 0.042228,
-      "p_value": 0.205306,
+      "p_first": 0.318966,
+      "p_last": 0.268868,
+      "delta": 0.050098,
+      "p_value": 0.127484,
       "cohort_notes": ">35%"
     },
     {
       "subfield": "multicultural_alignment",
-      "p_first": 0.355556,
+      "p_first": 0.36,
       "p_last": 0.40678,
-      "delta": -0.051224,
-      "p_value": 0.594733,
+      "delta": -0.04678,
+      "p_value": 0.617035,
       "cohort_notes": ">30%"
     },
     {
       "subfield": "multilingual_nlp",
-      "p_first": 0.254144,
-      "p_last": 0.2407,
-      "delta": 0.013443,
-      "p_value": 0.657587,
+      "p_first": 0.255208,
+      "p_last": 0.245119,
+      "delta": 0.010089,
+      "p_value": 0.735837,
       "cohort_notes": ">25%"
     },
     {
       "subfield": "pretraining_foundations_architectures",
-      "p_first": 0.152249,
-      "p_last": 0.162011,
-      "delta": -0.009762,
-      "p_value": 0.734795,
+      "p_first": 0.167883,
+      "p_last": 0.151603,
+      "delta": 0.01628,
+      "p_value": 0.582534,
       "cohort_notes": "<18%"
     },
     {
       "subfield": "robotics_kinematics",
-      "p_first": 0.185714,
-      "p_last": 0.135802,
-      "delta": 0.049912,
-      "p_value": 0.050169,
+      "p_first": 0.154971,
+      "p_last": 0.102174,
+      "delta": 0.052797,
+      "p_value": 0.025201,
       "cohort_notes": "<15%"
     },
     {
       "subfield": "technical_safety_interp",
-      "p_first": 0.198157,
-      "p_last": 0.233871,
-      "delta": -0.035714,
-      "p_value": 0.351451,
+      "p_first": 0.190698,
+      "p_last": 0.206478,
+      "delta": -0.01578,
+      "p_value": 0.671824,
       "cohort_notes": "15%-22%"
     }
   ],
   "countrySummary": {
     "AE": {
-      "paper_count": 17,
-      "author_count": 44,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 43.181818,
-      "female_pct": 13.636364,
-      "male_pct": 43.181818,
+      "paper_count": 129,
+      "author_count": 350,
+      "fractional_author_count": 317.88,
+      "fractional_paper_count": 57.65,
+      "ror_share": 94.857143,
+      "html_share": 6.0,
+      "tld_share": 2.0,
+      "unknown_pct": 54.285714,
+      "female_pct": 7.142857,
+      "female_fractional_pct": 15.5021,
+      "male_pct": 38.571429,
       "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 31,
+          "share_pct": 24.0
+        },
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 4,
-          "share_pct": 23.5
+          "paper_count": 25,
+          "share_pct": 19.4
         },
         {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 4,
-          "share_pct": 23.5
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 21,
+          "share_pct": 16.3
         },
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 3,
-          "share_pct": 17.6
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 2,
-          "share_pct": 11.8
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 13,
+          "share_pct": 10.1
         }
       ],
       "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 0,
-        "senior": 1
+        "junior": 98,
+        "mid": 30,
+        "senior": 98
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 107,
+        "5-9": 33,
+        "10-14": 26,
+        "15+": 60
       }
     },
     "AM": {
       "paper_count": 1,
       "author_count": 4,
+      "fractional_author_count": 4.0,
+      "fractional_paper_count": 1.0,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
       "unknown_pct": 0.0,
       "female_pct": 50.0,
+      "female_fractional_pct": 50.0,
       "male_pct": 50.0,
       "top_subfields": [
         {
@@ -293,161 +310,29 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 1,
+        "mid": 1,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 2,
+        "10-14": 0,
+        "15+": 1
       }
     },
     "AR": {
-      "paper_count": 1,
-      "author_count": 1,
-      "ror_share": 100.0,
+      "paper_count": 8,
+      "author_count": 10,
+      "fractional_author_count": 9.5,
+      "fractional_paper_count": 5.02,
+      "ror_share": 70.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
       "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "AT": {
-      "paper_count": 11,
-      "author_count": 25,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 24.0,
-      "female_pct": 12.0,
-      "male_pct": 64.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 4,
-          "share_pct": 36.4
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 3,
-          "share_pct": 27.3
-        },
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 2,
-          "share_pct": 18.2
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 1,
-          "share_pct": 9.1
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "AU": {
-      "paper_count": 36,
-      "author_count": 110,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 44.545455,
-      "female_pct": 10.0,
-      "male_pct": 45.454545,
-      "top_subfields": [
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 8,
-          "share_pct": 22.2
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 5,
-          "share_pct": 13.9
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 5,
-          "share_pct": 13.9
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 5,
-          "share_pct": 13.9
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 3,
-        "mid": 0,
-        "senior": 7
-      }
-    },
-    "BD": {
-      "paper_count": 10,
-      "author_count": 29,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 75.862069,
-      "female_pct": 0.0,
-      "male_pct": 24.137931,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 4,
-          "share_pct": 40.0
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 2,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 10.0
-        },
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 1,
-          "share_pct": 10.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 6,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "BE": {
-      "paper_count": 8,
-      "author_count": 17,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 17.647059,
-      "female_pct": 23.529412,
-      "male_pct": 58.823529,
+      "female_pct": 30.0,
+      "female_fractional_pct": 26.3158,
+      "male_pct": 70.0,
       "top_subfields": [
         {
           "subfield": "ai_governance_policy",
@@ -456,728 +341,1294 @@
           "share_pct": 37.5
         },
         {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 12.5
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 12.5
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 12.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3,
+        "5-9": 2,
+        "10-14": 2,
+        "15+": 3
+      }
+    },
+    "AT": {
+      "paper_count": 55,
+      "author_count": 133,
+      "fractional_author_count": 114.9,
+      "fractional_paper_count": 27.88,
+      "ror_share": 100.0,
+      "html_share": 9.022556,
+      "tld_share": 0.0,
+      "unknown_pct": 27.819549,
+      "female_pct": 17.293233,
+      "female_fractional_pct": 24.3755,
+      "male_pct": 54.887218,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 13,
+          "share_pct": 23.6
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 9,
+          "share_pct": 16.4
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 7,
+          "share_pct": 12.7
+        },
+        {
           "subfield": "multicultural_alignment",
           "label": "multicultural alignment",
-          "paper_count": 2,
+          "paper_count": 6,
+          "share_pct": 10.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 31,
+        "mid": 21,
+        "senior": 65
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 35,
+        "5-9": 25,
+        "10-14": 13,
+        "15+": 44
+      }
+    },
+    "AU": {
+      "paper_count": 250,
+      "author_count": 746,
+      "fractional_author_count": 701.42,
+      "fractional_paper_count": 147.92,
+      "ror_share": 98.123324,
+      "html_share": 7.640751,
+      "tld_share": 0.402145,
+      "unknown_pct": 66.085791,
+      "female_pct": 7.372654,
+      "female_fractional_pct": 23.094,
+      "male_pct": 26.541555,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 55,
+          "share_pct": 22.0
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 35,
+          "share_pct": 14.0
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 32,
+          "share_pct": 12.8
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 27,
+          "share_pct": 10.8
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 180,
+        "mid": 33,
+        "senior": 203
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 187,
+        "5-9": 47,
+        "10-14": 43,
+        "15+": 139
+      }
+    },
+    "AZ": {
+      "paper_count": 1,
+      "author_count": 2,
+      "fractional_author_count": 2.0,
+      "fractional_paper_count": 1.0,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 50.0,
+      "female_pct": 50.0,
+      "female_fractional_pct": 100.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 1,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "BD": {
+      "paper_count": 68,
+      "author_count": 210,
+      "fractional_author_count": 197.17,
+      "fractional_paper_count": 47.54,
+      "ror_share": 96.666667,
+      "html_share": 2.857143,
+      "tld_share": 0.0,
+      "unknown_pct": 59.047619,
+      "female_pct": 10.0,
+      "female_fractional_pct": 25.8197,
+      "male_pct": 30.952381,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 28,
+          "share_pct": 41.2
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 18,
+          "share_pct": 26.5
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 6,
+          "share_pct": 8.8
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 4,
+          "share_pct": 5.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 83,
+        "mid": 9,
+        "senior": 19
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 88,
+        "5-9": 5,
+        "10-14": 4,
+        "15+": 14
+      }
+    },
+    "BE": {
+      "paper_count": 62,
+      "author_count": 167,
+      "fractional_author_count": 149.2,
+      "fractional_paper_count": 29.78,
+      "ror_share": 98.802395,
+      "html_share": 1.197605,
+      "tld_share": 0.598802,
+      "unknown_pct": 22.155689,
+      "female_pct": 18.562874,
+      "female_fractional_pct": 23.8715,
+      "male_pct": 59.281437,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 13,
+          "share_pct": 21.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 19.4
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 9,
+          "share_pct": 14.5
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 9,
+          "share_pct": 14.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 35,
+        "mid": 16,
+        "senior": 83
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 40,
+        "5-9": 18,
+        "10-14": 23,
+        "15+": 53
+      }
+    },
+    "BG": {
+      "paper_count": 4,
+      "author_count": 8,
+      "fractional_author_count": 7.0,
+      "fractional_paper_count": 1.07,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 25.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 75.0,
+      "top_subfields": [
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 1,
           "share_pct": 25.0
         },
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
           "paper_count": 1,
-          "share_pct": 12.5
+          "share_pct": 25.0
         },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
           "paper_count": 1,
-          "share_pct": 12.5
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 2,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 3
+      }
+    },
+    "BH": {
+      "paper_count": 2,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 1.33,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 100.0
         }
       ],
       "academic_age_breakdown": {
         "junior": 1,
         "mid": 0,
         "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 0
       }
     },
     "BR": {
-      "paper_count": 7,
-      "author_count": 22,
-      "ror_share": 100.0,
+      "paper_count": 47,
+      "author_count": 132,
+      "fractional_author_count": 131.0,
+      "fractional_paper_count": 30.18,
+      "ror_share": 96.969697,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 13.636364,
-      "female_pct": 4.545455,
-      "male_pct": 81.818182,
+      "unknown_pct": 21.212121,
+      "female_pct": 11.363636,
+      "female_fractional_pct": 13.5922,
+      "male_pct": 67.424242,
       "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 12,
+          "share_pct": 25.5
+        },
         {
           "subfield": "ai_governance_policy",
           "label": "ai governance policy",
-          "paper_count": 2,
-          "share_pct": 28.6
+          "paper_count": 7,
+          "share_pct": 14.9
         },
         {
           "subfield": "hardware_systems",
           "label": "hardware systems",
-          "paper_count": 2,
-          "share_pct": 28.6
+          "paper_count": 7,
+          "share_pct": 14.9
         },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 5,
+          "share_pct": 10.6
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 47,
+        "mid": 6,
+        "senior": 58
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 47,
+        "5-9": 16,
+        "10-14": 8,
+        "15+": 40
+      }
+    },
+    "BY": {
+      "paper_count": 1,
+      "author_count": 4,
+      "fractional_author_count": 4.0,
+      "fractional_paper_count": 0.4,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 50.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 50.0,
+      "top_subfields": [
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
           "paper_count": 1,
-          "share_pct": 14.3
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 1
+      }
+    },
+    "CA": {
+      "paper_count": 330,
+      "author_count": 992,
+      "fractional_author_count": 886.05,
+      "fractional_paper_count": 198.79,
+      "ror_share": 97.278226,
+      "html_share": 11.491935,
+      "tld_share": 0.806452,
+      "unknown_pct": 46.673387,
+      "female_pct": 13.104839,
+      "female_fractional_pct": 24.0689,
+      "male_pct": 40.221774,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 53,
+          "share_pct": 16.1
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 48,
+          "share_pct": 14.5
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 39,
+          "share_pct": 11.8
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 35,
+          "share_pct": 10.6
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 301,
+        "mid": 103,
+        "senior": 310
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 333,
+        "5-9": 110,
+        "10-14": 88,
+        "15+": 183
+      }
+    },
+    "CH": {
+      "paper_count": 217,
+      "author_count": 610,
+      "fractional_author_count": 584.5,
+      "fractional_paper_count": 120.16,
+      "ror_share": 91.311475,
+      "html_share": 4.262295,
+      "tld_share": 2.95082,
+      "unknown_pct": 25.737705,
+      "female_pct": 15.081967,
+      "female_fractional_pct": 21.1171,
+      "male_pct": 59.180328,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 40,
+          "share_pct": 18.4
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 40,
+          "share_pct": 18.4
         },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
+          "paper_count": 33,
+          "share_pct": 15.2
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 23,
+          "share_pct": 10.6
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 162,
+        "mid": 81,
+        "senior": 286
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 178,
+        "5-9": 108,
+        "10-14": 75,
+        "15+": 168
+      }
+    },
+    "CL": {
+      "paper_count": 10,
+      "author_count": 25,
+      "fractional_author_count": 23.5,
+      "fractional_paper_count": 6.41,
+      "ror_share": 76.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 12.0,
+      "female_pct": 20.0,
+      "female_fractional_pct": 23.8095,
+      "male_pct": 68.0,
+      "top_subfields": [
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 30.0
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 2,
+          "share_pct": 20.0
+        },
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
           "paper_count": 1,
-          "share_pct": 14.3
+          "share_pct": 10.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 10.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 9,
+        "mid": 4,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 11,
+        "5-9": 2,
+        "10-14": 4,
+        "15+": 3
+      }
+    },
+    "CM": {
+      "paper_count": 9,
+      "author_count": 20,
+      "fractional_author_count": 18.5,
+      "fractional_paper_count": 4.51,
+      "ror_share": 95.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 55.0,
+      "female_pct": 25.0,
+      "female_fractional_pct": 55.5556,
+      "male_pct": 20.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 7,
+          "share_pct": 77.8
+        },
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 1,
+          "share_pct": 11.1
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 11.1
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 10,
+        "mid": 0,
+        "senior": 5
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 10,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 4
+      }
+    },
+    "CN": {
+      "paper_count": 1985,
+      "author_count": 10682,
+      "fractional_author_count": 10511.67,
+      "fractional_paper_count": 1608.33,
+      "ror_share": 97.163453,
+      "html_share": 0.1217,
+      "tld_share": 0.0,
+      "unknown_pct": 98.090245,
+      "female_pct": 0.439993,
+      "female_fractional_pct": 21.7822,
+      "male_pct": 1.469762,
+      "top_subfields": [
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 476,
+          "share_pct": 24.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 280,
+          "share_pct": 14.1
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 279,
+          "share_pct": 14.1
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 246,
+          "share_pct": 12.4
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3175,
+        "mid": 267,
+        "senior": 626
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3271,
+        "5-9": 259,
+        "10-14": 190,
+        "15+": 348
+      }
+    },
+    "CO": {
+      "paper_count": 4,
+      "author_count": 6,
+      "fractional_author_count": 4.0,
+      "fractional_paper_count": 0.43,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 66.666667,
+      "female_fractional_pct": 75.0,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 75.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 25.0
         }
       ],
       "academic_age_breakdown": {
         "junior": 0,
         "mid": 0,
-        "senior": 0
+        "senior": 5
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 1,
+        "10-14": 1,
+        "15+": 3
       }
     },
-    "CA": {
-      "paper_count": 71,
-      "author_count": 213,
-      "ror_share": 99.061033,
-      "tld_share": 0.938967,
-      "unknown_pct": 43.661972,
-      "female_pct": 16.901408,
-      "male_pct": 39.43662,
+    "CR": {
+      "paper_count": 3,
+      "author_count": 9,
+      "fractional_author_count": 9.0,
+      "fractional_paper_count": 2.33,
+      "ror_share": 77.777778,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 22.222222,
+      "female_pct": 11.111111,
+      "female_fractional_pct": 14.2857,
+      "male_pct": 66.666667,
       "top_subfields": [
         {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 10,
-          "share_pct": 14.1
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 2,
+          "share_pct": 66.7
         },
         {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 10,
-          "share_pct": 14.1
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 33.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 5,
+        "mid": 0,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 5,
+        "5-9": 2,
+        "10-14": 1,
+        "15+": 0
+      }
+    },
+    "CY": {
+      "paper_count": 4,
+      "author_count": 8,
+      "fractional_author_count": 7.5,
+      "fractional_paper_count": 1.44,
+      "ror_share": 75.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 37.5,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 62.5,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 2,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 25.0
         },
         {
           "subfield": "pretraining_foundations_architectures",
           "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 2,
+        "10-14": 1,
+        "15+": 1
+      }
+    },
+    "CZ": {
+      "paper_count": 29,
+      "author_count": 85,
+      "fractional_author_count": 72.29,
+      "fractional_paper_count": 14.79,
+      "ror_share": 100.0,
+      "html_share": 4.705882,
+      "tld_share": 0.0,
+      "unknown_pct": 21.176471,
+      "female_pct": 11.764706,
+      "female_fractional_pct": 16.15,
+      "male_pct": 67.058824,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 41.4
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 4,
+          "share_pct": 13.8
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 4,
+          "share_pct": 13.8
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 2,
+          "share_pct": 6.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 21,
+        "mid": 10,
+        "senior": 45
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 23,
+        "5-9": 9,
+        "10-14": 14,
+        "15+": 30
+      }
+    },
+    "DE": {
+      "paper_count": 616,
+      "author_count": 1998,
+      "fractional_author_count": 1911.07,
+      "fractional_paper_count": 406.35,
+      "ror_share": 96.846847,
+      "html_share": 2.102102,
+      "tld_share": 0.2002,
+      "unknown_pct": 24.674675,
+      "female_pct": 14.464464,
+      "female_fractional_pct": 18.8539,
+      "male_pct": 60.860861,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 121,
+          "share_pct": 19.6
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 98,
+          "share_pct": 15.9
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 80,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 72,
+          "share_pct": 11.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 569,
+        "mid": 307,
+        "senior": 857
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 660,
+        "5-9": 348,
+        "10-14": 209,
+        "15+": 516
+      }
+    },
+    "DK": {
+      "paper_count": 71,
+      "author_count": 179,
+      "fractional_author_count": 174.5,
+      "fractional_paper_count": 41.86,
+      "ror_share": 94.413408,
+      "html_share": 4.469274,
+      "tld_share": 1.675978,
+      "unknown_pct": 23.463687,
+      "female_pct": 14.52514,
+      "female_fractional_pct": 18.4211,
+      "male_pct": 62.011173,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 17,
+          "share_pct": 23.9
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 11,
+          "share_pct": 15.5
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
           "paper_count": 9,
           "share_pct": 12.7
         },
         {
           "subfield": "multicultural_alignment",
           "label": "multicultural alignment",
-          "paper_count": 8,
-          "share_pct": 11.3
+          "paper_count": 7,
+          "share_pct": 9.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 56,
+        "mid": 20,
+        "senior": 83
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 60,
+        "5-9": 30,
+        "10-14": 21,
+        "15+": 48
+      }
+    },
+    "DZ": {
+      "paper_count": 7,
+      "author_count": 14,
+      "fractional_author_count": 14.0,
+      "fractional_paper_count": 5.4,
+      "ror_share": 71.428571,
+      "html_share": 14.285714,
+      "tld_share": 0.0,
+      "unknown_pct": 28.571429,
+      "female_pct": 35.714286,
+      "female_fractional_pct": 50.0,
+      "male_pct": 35.714286,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 3,
+          "share_pct": 42.9
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 1,
+          "share_pct": 14.3
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 14.3
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 14.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 4,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 4,
+        "5-9": 1,
+        "10-14": 2,
+        "15+": 1
+      }
+    },
+    "EC": {
+      "paper_count": 2,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 0.83,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 33.333333,
+      "female_fractional_pct": 33.3333,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 1
+      }
+    },
+    "EE": {
+      "paper_count": 12,
+      "author_count": 26,
+      "fractional_author_count": 22.67,
+      "fractional_paper_count": 5.97,
+      "ror_share": 96.153846,
+      "html_share": 3.846154,
+      "tld_share": 0.0,
+      "unknown_pct": 26.923077,
+      "female_pct": 23.076923,
+      "female_fractional_pct": 32.3529,
+      "male_pct": 50.0,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 3,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 16.7
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 2,
+          "share_pct": 16.7
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 16.7
         }
       ],
       "academic_age_breakdown": {
         "junior": 2,
         "mid": 4,
-        "senior": 4
+        "senior": 15
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3,
+        "5-9": 3,
+        "10-14": 4,
+        "15+": 11
       }
     },
-    "CH": {
-      "paper_count": 39,
-      "author_count": 117,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 24.786325,
-      "female_pct": 16.239316,
-      "male_pct": 58.974359,
-      "top_subfields": [
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 6,
-          "share_pct": 15.4
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 6,
-          "share_pct": 15.4
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 5,
-          "share_pct": 12.8
-        },
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 5,
-          "share_pct": 12.8
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 4,
-        "mid": 0,
-        "senior": 3
-      }
-    },
-    "CL": {
-      "paper_count": 2,
-      "author_count": 5,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 40.0,
-      "male_pct": 60.0,
-      "top_subfields": [
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "CM": {
-      "paper_count": 2,
-      "author_count": 4,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 75.0,
-      "female_pct": 0.0,
-      "male_pct": 25.0,
-      "top_subfields": [
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "CN": {
-      "paper_count": 111,
-      "author_count": 535,
-      "ror_share": 98.878505,
-      "tld_share": 1.121495,
-      "unknown_pct": 87.663551,
-      "female_pct": 1.682243,
-      "male_pct": 10.654206,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 26,
-          "share_pct": 23.4
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 20,
-          "share_pct": 18.0
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 18,
-          "share_pct": 16.2
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 11,
-          "share_pct": 9.9
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 38,
-        "mid": 2,
-        "senior": 5
-      }
-    },
-    "CZ": {
-      "paper_count": 6,
-      "author_count": 14,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 7.142857,
-      "female_pct": 7.142857,
-      "male_pct": 85.714286,
+    "EG": {
+      "paper_count": 9,
+      "author_count": 73,
+      "fractional_author_count": 24.45,
+      "fractional_paper_count": 4.32,
+      "ror_share": 94.520548,
+      "html_share": 73.972603,
+      "tld_share": 5.479452,
+      "unknown_pct": 43.835616,
+      "female_pct": 16.438356,
+      "female_fractional_pct": 23.7903,
+      "male_pct": 39.726027,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 2,
+          "paper_count": 3,
           "share_pct": 33.3
         },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
+          "paper_count": 3,
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
           "paper_count": 1,
-          "share_pct": 16.7
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 1,
-          "share_pct": 16.7
-        },
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 1,
-          "share_pct": 16.7
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "DE": {
-      "paper_count": 134,
-      "author_count": 397,
-      "ror_share": 98.740554,
-      "tld_share": 1.259446,
-      "unknown_pct": 20.151134,
-      "female_pct": 13.350126,
-      "male_pct": 66.498741,
-      "top_subfields": [
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 21,
-          "share_pct": 15.7
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 19,
-          "share_pct": 14.2
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 17,
-          "share_pct": 12.7
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 13,
-          "share_pct": 9.7
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 7,
-        "mid": 2,
-        "senior": 4
-      }
-    },
-    "DK": {
-      "paper_count": 16,
-      "author_count": 48,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 25.0,
-      "female_pct": 18.75,
-      "male_pct": 56.25,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 5,
-          "share_pct": 31.2
+          "share_pct": 11.1
         },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
-          "paper_count": 3,
-          "share_pct": 18.8
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 12.5
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 2,
-          "share_pct": 12.5
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "DZ": {
-      "paper_count": 1,
-      "author_count": 2,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 50.0,
-      "male_pct": 50.0,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
           "paper_count": 1,
-          "share_pct": 100.0
+          "share_pct": 11.1
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "EC": {
-      "paper_count": 1,
-      "author_count": 1,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "EE": {
-      "paper_count": 1,
-      "author_count": 2,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 15,
+        "mid": 10,
+        "senior": 11
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 16,
+        "5-9": 13,
+        "10-14": 2,
+        "15+": 5
       }
     },
     "ES": {
-      "paper_count": 27,
-      "author_count": 67,
-      "ror_share": 100.0,
+      "paper_count": 130,
+      "author_count": 399,
+      "fractional_author_count": 388.03,
+      "fractional_paper_count": 85.55,
+      "ror_share": 94.987469,
+      "html_share": 1.002506,
       "tld_share": 0.0,
-      "unknown_pct": 11.940299,
-      "female_pct": 14.925373,
-      "male_pct": 73.134328,
+      "unknown_pct": 17.042607,
+      "female_pct": 20.300752,
+      "female_fractional_pct": 24.0141,
+      "male_pct": 62.656642,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 7,
-          "share_pct": 25.9
+          "paper_count": 31,
+          "share_pct": 23.8
         },
         {
           "subfield": "hardware_systems",
           "label": "hardware systems",
-          "paper_count": 4,
-          "share_pct": 14.8
+          "paper_count": 23,
+          "share_pct": 17.7
         },
         {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 3,
-          "share_pct": 11.1
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 22,
+          "share_pct": 16.9
         },
         {
           "subfield": "human_ai_interaction_edtech",
           "label": "human ai interaction edtech",
-          "paper_count": 3,
-          "share_pct": 11.1
+          "paper_count": 13,
+          "share_pct": 10.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 1,
-        "senior": 7
+        "junior": 123,
+        "mid": 51,
+        "senior": 182
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 137,
+        "5-9": 56,
+        "10-14": 37,
+        "15+": 126
       }
     },
     "ET": {
-      "paper_count": 3,
-      "author_count": 6,
+      "paper_count": 9,
+      "author_count": 20,
+      "fractional_author_count": 17.62,
+      "fractional_paper_count": 2.79,
       "ror_share": 100.0,
+      "html_share": 10.0,
       "tld_share": 0.0,
-      "unknown_pct": 66.666667,
-      "female_pct": 16.666667,
-      "male_pct": 16.666667,
+      "unknown_pct": 65.0,
+      "female_pct": 15.0,
+      "female_fractional_pct": 58.5366,
+      "male_pct": 20.0,
       "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 4,
+          "share_pct": 44.4
+        },
         {
           "subfield": "multicultural_alignment",
           "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 66.7
+          "paper_count": 3,
+          "share_pct": 33.3
         },
         {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 22.2
         }
       ],
       "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 0,
-        "senior": 0
+        "junior": 6,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 7,
+        "5-9": 0,
+        "10-14": 3,
+        "15+": 0
       }
     },
     "FI": {
-      "paper_count": 13,
-      "author_count": 35,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 31.428571,
-      "female_pct": 14.285714,
-      "male_pct": 54.285714,
+      "paper_count": 60,
+      "author_count": 157,
+      "fractional_author_count": 151.5,
+      "fractional_paper_count": 32.73,
+      "ror_share": 96.178344,
+      "html_share": 1.910828,
+      "tld_share": 0.636943,
+      "unknown_pct": 25.477707,
+      "female_pct": 14.649682,
+      "female_fractional_pct": 18.9076,
+      "male_pct": 59.872611,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 3,
-          "share_pct": 23.1
+          "paper_count": 11,
+          "share_pct": 18.3
         },
         {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 3,
-          "share_pct": 23.1
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 10,
+          "share_pct": 16.7
         },
         {
           "subfield": "pretraining_foundations_architectures",
           "label": "pretraining foundations architectures",
-          "paper_count": 2,
-          "share_pct": 15.4
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 2,
-          "share_pct": 15.4
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 1,
-        "senior": 2
-      }
-    },
-    "FR": {
-      "paper_count": 40,
-      "author_count": 98,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 20.408163,
-      "female_pct": 16.326531,
-      "male_pct": 63.265306,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 8,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 6,
+          "paper_count": 9,
           "share_pct": 15.0
         },
         {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 4,
-          "share_pct": 10.0
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 4,
-          "share_pct": 10.0
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 9,
+          "share_pct": 15.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 30,
+        "mid": 22,
+        "senior": 87
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 36,
+        "5-9": 27,
+        "10-14": 21,
+        "15+": 55
       }
     },
-    "GB": {
-      "paper_count": 100,
-      "author_count": 302,
-      "ror_share": 99.337748,
-      "tld_share": 0.662252,
-      "unknown_pct": 37.417219,
-      "female_pct": 18.874172,
-      "male_pct": 43.708609,
-      "top_subfields": [
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 13,
-          "share_pct": 13.0
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 13,
-          "share_pct": 13.0
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 12,
-          "share_pct": 12.0
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 11,
-          "share_pct": 11.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 10,
-        "mid": 0,
-        "senior": 4
-      }
-    },
-    "GH": {
-      "paper_count": 3,
-      "author_count": 6,
+    "FO": {
+      "paper_count": 1,
+      "author_count": 1,
+      "fractional_author_count": 1.0,
+      "fractional_paper_count": 0.04,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 66.666667,
-      "female_pct": 33.333333,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
       "male_pct": 0.0,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 66.7
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "GR": {
-      "paper_count": 2,
-      "author_count": 4,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "HK": {
-      "paper_count": 20,
-      "author_count": 57,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 85.964912,
-      "female_pct": 1.754386,
-      "male_pct": 12.280702,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 4,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 3,
-          "share_pct": 15.0
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 3,
-          "share_pct": 15.0
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 2,
-          "share_pct": 10.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 1,
-        "senior": 0
-      }
-    },
-    "HR": {
-      "paper_count": 1,
-      "author_count": 7,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 14.285714,
-      "female_pct": 28.571429,
-      "male_pct": 57.142857,
-      "top_subfields": [
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
           "paper_count": 1,
           "share_pct": 100.0
         }
@@ -1185,97 +1636,383 @@
       "academic_age_breakdown": {
         "junior": 0,
         "mid": 0,
-        "senior": 0
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 0
       }
     },
-    "ID": {
-      "paper_count": 2,
-      "author_count": 3,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 33.333333,
-      "female_pct": 33.333333,
-      "male_pct": 33.333333,
+    "FR": {
+      "paper_count": 205,
+      "author_count": 575,
+      "fractional_author_count": 499.78,
+      "fractional_paper_count": 131.39,
+      "ror_share": 91.304348,
+      "html_share": 9.043478,
+      "tld_share": 0.521739,
+      "unknown_pct": 28.695652,
+      "female_pct": 14.086957,
+      "female_fractional_pct": 19.1754,
+      "male_pct": 57.217391,
       "top_subfields": [
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 50.0
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 39,
+          "share_pct": 19.0
         },
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 50.0
+          "paper_count": 35,
+          "share_pct": 17.1
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 24,
+          "share_pct": 11.7
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 22,
+          "share_pct": 10.7
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 136,
+        "mid": 75,
+        "senior": 239
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 159,
+        "5-9": 80,
+        "10-14": 49,
+        "15+": 162
       }
     },
-    "IE": {
-      "paper_count": 9,
-      "author_count": 30,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 40.0,
-      "female_pct": 30.0,
-      "male_pct": 30.0,
+    "GB": {
+      "paper_count": 619,
+      "author_count": 1797,
+      "fractional_author_count": 1668.08,
+      "fractional_paper_count": 357.52,
+      "ror_share": 96.271564,
+      "html_share": 8.291597,
+      "tld_share": 0.278242,
+      "unknown_pct": 45.742905,
+      "female_pct": 13.522538,
+      "female_fractional_pct": 25.5039,
+      "male_pct": 40.734558,
       "top_subfields": [
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 22.2
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 146,
+          "share_pct": 23.6
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 79,
+          "share_pct": 12.8
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 78,
+          "share_pct": 12.6
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 76,
+          "share_pct": 12.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 463,
+        "mid": 177,
+        "senior": 644
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 504,
+        "5-9": 196,
+        "10-14": 162,
+        "15+": 422
+      }
+    },
+    "GH": {
+      "paper_count": 6,
+      "author_count": 24,
+      "fractional_author_count": 24.0,
+      "fractional_paper_count": 4.52,
+      "ror_share": 66.666667,
+      "html_share": 4.166667,
+      "tld_share": 0.0,
+      "unknown_pct": 50.0,
+      "female_pct": 12.5,
+      "female_fractional_pct": 25.0,
+      "male_pct": 37.5,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 4,
+          "share_pct": 66.7
         },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
           "paper_count": 1,
-          "share_pct": 11.1
+          "share_pct": 16.7
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 1,
+          "share_pct": 16.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 13,
+        "mid": 2,
+        "senior": 9
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 5,
+        "10-14": 3,
+        "15+": 3
+      }
+    },
+    "GR": {
+      "paper_count": 35,
+      "author_count": 107,
+      "fractional_author_count": 102.83,
+      "fractional_paper_count": 25.59,
+      "ror_share": 92.523364,
+      "html_share": 13.084112,
+      "tld_share": 0.0,
+      "unknown_pct": 8.411215,
+      "female_pct": 16.82243,
+      "female_fractional_pct": 19.1829,
+      "male_pct": 74.766355,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 10,
+          "share_pct": 28.6
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 7,
+          "share_pct": 20.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 7,
+          "share_pct": 20.0
         },
         {
           "subfield": "ai_governance_policy",
           "label": "ai governance policy",
+          "paper_count": 4,
+          "share_pct": 11.4
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 29,
+        "mid": 16,
+        "senior": 48
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 32,
+        "5-9": 20,
+        "10-14": 17,
+        "15+": 24
+      }
+    },
+    "HK": {
+      "paper_count": 372,
+      "author_count": 996,
+      "fractional_author_count": 940.67,
+      "fractional_paper_count": 147.86,
+      "ror_share": 99.497992,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 94.97992,
+      "female_pct": 1.004016,
+      "female_fractional_pct": 19.1919,
+      "male_pct": 4.016064,
+      "top_subfields": [
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 99,
+          "share_pct": 26.6
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 65,
+          "share_pct": 17.5
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 53,
+          "share_pct": 14.2
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 31,
+          "share_pct": 8.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 268,
+        "mid": 37,
+        "senior": 83
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 283,
+        "5-9": 40,
+        "10-14": 16,
+        "15+": 49
+      }
+    },
+    "HR": {
+      "paper_count": 13,
+      "author_count": 20,
+      "fractional_author_count": 16.0,
+      "fractional_paper_count": 3.88,
+      "ror_share": 95.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 15.0,
+      "female_pct": 20.0,
+      "female_fractional_pct": 30.7692,
+      "male_pct": 65.0,
+      "top_subfields": [
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 9,
+          "share_pct": 69.2
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 2,
+          "share_pct": 15.4
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
           "paper_count": 1,
-          "share_pct": 11.1
+          "share_pct": 7.7
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 7.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 4,
+        "senior": 13
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 7,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 12
+      }
+    },
+    "HU": {
+      "paper_count": 14,
+      "author_count": 31,
+      "fractional_author_count": 27.0,
+      "fractional_paper_count": 8.37,
+      "ror_share": 100.0,
+      "html_share": 3.225806,
+      "tld_share": 0.0,
+      "unknown_pct": 16.129032,
+      "female_pct": 9.677419,
+      "female_fractional_pct": 10.7143,
+      "male_pct": 74.193548,
+      "top_subfields": [
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 4,
+          "share_pct": 28.6
         },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
-          "paper_count": 1,
-          "share_pct": 11.1
+          "paper_count": 3,
+          "share_pct": 21.4
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 2,
+          "share_pct": 14.3
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 2,
+          "share_pct": 14.3
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 5,
+        "mid": 2,
+        "senior": 15
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 5,
+        "5-9": 4,
+        "10-14": 4,
+        "15+": 9
       }
     },
-    "IL": {
+    "ID": {
       "paper_count": 11,
-      "author_count": 23,
-      "ror_share": 100.0,
+      "author_count": 51,
+      "fractional_author_count": 28.8,
+      "fractional_paper_count": 6.37,
+      "ror_share": 98.039216,
+      "html_share": 47.058824,
       "tld_share": 0.0,
-      "unknown_pct": 17.391304,
-      "female_pct": 17.391304,
-      "male_pct": 65.217391,
+      "unknown_pct": 58.823529,
+      "female_pct": 7.843137,
+      "female_fractional_pct": 41.2371,
+      "male_pct": 33.333333,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 3,
-          "share_pct": 27.3
+          "paper_count": 4,
+          "share_pct": 36.4
         },
         {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
-          "paper_count": 3,
-          "share_pct": 27.3
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 2,
+          "share_pct": 18.2
         },
         {
           "subfield": "healthcare_ai",
@@ -1284,70 +2021,694 @@
           "share_pct": 18.2
         },
         {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 9.1
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 12,
+        "mid": 3,
+        "senior": 8
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 4,
+        "10-14": 3,
+        "15+": 3
+      }
+    },
+    "IE": {
+      "paper_count": 42,
+      "author_count": 98,
+      "fractional_author_count": 94.5,
+      "fractional_paper_count": 25.35,
+      "ror_share": 94.897959,
+      "html_share": 1.020408,
+      "tld_share": 0.0,
+      "unknown_pct": 32.653061,
+      "female_pct": 23.469388,
+      "female_fractional_pct": 37.5,
+      "male_pct": 43.877551,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 9,
+          "share_pct": 21.4
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 7,
+          "share_pct": 16.7
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 6,
+          "share_pct": 14.3
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 4,
+          "share_pct": 9.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 25,
+        "mid": 11,
+        "senior": 48
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 28,
+        "5-9": 12,
+        "10-14": 17,
+        "15+": 27
+      }
+    },
+    "IL": {
+      "paper_count": 58,
+      "author_count": 140,
+      "fractional_author_count": 138.5,
+      "fractional_paper_count": 36.45,
+      "ror_share": 97.857143,
+      "html_share": 7.142857,
+      "tld_share": 0.0,
+      "unknown_pct": 44.285714,
+      "female_pct": 15.0,
+      "female_fractional_pct": 27.0968,
+      "male_pct": 40.714286,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 10,
+          "share_pct": 17.2
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 9,
+          "share_pct": 15.5
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 8,
+          "share_pct": 13.8
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 8,
+          "share_pct": 13.8
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 34,
+        "mid": 21,
+        "senior": 65
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 42,
+        "5-9": 21,
+        "10-14": 14,
+        "15+": 43
+      }
+    },
+    "IN": {
+      "paper_count": 300,
+      "author_count": 942,
+      "fractional_author_count": 906.7,
+      "fractional_paper_count": 238.7,
+      "ror_share": 82.802548,
+      "html_share": 4.352442,
+      "tld_share": 1.167728,
+      "unknown_pct": 58.280255,
+      "female_pct": 8.704883,
+      "female_fractional_pct": 20.8988,
+      "male_pct": 33.014862,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 84,
+          "share_pct": 28.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 45,
+          "share_pct": 15.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 28,
+          "share_pct": 9.3
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 26,
+          "share_pct": 8.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 233,
+        "mid": 46,
+        "senior": 148
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 247,
+        "5-9": 49,
+        "10-14": 43,
+        "15+": 88
+      }
+    },
+    "IQ": {
+      "paper_count": 2,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 1.25,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 66.666667,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "IR": {
+      "paper_count": 40,
+      "author_count": 117,
+      "fractional_author_count": 116.5,
+      "fractional_paper_count": 32.25,
+      "ror_share": 96.581197,
+      "html_share": 1.709402,
+      "tld_share": 0.0,
+      "unknown_pct": 38.461538,
+      "female_pct": 12.820513,
+      "female_fractional_pct": 20.979,
+      "male_pct": 48.717949,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 11,
+          "share_pct": 27.5
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 9,
+          "share_pct": 22.5
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 7,
+          "share_pct": 17.5
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 7.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 40,
+        "mid": 9,
+        "senior": 44
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 42,
+        "5-9": 16,
+        "10-14": 9,
+        "15+": 26
+      }
+    },
+    "IS": {
+      "paper_count": 3,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 0.49,
+      "ror_share": 66.666667,
+      "html_share": 33.333333,
+      "tld_share": 33.333333,
+      "unknown_pct": 0.0,
+      "female_pct": 33.333333,
+      "female_fractional_pct": 33.3333,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 66.7
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 33.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 2
+      }
+    },
+    "IT": {
+      "paper_count": 212,
+      "author_count": 701,
+      "fractional_author_count": 673.62,
+      "fractional_paper_count": 136.4,
+      "ror_share": 90.299572,
+      "html_share": 1.141227,
+      "tld_share": 0.0,
+      "unknown_pct": 16.405136,
+      "female_pct": 17.974322,
+      "female_fractional_pct": 21.9117,
+      "male_pct": 65.620542,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 36,
+          "share_pct": 17.0
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 34,
+          "share_pct": 16.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 32,
+          "share_pct": 15.1
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 27,
+          "share_pct": 12.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 203,
+        "mid": 104,
+        "senior": 359
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 231,
+        "5-9": 118,
+        "10-14": 68,
+        "15+": 249
+      }
+    },
+    "JO": {
+      "paper_count": 3,
+      "author_count": 49,
+      "fractional_author_count": 5.62,
+      "fractional_paper_count": 1.28,
+      "ror_share": 100.0,
+      "html_share": 95.918367,
+      "tld_share": 0.0,
+      "unknown_pct": 30.612245,
+      "female_pct": 20.408163,
+      "female_fractional_pct": 16.9492,
+      "male_pct": 48.979592,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 33.3
+        },
+        {
           "subfield": "ai_governance_policy",
           "label": "ai governance policy",
           "paper_count": 1,
-          "share_pct": 9.1
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 33.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 12,
+        "mid": 7,
+        "senior": 11
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 6
+      }
+    },
+    "JP": {
+      "paper_count": 253,
+      "author_count": 801,
+      "fractional_author_count": 759.63,
+      "fractional_paper_count": 181.9,
+      "ror_share": 98.127341,
+      "html_share": 3.745318,
+      "tld_share": 0.0,
+      "unknown_pct": 46.067416,
+      "female_pct": 2.996255,
+      "female_fractional_pct": 5.7359,
+      "male_pct": 50.93633,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 37,
+          "share_pct": 14.6
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 35,
+          "share_pct": 13.8
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 35,
+          "share_pct": 13.8
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 35,
+          "share_pct": 13.8
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 178,
+        "mid": 73,
+        "senior": 316
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 203,
+        "5-9": 73,
+        "10-14": 74,
+        "15+": 217
+      }
+    },
+    "KE": {
+      "paper_count": 7,
+      "author_count": 33,
+      "fractional_author_count": 30.12,
+      "fractional_paper_count": 3.61,
+      "ror_share": 75.757576,
+      "html_share": 15.151515,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 15.151515,
+      "female_fractional_pct": 33.1361,
+      "male_pct": 51.515152,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 3,
+          "share_pct": 42.9
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 42.9
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 14.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 15,
+        "mid": 0,
+        "senior": 12
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 15,
+        "5-9": 0,
+        "10-14": 9,
+        "15+": 3
+      }
+    },
+    "KG": {
+      "paper_count": 2,
+      "author_count": 4,
+      "fractional_author_count": 4.0,
+      "fractional_paper_count": 1.17,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 75.0,
+      "female_pct": 25.0,
+      "female_fractional_pct": 100.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "KH": {
+      "paper_count": 1,
+      "author_count": 1,
+      "fractional_author_count": 0.5,
+      "fractional_paper_count": 0.1,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
         }
       ],
       "academic_age_breakdown": {
         "junior": 0,
         "mid": 0,
         "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
       }
     },
-    "IN": {
-      "paper_count": 29,
-      "author_count": 90,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 72.222222,
-      "female_pct": 7.777778,
-      "male_pct": 20.0,
+    "KR": {
+      "paper_count": 270,
+      "author_count": 1072,
+      "fractional_author_count": 1029.7,
+      "fractional_paper_count": 228.02,
+      "ror_share": 95.05597,
+      "html_share": 4.291045,
+      "tld_share": 0.559701,
+      "unknown_pct": 75.466418,
+      "female_pct": 5.876866,
+      "female_fractional_pct": 24.8442,
+      "male_pct": 18.656716,
       "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 55,
+          "share_pct": 20.4
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 53,
+          "share_pct": 19.6
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 44,
+          "share_pct": 16.3
+        },
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 13,
-          "share_pct": 44.8
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 5,
-          "share_pct": 17.2
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 3,
-          "share_pct": 10.3
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 2,
-          "share_pct": 6.9
+          "paper_count": 36,
+          "share_pct": 13.3
         }
       ],
       "academic_age_breakdown": {
-        "junior": 10,
-        "mid": 1,
-        "senior": 10
+        "junior": 351,
+        "mid": 55,
+        "senior": 153
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 377,
+        "5-9": 40,
+        "10-14": 37,
+        "15+": 105
       }
     },
-    "IR": {
-      "paper_count": 4,
-      "author_count": 10,
+    "KW": {
+      "paper_count": 2,
+      "author_count": 2,
+      "fractional_author_count": 2.0,
+      "fractional_paper_count": 0.37,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 10.0,
-      "female_pct": 10.0,
-      "male_pct": 80.0,
+      "unknown_pct": 0.0,
+      "female_pct": 50.0,
+      "female_fractional_pct": 50.0,
+      "male_pct": 50.0,
       "top_subfields": [
         {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "KZ": {
+      "paper_count": 1,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 0.5,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 66.666667,
+      "top_subfields": [
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 2,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "LB": {
+      "paper_count": 4,
+      "author_count": 54,
+      "fractional_author_count": 8.62,
+      "fractional_paper_count": 1.12,
+      "ror_share": 100.0,
+      "html_share": 87.037037,
+      "tld_share": 0.0,
+      "unknown_pct": 27.777778,
+      "female_pct": 20.37037,
+      "female_fractional_pct": 23.4694,
+      "male_pct": 51.851852,
+      "top_subfields": [
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
           "paper_count": 2,
           "share_pct": 50.0
         },
@@ -1362,63 +2723,1447 @@
           "label": "hardware systems",
           "paper_count": 1,
           "share_pct": 25.0
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 14,
+        "mid": 7,
+        "senior": 15
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 15,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 10
+      }
+    },
+    "LK": {
+      "paper_count": 17,
+      "author_count": 45,
+      "fractional_author_count": 44.5,
+      "fractional_paper_count": 12.18,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 88.888889,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 11.111111,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 5,
+          "share_pct": 29.4
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 3,
+          "share_pct": 17.6
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 2,
+          "share_pct": 11.8
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 2,
+          "share_pct": 11.8
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 14,
+        "mid": 1,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 15,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 1
+      }
+    },
+    "LT": {
+      "paper_count": 6,
+      "author_count": 11,
+      "fractional_author_count": 10.0,
+      "fractional_paper_count": 5.25,
+      "ror_share": 81.818182,
+      "html_share": 18.181818,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 18.181818,
+      "female_fractional_pct": 20.0,
+      "male_pct": 81.818182,
+      "top_subfields": [
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 16.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 9
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 6,
+        "10-14": 1,
+        "15+": 3
+      }
+    },
+    "LU": {
+      "paper_count": 23,
+      "author_count": 57,
+      "fractional_author_count": 56.5,
+      "fractional_paper_count": 15.71,
+      "ror_share": 89.473684,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 17.54386,
+      "female_fractional_pct": 26.3158,
+      "male_pct": 49.122807,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 11,
+          "share_pct": 47.8
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 3,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 2,
+          "share_pct": 8.7
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 2,
+          "share_pct": 8.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 11,
+        "mid": 6,
+        "senior": 26
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 11,
+        "5-9": 14,
+        "10-14": 5,
+        "15+": 13
+      }
+    },
+    "LV": {
+      "paper_count": 2,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 1.08,
+      "ror_share": 66.666667,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 66.666667,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 33.333333,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "LY": {
+      "paper_count": 1,
+      "author_count": 47,
+      "fractional_author_count": 3.62,
+      "fractional_paper_count": 0.08,
+      "ror_share": 100.0,
+      "html_share": 100.0,
+      "tld_share": 0.0,
+      "unknown_pct": 31.914894,
+      "female_pct": 21.276596,
+      "female_fractional_pct": 30.303,
+      "male_pct": 46.808511,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 12,
+        "mid": 7,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 5
+      }
+    },
+    "MA": {
+      "paper_count": 7,
+      "author_count": 11,
+      "fractional_author_count": 11.0,
+      "fractional_paper_count": 4.82,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 18.181818,
+      "female_pct": 27.272727,
+      "female_fractional_pct": 33.3333,
+      "male_pct": 54.545455,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 2,
+          "share_pct": 28.6
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 2,
+          "share_pct": 28.6
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 28.6
+        },
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 1,
+          "share_pct": 14.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 5,
+        "mid": 0,
+        "senior": 5
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 5,
+        "5-9": 0,
+        "10-14": 2,
+        "15+": 3
+      }
+    },
+    "MG": {
+      "paper_count": 1,
+      "author_count": 10,
+      "fractional_author_count": 10.0,
+      "fractional_paper_count": 1.0,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 40.0,
+      "female_pct": 20.0,
+      "female_fractional_pct": 33.3333,
+      "male_pct": 40.0,
+      "top_subfields": [
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 1,
+          "share_pct": 100.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 4,
+        "mid": 2,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 4,
+        "5-9": 2,
+        "10-14": 0,
+        "15+": 2
+      }
+    },
+    "MK": {
+      "paper_count": 1,
+      "author_count": 5,
+      "fractional_author_count": 5.0,
+      "fractional_paper_count": 1.0,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 20.0,
+      "female_pct": 40.0,
+      "female_fractional_pct": 50.0,
+      "male_pct": 40.0,
+      "top_subfields": [
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 3
+      }
+    },
+    "ML": {
+      "paper_count": 1,
+      "author_count": 7,
+      "fractional_author_count": 7.0,
+      "fractional_paper_count": 1.0,
+      "ror_share": 0.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 28.571429,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 71.428571,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 1
+      }
+    },
+    "MM": {
+      "paper_count": 2,
+      "author_count": 4,
+      "fractional_author_count": 3.5,
+      "fractional_paper_count": 0.65,
+      "ror_share": 0.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 50.0
         }
       ],
       "academic_age_breakdown": {
         "junior": 0,
         "mid": 0,
         "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
       }
     },
-    "IT": {
-      "paper_count": 38,
-      "author_count": 99,
+    "MO": {
+      "paper_count": 39,
+      "author_count": 87,
+      "fractional_author_count": 78.5,
+      "fractional_paper_count": 15.07,
       "ror_share": 100.0,
+      "html_share": 8.045977,
       "tld_share": 0.0,
-      "unknown_pct": 7.070707,
-      "female_pct": 27.272727,
-      "male_pct": 65.656566,
+      "unknown_pct": 91.954023,
+      "female_pct": 1.149425,
+      "female_fractional_pct": 15.3846,
+      "male_pct": 6.896552,
       "top_subfields": [
         {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 12,
+          "share_pct": 30.8
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
           "paper_count": 8,
-          "share_pct": 21.1
+          "share_pct": 20.5
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 4,
+          "share_pct": 10.3
         },
         {
           "subfield": "hardware_systems",
           "label": "hardware systems",
+          "paper_count": 3,
+          "share_pct": 7.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 13,
+        "mid": 0,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 0,
+        "10-14": 3,
+        "15+": 4
+      }
+    },
+    "MR": {
+      "paper_count": 1,
+      "author_count": 47,
+      "fractional_author_count": 3.62,
+      "fractional_paper_count": 0.08,
+      "ror_share": 100.0,
+      "html_share": 100.0,
+      "tld_share": 0.0,
+      "unknown_pct": 31.914894,
+      "female_pct": 21.276596,
+      "female_fractional_pct": 30.303,
+      "male_pct": 46.808511,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 12,
+        "mid": 7,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 5
+      }
+    },
+    "MT": {
+      "paper_count": 3,
+      "author_count": 5,
+      "fractional_author_count": 5.0,
+      "fractional_paper_count": 1.42,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 20.0,
+      "female_fractional_pct": 20.0,
+      "male_pct": 80.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 1,
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 1,
+          "share_pct": 33.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 2
+      }
+    },
+    "MX": {
+      "paper_count": 17,
+      "author_count": 33,
+      "fractional_author_count": 30.67,
+      "fractional_paper_count": 8.06,
+      "ror_share": 100.0,
+      "html_share": 15.151515,
+      "tld_share": 0.0,
+      "unknown_pct": 21.212121,
+      "female_pct": 21.212121,
+      "female_fractional_pct": 25.5034,
+      "male_pct": 57.575758,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 7,
+          "share_pct": 41.2
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 3,
+          "share_pct": 17.6
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 3,
+          "share_pct": 17.6
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 5.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 19,
+        "mid": 4,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 19,
+        "5-9": 5,
+        "10-14": 3,
+        "15+": 3
+      }
+    },
+    "MY": {
+      "paper_count": 23,
+      "author_count": 70,
+      "fractional_author_count": 47.13,
+      "fractional_paper_count": 12.58,
+      "ror_share": 100.0,
+      "html_share": 32.857143,
+      "tld_share": 0.0,
+      "unknown_pct": 61.428571,
+      "female_pct": 4.285714,
+      "female_fractional_pct": 19.7368,
+      "male_pct": 34.285714,
+      "top_subfields": [
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 4,
+          "share_pct": 17.4
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 3,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 3,
+          "share_pct": 13.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 19,
+        "mid": 5,
+        "senior": 17
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 20,
+        "5-9": 5,
+        "10-14": 10,
+        "15+": 6
+      }
+    },
+    "NA": {
+      "paper_count": 1,
+      "author_count": 4,
+      "fractional_author_count": 1.17,
+      "fractional_paper_count": 0.19,
+      "ror_share": 100.0,
+      "html_share": 100.0,
+      "tld_share": 0.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 1,
+          "share_pct": 100.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 2
+      }
+    },
+    "NG": {
+      "paper_count": 23,
+      "author_count": 56,
+      "fractional_author_count": 50.46,
+      "fractional_paper_count": 10.87,
+      "ror_share": 96.428571,
+      "html_share": 26.785714,
+      "tld_share": 0.0,
+      "unknown_pct": 53.571429,
+      "female_pct": 14.285714,
+      "female_fractional_pct": 31.4442,
+      "male_pct": 32.142857,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 10,
+          "share_pct": 43.5
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 3,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 2,
+          "share_pct": 8.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 21,
+        "mid": 6,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 23,
+        "5-9": 4,
+        "10-14": 5,
+        "15+": 2
+      }
+    },
+    "NL": {
+      "paper_count": 196,
+      "author_count": 524,
+      "fractional_author_count": 491.79,
+      "fractional_paper_count": 116.34,
+      "ror_share": 98.091603,
+      "html_share": 7.251908,
+      "tld_share": 0.19084,
+      "unknown_pct": 29.389313,
+      "female_pct": 18.129771,
+      "female_fractional_pct": 26.2017,
+      "male_pct": 52.480916,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 39,
+          "share_pct": 19.9
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 30,
+          "share_pct": 15.3
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 24,
+          "share_pct": 12.2
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 20,
+          "share_pct": 10.2
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 120,
+        "mid": 54,
+        "senior": 242
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 130,
+        "5-9": 66,
+        "10-14": 80,
+        "15+": 140
+      }
+    },
+    "NO": {
+      "paper_count": 45,
+      "author_count": 119,
+      "fractional_author_count": 117.5,
+      "fractional_paper_count": 22.48,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 21.848739,
+      "female_pct": 15.966387,
+      "female_fractional_pct": 20.765,
+      "male_pct": 62.184874,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 8,
+          "share_pct": 17.8
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 7,
+          "share_pct": 15.6
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 6,
+          "share_pct": 13.3
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
           "paper_count": 5,
-          "share_pct": 13.2
+          "share_pct": 11.1
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 22,
+        "mid": 21,
+        "senior": 63
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 28,
+        "5-9": 20,
+        "10-14": 11,
+        "15+": 47
+      }
+    },
+    "NP": {
+      "paper_count": 10,
+      "author_count": 32,
+      "fractional_author_count": 31.5,
+      "fractional_paper_count": 6.97,
+      "ror_share": 87.5,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 75.0,
+      "female_pct": 6.25,
+      "female_fractional_pct": 25.0,
+      "male_pct": 18.75,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 4,
+          "share_pct": 40.0
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 2,
+          "share_pct": 20.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 20.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 10.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 9,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 9,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 3
+      }
+    },
+    "NZ": {
+      "paper_count": 21,
+      "author_count": 42,
+      "fractional_author_count": 38.83,
+      "fractional_paper_count": 11.86,
+      "ror_share": 97.619048,
+      "html_share": 9.52381,
+      "tld_share": 0.0,
+      "unknown_pct": 61.904762,
+      "female_pct": 7.142857,
+      "female_fractional_pct": 19.3548,
+      "male_pct": 30.952381,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 5,
+          "share_pct": 23.8
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 4,
+          "share_pct": 19.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 3,
+          "share_pct": 14.3
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 2,
+          "share_pct": 9.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 7,
+        "mid": 0,
+        "senior": 15
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 7,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 14
+      }
+    },
+    "OM": {
+      "paper_count": 2,
+      "author_count": 2,
+      "fractional_author_count": 1.5,
+      "fractional_paper_count": 0.75,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 100.0,
+      "top_subfields": [
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 1,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 1
+      }
+    },
+    "PE": {
+      "paper_count": 2,
+      "author_count": 3,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 1.14,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 66.666667,
+      "female_fractional_pct": 100.0,
+      "male_pct": 0.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "PH": {
+      "paper_count": 9,
+      "author_count": 48,
+      "fractional_author_count": 25.8,
+      "fractional_paper_count": 4.53,
+      "ror_share": 97.916667,
+      "html_share": 56.25,
+      "tld_share": 0.0,
+      "unknown_pct": 41.666667,
+      "female_pct": 10.416667,
+      "female_fractional_pct": 31.8471,
+      "male_pct": 47.916667,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 3,
+          "share_pct": 33.3
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 2,
+          "share_pct": 22.2
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 11.1
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 11.1
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 15,
+        "mid": 8,
+        "senior": 5
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 17,
+        "5-9": 7,
+        "10-14": 4,
+        "15+": 0
+      }
+    },
+    "PK": {
+      "paper_count": 31,
+      "author_count": 70,
+      "fractional_author_count": 65.62,
+      "fractional_paper_count": 18.64,
+      "ror_share": 98.571429,
+      "html_share": 2.857143,
+      "tld_share": 0.0,
+      "unknown_pct": 21.428571,
+      "female_pct": 18.571429,
+      "female_fractional_pct": 28.2353,
+      "male_pct": 60.0,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 10,
+          "share_pct": 32.3
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 6,
+          "share_pct": 19.4
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 4,
+          "share_pct": 12.9
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 4,
+          "share_pct": 12.9
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 26,
+        "mid": 7,
+        "senior": 24
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 29,
+        "5-9": 9,
+        "10-14": 7,
+        "15+": 12
+      }
+    },
+    "PL": {
+      "paper_count": 53,
+      "author_count": 151,
+      "fractional_author_count": 145.96,
+      "fractional_paper_count": 37.38,
+      "ror_share": 92.05298,
+      "html_share": 3.311258,
+      "tld_share": 0.662252,
+      "unknown_pct": 12.582781,
+      "female_pct": 17.880795,
+      "female_fractional_pct": 20.0065,
+      "male_pct": 69.536424,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 10,
+          "share_pct": 18.9
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 9,
+          "share_pct": 17.0
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 9,
+          "share_pct": 17.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 6,
+          "share_pct": 11.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 58,
+        "mid": 16,
+        "senior": 68
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 62,
+        "5-9": 17,
+        "10-14": 13,
+        "15+": 50
+      }
+    },
+    "PR": {
+      "paper_count": 2,
+      "author_count": 2,
+      "fractional_author_count": 1.5,
+      "fractional_paper_count": 0.23,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 50.0,
+      "female_fractional_pct": 66.6667,
+      "male_pct": 50.0,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 2,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "PS": {
+      "paper_count": 1,
+      "author_count": 47,
+      "fractional_author_count": 3.62,
+      "fractional_paper_count": 0.08,
+      "ror_share": 100.0,
+      "html_share": 100.0,
+      "tld_share": 0.0,
+      "unknown_pct": 31.914894,
+      "female_pct": 21.276596,
+      "female_fractional_pct": 30.303,
+      "male_pct": 46.808511,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 12,
+        "mid": 7,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 5
+      }
+    },
+    "PT": {
+      "paper_count": 29,
+      "author_count": 82,
+      "fractional_author_count": 80.0,
+      "fractional_paper_count": 17.83,
+      "ror_share": 95.121951,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 2.439024,
+      "female_pct": 24.390244,
+      "female_fractional_pct": 24.359,
+      "male_pct": 73.170732,
+      "top_subfields": [
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 7,
+          "share_pct": 24.1
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 6,
+          "share_pct": 20.7
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 6,
+          "share_pct": 20.7
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 6,
+          "share_pct": 20.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 25,
+        "mid": 15,
+        "senior": 39
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 29,
+        "5-9": 13,
+        "10-14": 6,
+        "15+": 31
+      }
+    },
+    "QA": {
+      "paper_count": 15,
+      "author_count": 75,
+      "fractional_author_count": 28.24,
+      "fractional_paper_count": 8.08,
+      "ror_share": 96.0,
+      "html_share": 66.666667,
+      "tld_share": 0.0,
+      "unknown_pct": 33.333333,
+      "female_pct": 16.0,
+      "female_fractional_pct": 13.2213,
+      "male_pct": 50.666667,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 6,
+          "share_pct": 40.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 3,
+          "share_pct": 20.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 13.3
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 6.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 22,
+        "mid": 7,
+        "senior": 19
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 23,
+        "5-9": 9,
+        "10-14": 4,
+        "15+": 12
+      }
+    },
+    "RO": {
+      "paper_count": 25,
+      "author_count": 91,
+      "fractional_author_count": 88.33,
+      "fractional_paper_count": 17.71,
+      "ror_share": 94.505495,
+      "html_share": 3.296703,
+      "tld_share": 0.0,
+      "unknown_pct": 31.868132,
+      "female_pct": 21.978022,
+      "female_fractional_pct": 31.4763,
+      "male_pct": 46.153846,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 9,
+          "share_pct": 36.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 7,
+          "share_pct": 28.0
         },
         {
           "subfield": "human_ai_interaction_edtech",
           "label": "human ai interaction edtech",
           "paper_count": 4,
-          "share_pct": 10.5
+          "share_pct": 16.0
         },
         {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 4,
-          "share_pct": 10.5
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 1,
+          "share_pct": 4.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 18,
+        "mid": 20,
+        "senior": 36
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 23,
+        "5-9": 18,
+        "10-14": 11,
+        "15+": 22
       }
     },
-    "JP": {
-      "paper_count": 42,
-      "author_count": 123,
-      "ror_share": 100.0,
+    "RS": {
+      "paper_count": 4,
+      "author_count": 5,
+      "fractional_author_count": 5.0,
+      "fractional_paper_count": 0.65,
+      "ror_share": 80.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 38.211382,
-      "female_pct": 4.065041,
-      "male_pct": 57.723577,
+      "unknown_pct": 40.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 60.0,
       "top_subfields": [
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 1,
+        "senior": 3
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 3
+      }
+    },
+    "RU": {
+      "paper_count": 42,
+      "author_count": 159,
+      "fractional_author_count": 156.0,
+      "fractional_paper_count": 36.58,
+      "ror_share": 79.874214,
+      "html_share": 5.660377,
+      "tld_share": 0.0,
+      "unknown_pct": 15.72327,
+      "female_pct": 15.72327,
+      "female_fractional_pct": 18.797,
+      "male_pct": 68.553459,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 28.6
+        },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
@@ -1426,968 +4171,312 @@
           "share_pct": 19.0
         },
         {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
           "paper_count": 6,
           "share_pct": 14.3
         },
         {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 5,
-          "share_pct": 11.9
-        },
-        {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
           "paper_count": 5,
           "share_pct": 11.9
         }
       ],
       "academic_age_breakdown": {
-        "junior": 3,
-        "mid": 3,
-        "senior": 5
-      }
-    },
-    "KE": {
-      "paper_count": 1,
-      "author_count": 4,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 50.0,
-      "female_pct": 50.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "KR": {
-      "paper_count": 36,
-      "author_count": 153,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 73.202614,
-      "female_pct": 5.882353,
-      "male_pct": 20.915033,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 7,
-          "share_pct": 19.4
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 6,
-          "share_pct": 16.7
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 6,
-          "share_pct": 16.7
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 4,
-          "share_pct": 11.1
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "LK": {
-      "paper_count": 3,
-      "author_count": 6,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 66.7
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "LT": {
-      "paper_count": 3,
-      "author_count": 3,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 2,
-          "share_pct": 66.7
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "LU": {
-      "paper_count": 5,
-      "author_count": 7,
-      "ror_share": 71.428571,
-      "tld_share": 28.571429,
-      "unknown_pct": 14.285714,
-      "female_pct": 14.285714,
-      "male_pct": 71.428571,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 3,
-          "share_pct": 60.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 20.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 1,
-        "senior": 2
-      }
-    },
-    "MA": {
-      "paper_count": 1,
-      "author_count": 1,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
-      "top_subfields": [
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "MO": {
-      "paper_count": 3,
-      "author_count": 4,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 2,
-          "share_pct": 66.7
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "MX": {
-      "paper_count": 3,
-      "author_count": 7,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 42.857143,
-      "female_pct": 14.285714,
-      "male_pct": 42.857143,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 66.7
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 2,
-        "senior": 0
-      }
-    },
-    "MY": {
-      "paper_count": 7,
-      "author_count": 16,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 68.75,
-      "female_pct": 0.0,
-      "male_pct": 31.25,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 28.6
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 2,
-          "share_pct": 28.6
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 28.6
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 14.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 0,
-        "senior": 3
-      }
-    },
-    "NG": {
-      "paper_count": 4,
-      "author_count": 6,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 50.0,
-      "female_pct": 50.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 25.0
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 1,
-          "share_pct": 25.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 1,
-        "senior": 0
-      }
-    },
-    "NL": {
-      "paper_count": 24,
-      "author_count": 49,
-      "ror_share": 97.959184,
-      "tld_share": 2.040816,
-      "unknown_pct": 28.571429,
-      "female_pct": 24.489796,
-      "male_pct": 46.938776,
-      "top_subfields": [
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 4,
-          "share_pct": 16.7
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 3,
-          "share_pct": 12.5
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 3,
-          "share_pct": 12.5
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 3,
-          "share_pct": 12.5
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 0,
-        "senior": 3
-      }
-    },
-    "NO": {
-      "paper_count": 5,
-      "author_count": 11,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 18.181818,
-      "female_pct": 9.090909,
-      "male_pct": 72.727273,
-      "top_subfields": [
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 2,
-          "share_pct": 40.0
-        },
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
-          "paper_count": 1,
-          "share_pct": 20.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "NP": {
-      "paper_count": 1,
-      "author_count": 2,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "NZ": {
-      "paper_count": 1,
-      "author_count": 1,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "PH": {
-      "paper_count": 3,
-      "author_count": 6,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 16.666667,
-      "male_pct": 83.333333,
-      "top_subfields": [
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 33.3
-        },
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 1,
-          "share_pct": 33.3
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "PK": {
-      "paper_count": 3,
-      "author_count": 4,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 25.0,
-      "male_pct": 75.0,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 33.3
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 33.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 1,
-        "mid": 1,
-        "senior": 0
-      }
-    },
-    "PL": {
-      "paper_count": 7,
-      "author_count": 13,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 23.076923,
-      "male_pct": 76.923077,
-      "top_subfields": [
-        {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
-          "paper_count": 2,
-          "share_pct": 28.6
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 1,
-          "share_pct": 14.3
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 1,
-          "share_pct": 14.3
-        },
-        {
-          "subfield": "robotics_kinematics",
-          "label": "robotics kinematics",
-          "paper_count": 1,
-          "share_pct": 14.3
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "PT": {
-      "paper_count": 2,
-      "author_count": 5,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 40.0,
-      "male_pct": 60.0,
-      "top_subfields": [
-        {
-          "subfield": "human_ai_interaction_edtech",
-          "label": "human ai interaction edtech",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "QA": {
-      "paper_count": 2,
-      "author_count": 2,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 1
-      }
-    },
-    "RO": {
-      "paper_count": 2,
-      "author_count": 7,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 42.857143,
-      "female_pct": 0.0,
-      "male_pct": 57.142857,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 2,
-        "mid": 0,
-        "senior": 2
-      }
-    },
-    "RS": {
-      "paper_count": 2,
-      "author_count": 3,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 33.333333,
-      "male_pct": 66.666667,
-      "top_subfields": [
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 1,
-          "share_pct": 50.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 50.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "RU": {
-      "paper_count": 5,
-      "author_count": 13,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 30.769231,
-      "male_pct": 69.230769,
-      "top_subfields": [
-        {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 40.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
-          "paper_count": 1,
-          "share_pct": 20.0
-        },
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 1,
-          "share_pct": 20.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 90,
+        "mid": 18,
+        "senior": 37
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 98,
+        "5-9": 19,
+        "10-14": 6,
+        "15+": 22
       }
     },
     "RW": {
-      "paper_count": 1,
-      "author_count": 6,
+      "paper_count": 10,
+      "author_count": 30,
+      "fractional_author_count": 21.67,
+      "fractional_paper_count": 4.01,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 66.666667,
-      "female_pct": 0.0,
-      "male_pct": 33.333333,
+      "unknown_pct": 60.0,
+      "female_pct": 10.0,
+      "female_fractional_pct": 32.1429,
+      "male_pct": 30.0,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 100.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "SA": {
-      "paper_count": 4,
-      "author_count": 21,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 61.904762,
-      "female_pct": 19.047619,
-      "male_pct": 19.047619,
-      "top_subfields": [
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 1,
-          "share_pct": 25.0
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 25.0
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 1,
-          "share_pct": 25.0
-        },
-        {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 1,
-          "share_pct": 25.0
-        }
-      ],
-      "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
-      }
-    },
-    "SE": {
-      "paper_count": 14,
-      "author_count": 47,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 19.148936,
-      "female_pct": 10.638298,
-      "male_pct": 70.212766,
-      "top_subfields": [
-        {
-          "subfield": "core_theory_statistical_optimization",
-          "label": "core theory statistical optimization",
-          "paper_count": 5,
-          "share_pct": 35.7
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 4,
-          "share_pct": 28.6
+          "paper_count": 8,
+          "share_pct": 80.0
         },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
-          "paper_count": 2,
-          "share_pct": 14.3
-        },
-        {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 7.1
+          "paper_count": 3,
+          "share_pct": 30.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 16,
+        "mid": 1,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 16,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 1
       }
     },
-    "SG": {
-      "paper_count": 38,
-      "author_count": 105,
-      "ror_share": 100.0,
-      "tld_share": 0.0,
-      "unknown_pct": 73.333333,
-      "female_pct": 4.761905,
-      "male_pct": 21.904762,
+    "SA": {
+      "paper_count": 66,
+      "author_count": 234,
+      "fractional_author_count": 185.62,
+      "fractional_paper_count": 34.81,
+      "ror_share": 89.74359,
+      "html_share": 21.367521,
+      "tld_share": 0.42735,
+      "unknown_pct": 42.735043,
+      "female_pct": 15.811966,
+      "female_fractional_pct": 27.0818,
+      "male_pct": 41.452991,
       "top_subfields": [
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 14,
-          "share_pct": 36.8
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 16,
+          "share_pct": 24.2
         },
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 18.2
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
           "paper_count": 10,
-          "share_pct": 26.3
+          "share_pct": 15.2
         },
         {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
-          "paper_count": 5,
-          "share_pct": 13.2
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 4,
-          "share_pct": 10.5
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 9,
+          "share_pct": 13.6
         }
       ],
       "academic_age_breakdown": {
-        "junior": 8,
-        "mid": 4,
-        "senior": 5
+        "junior": 94,
+        "mid": 27,
+        "senior": 55
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 98,
+        "5-9": 35,
+        "10-14": 13,
+        "15+": 30
       }
     },
-    "SI": {
+    "SD": {
       "paper_count": 1,
-      "author_count": 1,
+      "author_count": 47,
+      "fractional_author_count": 3.62,
+      "fractional_paper_count": 0.08,
       "ror_share": 100.0,
+      "html_share": 100.0,
       "tld_share": 0.0,
-      "unknown_pct": 100.0,
-      "female_pct": 0.0,
-      "male_pct": 0.0,
+      "unknown_pct": 31.914894,
+      "female_pct": 21.276596,
+      "female_fractional_pct": 30.303,
+      "male_pct": 46.808511,
       "top_subfields": [
         {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
           "paper_count": 1,
           "share_pct": 100.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 12,
+        "mid": 7,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 13,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 5
       }
     },
-    "SK": {
-      "paper_count": 2,
-      "author_count": 11,
-      "ror_share": 100.0,
+    "SE": {
+      "paper_count": 92,
+      "author_count": 254,
+      "fractional_author_count": 244.5,
+      "fractional_paper_count": 58.5,
+      "ror_share": 98.425197,
+      "html_share": 0.393701,
       "tld_share": 0.0,
-      "unknown_pct": 9.090909,
-      "female_pct": 9.090909,
-      "male_pct": 81.818182,
+      "unknown_pct": 25.19685,
+      "female_pct": 12.598425,
+      "female_fractional_pct": 17.0799,
+      "male_pct": 62.204724,
       "top_subfields": [
         {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 1,
-          "share_pct": 50.0
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 20,
+          "share_pct": 21.7
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 12,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 13.0
         },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
-          "paper_count": 1,
-          "share_pct": 50.0
+          "paper_count": 11,
+          "share_pct": 12.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 57,
+        "mid": 31,
+        "senior": 126
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 65,
+        "5-9": 34,
+        "10-14": 30,
+        "15+": 85
       }
     },
-    "TH": {
-      "paper_count": 3,
-      "author_count": 8,
-      "ror_share": 100.0,
+    "SG": {
+      "paper_count": 346,
+      "author_count": 1023,
+      "fractional_author_count": 958.2,
+      "fractional_paper_count": 163.7,
+      "ror_share": 98.142717,
+      "html_share": 4.203324,
       "tld_share": 0.0,
-      "unknown_pct": 75.0,
-      "female_pct": 12.5,
-      "male_pct": 12.5,
+      "unknown_pct": 86.608016,
+      "female_pct": 2.150538,
+      "female_fractional_pct": 17.6277,
+      "male_pct": 11.241447,
       "top_subfields": [
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
-          "paper_count": 2,
-          "share_pct": 66.7
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 77,
+          "share_pct": 22.3
         },
         {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
-          "paper_count": 1,
-          "share_pct": 33.3
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 58,
+          "share_pct": 16.8
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 46,
+          "share_pct": 13.3
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 35,
+          "share_pct": 10.1
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 342,
+        "mid": 50,
+        "senior": 116
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 360,
+        "5-9": 49,
+        "10-14": 28,
+        "15+": 71
       }
     },
-    "TN": {
-      "paper_count": 1,
-      "author_count": 1,
+    "SI": {
+      "paper_count": 10,
+      "author_count": 20,
+      "fractional_author_count": 19.0,
+      "fractional_paper_count": 5.35,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 0.0,
-      "female_pct": 0.0,
-      "male_pct": 100.0,
+      "unknown_pct": 15.0,
+      "female_pct": 10.0,
+      "female_fractional_pct": 12.5,
+      "male_pct": 75.0,
       "top_subfields": [
         {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 3,
+          "share_pct": 30.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 3,
+          "share_pct": 30.0
+        },
+        {
+          "subfield": "pretraining_foundations_architectures",
+          "label": "pretraining foundations architectures",
           "paper_count": 1,
-          "share_pct": 100.0
+          "share_pct": 10.0
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 10.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
-        "mid": 0,
-        "senior": 0
+        "junior": 1,
+        "mid": 1,
+        "senior": 17
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 2,
+        "10-14": 3,
+        "15+": 13
       }
     },
-    "TR": {
+    "SK": {
       "paper_count": 7,
-      "author_count": 13,
+      "author_count": 26,
+      "fractional_author_count": 25.5,
+      "fractional_paper_count": 4.67,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 7.692308,
-      "female_pct": 7.692308,
-      "male_pct": 84.615385,
+      "unknown_pct": 23.076923,
+      "female_pct": 11.538462,
+      "female_fractional_pct": 15.3846,
+      "male_pct": 65.384615,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
@@ -2415,63 +4504,71 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 3,
-        "mid": 0,
-        "senior": 0
+        "junior": 4,
+        "mid": 7,
+        "senior": 15
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 4,
+        "5-9": 10,
+        "10-14": 3,
+        "15+": 9
       }
     },
-    "TW": {
-      "paper_count": 11,
-      "author_count": 28,
-      "ror_share": 96.428571,
-      "tld_share": 3.571429,
-      "unknown_pct": 82.142857,
-      "female_pct": 0.0,
-      "male_pct": 17.857143,
+    "SN": {
+      "paper_count": 2,
+      "author_count": 14,
+      "fractional_author_count": 13.5,
+      "fractional_paper_count": 1.59,
+      "ror_share": 64.285714,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 42.857143,
+      "female_pct": 14.285714,
+      "female_fractional_pct": 33.3333,
+      "male_pct": 42.857143,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 2,
-          "share_pct": 18.2
-        },
-        {
-          "subfield": "healthcare_ai",
-          "label": "healthcare ai",
-          "paper_count": 2,
-          "share_pct": 18.2
-        },
-        {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
-          "paper_count": 2,
-          "share_pct": 18.2
-        },
-        {
-          "subfield": "cybersecurity_ai",
-          "label": "cybersecurity ai",
           "paper_count": 1,
-          "share_pct": 9.1
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 50.0
         }
       ],
       "academic_age_breakdown": {
-        "junior": 3,
-        "mid": 0,
-        "senior": 3
+        "junior": 4,
+        "mid": 1,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 4,
+        "5-9": 1,
+        "10-14": 1,
+        "15+": 0
       }
     },
-    "UG": {
+    "SY": {
       "paper_count": 1,
       "author_count": 1,
+      "fractional_author_count": 1.0,
+      "fractional_paper_count": 1.0,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
       "unknown_pct": 0.0,
-      "female_pct": 100.0,
-      "male_pct": 0.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 100.0,
       "top_subfields": [
         {
-          "subfield": "multilingual_nlp",
-          "label": "multilingual nlp",
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
           "paper_count": 1,
           "share_pct": 100.0
         }
@@ -2480,55 +4577,75 @@
         "junior": 0,
         "mid": 0,
         "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 1
       }
     },
-    "US": {
-      "paper_count": 473,
-      "author_count": 2025,
-      "ror_share": 100.0,
+    "TH": {
+      "paper_count": 16,
+      "author_count": 68,
+      "fractional_author_count": 45.8,
+      "fractional_paper_count": 10.79,
+      "ror_share": 88.235294,
+      "html_share": 33.823529,
       "tld_share": 0.0,
-      "unknown_pct": 50.074074,
-      "female_pct": 12.246914,
-      "male_pct": 37.679012,
+      "unknown_pct": 75.0,
+      "female_pct": 1.470588,
+      "female_fractional_pct": 16.129,
+      "male_pct": 23.529412,
       "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 6,
+          "share_pct": 37.5
+        },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
-          "paper_count": 60,
-          "share_pct": 12.7
+          "paper_count": 4,
+          "share_pct": 25.0
         },
         {
-          "subfield": "technical_safety_interp",
-          "label": "technical safety interp",
-          "paper_count": 58,
-          "share_pct": 12.3
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 51,
-          "share_pct": 10.8
+          "subfield": "multicultural_alignment",
+          "label": "multicultural alignment",
+          "paper_count": 2,
+          "share_pct": 12.5
         },
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
-          "paper_count": 51,
-          "share_pct": 10.8
+          "paper_count": 2,
+          "share_pct": 12.5
         }
       ],
       "academic_age_breakdown": {
-        "junior": 10,
-        "mid": 8,
-        "senior": 5
+        "junior": 14,
+        "mid": 4,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 15,
+        "5-9": 4,
+        "10-14": 6,
+        "15+": 3
       }
     },
-    "VE": {
+    "TJ": {
       "paper_count": 1,
       "author_count": 1,
+      "fractional_author_count": 1.0,
+      "fractional_paper_count": 0.5,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
       "unknown_pct": 0.0,
       "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
       "male_pct": 100.0,
       "top_subfields": [
         {
@@ -2540,71 +4657,686 @@
       ],
       "academic_age_breakdown": {
         "junior": 0,
-        "mid": 0,
+        "mid": 1,
         "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
       }
     },
-    "VN": {
-      "paper_count": 2,
-      "author_count": 3,
+    "TN": {
+      "paper_count": 3,
+      "author_count": 4,
+      "fractional_author_count": 3.0,
+      "fractional_paper_count": 0.86,
       "ror_share": 100.0,
+      "html_share": 0.0,
       "tld_share": 0.0,
-      "unknown_pct": 66.666667,
-      "female_pct": 0.0,
-      "male_pct": 33.333333,
+      "unknown_pct": 75.0,
+      "female_pct": 25.0,
+      "female_fractional_pct": 100.0,
+      "male_pct": 0.0,
       "top_subfields": [
         {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 50.0
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 66.7
         },
         {
-          "subfield": "multicultural_alignment",
-          "label": "multicultural alignment",
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
           "paper_count": 1,
-          "share_pct": 50.0
+          "share_pct": 33.3
         }
       ],
       "academic_age_breakdown": {
         "junior": 0,
         "mid": 0,
-        "senior": 0
+        "senior": 2
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 0,
+        "10-14": 1,
+        "15+": 1
       }
     },
-    "ZA": {
-      "paper_count": 6,
-      "author_count": 10,
-      "ror_share": 100.0,
+    "TR": {
+      "paper_count": 40,
+      "author_count": 89,
+      "fractional_author_count": 87.0,
+      "fractional_paper_count": 31.8,
+      "ror_share": 87.640449,
+      "html_share": 2.247191,
       "tld_share": 0.0,
-      "unknown_pct": 20.0,
-      "female_pct": 10.0,
-      "male_pct": 70.0,
+      "unknown_pct": 12.359551,
+      "female_pct": 20.224719,
+      "female_fractional_pct": 23.5294,
+      "male_pct": 67.41573,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 13,
+          "share_pct": 32.5
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 7,
+          "share_pct": 17.5
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 6,
+          "share_pct": 15.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 5,
+          "share_pct": 12.5
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 40,
+        "mid": 4,
+        "senior": 33
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 42,
+        "5-9": 5,
+        "10-14": 8,
+        "15+": 22
+      }
+    },
+    "TW": {
+      "paper_count": 71,
+      "author_count": 235,
+      "fractional_author_count": 227.5,
+      "fractional_paper_count": 52.98,
+      "ror_share": 95.319149,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 94.893617,
+      "female_pct": 0.425532,
+      "female_fractional_pct": 9.5238,
+      "male_pct": 4.680851,
+      "top_subfields": [
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 15,
+          "share_pct": 21.1
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 13,
+          "share_pct": 18.3
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 12,
+          "share_pct": 16.9
+        },
+        {
+          "subfield": "cybersecurity_ai",
+          "label": "cybersecurity ai",
+          "paper_count": 8,
+          "share_pct": 11.3
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 39,
+        "mid": 1,
+        "senior": 27
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 40,
+        "5-9": 6,
+        "10-14": 2,
+        "15+": 19
+      }
+    },
+    "TZ": {
+      "paper_count": 2,
+      "author_count": 2,
+      "fractional_author_count": 1.33,
+      "fractional_paper_count": 0.13,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 100.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 0.0,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
-          "paper_count": 3,
+          "paper_count": 1,
           "share_pct": 50.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 1,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "UA": {
+      "paper_count": 4,
+      "author_count": 4,
+      "fractional_author_count": 4.0,
+      "fractional_paper_count": 2.83,
+      "ror_share": 50.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 25.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 75.0,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "technical_safety_interp",
+          "label": "technical safety interp",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 4,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 4,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "UG": {
+      "paper_count": 4,
+      "author_count": 6,
+      "fractional_author_count": 6.0,
+      "fractional_paper_count": 3.07,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 16.666667,
+      "female_fractional_pct": 16.6667,
+      "male_pct": 83.333333,
+      "top_subfields": [
+        {
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 2,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 1,
+          "share_pct": 25.0
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 25.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 0,
+        "mid": 0,
+        "senior": 6
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 0,
+        "5-9": 2,
+        "10-14": 3,
+        "15+": 1
+      }
+    },
+    "US": {
+      "paper_count": 3099,
+      "author_count": 13103,
+      "fractional_author_count": 12802.06,
+      "fractional_paper_count": 2495.29,
+      "ror_share": 97.466229,
+      "html_share": 2.167443,
+      "tld_share": 0.244219,
+      "unknown_pct": 56.147447,
+      "female_pct": 10.638785,
+      "female_fractional_pct": 24.274,
+      "male_pct": 33.213768,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 616,
+          "share_pct": 19.9
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 490,
+          "share_pct": 15.8
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 404,
+          "share_pct": 13.0
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 375,
+          "share_pct": 12.1
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 3588,
+        "mid": 1102,
+        "senior": 3544
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 3865,
+        "5-9": 1286,
+        "10-14": 892,
+        "15+": 2191
+      }
+    },
+    "UY": {
+      "paper_count": 1,
+      "author_count": 8,
+      "fractional_author_count": 8.0,
+      "fractional_paper_count": 1.0,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 12.5,
+      "female_pct": 12.5,
+      "female_fractional_pct": 14.2857,
+      "male_pct": 75.0,
+      "top_subfields": [
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 1,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 5,
+        "mid": 1,
+        "senior": 1
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 6,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "UZ": {
+      "paper_count": 5,
+      "author_count": 56,
+      "fractional_author_count": 54.17,
+      "fractional_paper_count": 2.45,
+      "ror_share": 100.0,
+      "html_share": 1.785714,
+      "tld_share": 0.0,
+      "unknown_pct": 17.857143,
+      "female_pct": 62.5,
+      "female_fractional_pct": 76.6667,
+      "male_pct": 19.642857,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 4,
+          "share_pct": 80.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 1,
+          "share_pct": 20.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 16,
+        "mid": 6,
+        "senior": 27
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 16,
+        "5-9": 10,
+        "10-14": 7,
+        "15+": 16
+      }
+    },
+    "VE": {
+      "paper_count": 2,
+      "author_count": 7,
+      "fractional_author_count": 7.0,
+      "fractional_paper_count": 1.2,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 42.857143,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 57.142857,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 2,
+          "share_pct": 100.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 2,
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 2,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
+      }
+    },
+    "VN": {
+      "paper_count": 41,
+      "author_count": 145,
+      "fractional_author_count": 136.5,
+      "fractional_paper_count": 29.01,
+      "ror_share": 86.206897,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 81.37931,
+      "female_pct": 2.758621,
+      "female_fractional_pct": 13.2075,
+      "male_pct": 15.862069,
+      "top_subfields": [
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 11,
+          "share_pct": 26.8
+        },
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 11,
+          "share_pct": 26.8
+        },
+        {
+          "subfield": "human_ai_interaction_edtech",
+          "label": "human ai interaction edtech",
+          "paper_count": 5,
+          "share_pct": 12.2
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 5,
+          "share_pct": 12.2
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 18,
+        "mid": 2,
+        "senior": 7
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 19,
+        "5-9": 1,
+        "10-14": 0,
+        "15+": 7
+      }
+    },
+    "YE": {
+      "paper_count": 2,
+      "author_count": 48,
+      "fractional_author_count": 4.62,
+      "fractional_paper_count": 0.58,
+      "ror_share": 100.0,
+      "html_share": 97.916667,
+      "tld_share": 0.0,
+      "unknown_pct": 31.25,
+      "female_pct": 20.833333,
+      "female_fractional_pct": 21.7391,
+      "male_pct": 47.916667,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 1,
+          "share_pct": 50.0
+        },
+        {
+          "subfield": "robotics_kinematics",
+          "label": "robotics kinematics",
+          "paper_count": 1,
+          "share_pct": 50.0
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 13,
+        "mid": 7,
+        "senior": 10
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 14,
+        "5-9": 9,
+        "10-14": 2,
+        "15+": 5
+      }
+    },
+    "ZA": {
+      "paper_count": 30,
+      "author_count": 74,
+      "fractional_author_count": 65.46,
+      "fractional_paper_count": 18.22,
+      "ror_share": 97.297297,
+      "html_share": 17.567568,
+      "tld_share": 0.0,
+      "unknown_pct": 36.486486,
+      "female_pct": 8.108108,
+      "female_fractional_pct": 12.1212,
+      "male_pct": 55.405405,
+      "top_subfields": [
+        {
+          "subfield": "multilingual_nlp",
+          "label": "multilingual nlp",
+          "paper_count": 21,
+          "share_pct": 70.0
+        },
+        {
+          "subfield": "ai_governance_policy",
+          "label": "ai governance policy",
+          "paper_count": 3,
+          "share_pct": 10.0
+        },
+        {
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
+          "paper_count": 2,
+          "share_pct": 6.7
         },
         {
           "subfield": "multicultural_alignment",
           "label": "multicultural alignment",
           "paper_count": 2,
-          "share_pct": 33.3
-        },
+          "share_pct": 6.7
+        }
+      ],
+      "academic_age_breakdown": {
+        "junior": 15,
+        "mid": 14,
+        "senior": 22
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 16,
+        "5-9": 13,
+        "10-14": 6,
+        "15+": 16
+      }
+    },
+    "ZM": {
+      "paper_count": 1,
+      "author_count": 1,
+      "fractional_author_count": 1.0,
+      "fractional_paper_count": 0.08,
+      "ror_share": 100.0,
+      "html_share": 0.0,
+      "tld_share": 0.0,
+      "unknown_pct": 0.0,
+      "female_pct": 0.0,
+      "female_fractional_pct": 0.0,
+      "male_pct": 100.0,
+      "top_subfields": [
         {
-          "subfield": "pretraining_foundations_architectures",
-          "label": "pretraining foundations architectures",
+          "subfield": "healthcare_ai",
+          "label": "healthcare ai",
           "paper_count": 1,
-          "share_pct": 16.7
+          "share_pct": 100.0
         }
       ],
       "academic_age_breakdown": {
         "junior": 1,
-        "mid": 1,
-        "senior": 1
+        "mid": 0,
+        "senior": 0
+      },
+      "academic_age_5yr_breakdown": {
+        "0-4": 1,
+        "5-9": 0,
+        "10-14": 0,
+        "15+": 0
       }
     }
-  }
+  },
+  "alphabeticalSummary": [
+    {
+      "subfield": "ai_governance_policy",
+      "multi_author_papers": 278,
+      "observed_alpha_pct": 22.66,
+      "expected_random_alpha_pct": 18.38,
+      "excess_intentional_alpha_pct": 5.24
+    },
+    {
+      "subfield": "core_theory_statistical_optimization",
+      "multi_author_papers": 192,
+      "observed_alpha_pct": 27.08,
+      "expected_random_alpha_pct": 19.11,
+      "excess_intentional_alpha_pct": 9.86
+    },
+    {
+      "subfield": "cybersecurity_ai",
+      "multi_author_papers": 564,
+      "observed_alpha_pct": 10.99,
+      "expected_random_alpha_pct": 9.35,
+      "excess_intentional_alpha_pct": 1.81
+    },
+    {
+      "subfield": "hardware_systems",
+      "multi_author_papers": 732,
+      "observed_alpha_pct": 14.21,
+      "expected_random_alpha_pct": 11.24,
+      "excess_intentional_alpha_pct": 3.34
+    },
+    {
+      "subfield": "healthcare_ai",
+      "multi_author_papers": 772,
+      "observed_alpha_pct": 7.38,
+      "expected_random_alpha_pct": 8.11,
+      "excess_intentional_alpha_pct": 0.0
+    },
+    {
+      "subfield": "human_ai_interaction_edtech",
+      "multi_author_papers": 715,
+      "observed_alpha_pct": 14.97,
+      "expected_random_alpha_pct": 11.71,
+      "excess_intentional_alpha_pct": 3.69
+    },
+    {
+      "subfield": "multicultural_alignment",
+      "multi_author_papers": 133,
+      "observed_alpha_pct": 18.8,
+      "expected_random_alpha_pct": 13.33,
+      "excess_intentional_alpha_pct": 6.31
+    },
+    {
+      "subfield": "multilingual_nlp",
+      "multi_author_papers": 722,
+      "observed_alpha_pct": 14.13,
+      "expected_random_alpha_pct": 12.36,
+      "excess_intentional_alpha_pct": 2.01
+    },
+    {
+      "subfield": "pretraining_foundations_architectures",
+      "multi_author_papers": 711,
+      "observed_alpha_pct": 13.22,
+      "expected_random_alpha_pct": 10.75,
+      "excess_intentional_alpha_pct": 2.77
+    },
+    {
+      "subfield": "robotics_kinematics",
+      "multi_author_papers": 778,
+      "observed_alpha_pct": 6.94,
+      "expected_random_alpha_pct": 7.3,
+      "excess_intentional_alpha_pct": 0.0
+    },
+    {
+      "subfield": "technical_safety_interp",
+      "multi_author_papers": 534,
+      "observed_alpha_pct": 13.48,
+      "expected_random_alpha_pct": 12.78,
+      "excess_intentional_alpha_pct": 0.81
+    }
+  ]
 }

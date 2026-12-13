@@ -354,58 +354,103 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
     frame["subfield"] = _column(frame, "subfield").map(
         lambda value: canonical_subfield(_clean(value, "unknown"))
     ).astype("object")
-    frame = frame.loc[
-        frame["country_code"].notna()
-        & frame["country_code"].ne("")
-        & frame["country_code"].ne("UNKNOWN")
-    ].copy()
-    if frame.empty:
-        return {}
-
     frame["_gender"] = _column(frame, "gender", "inferred_gender").map(_normalise_gender)
     if "gender_confidence" in frame.columns:
         confidence = pd.to_numeric(frame["gender_confidence"], errors="coerce").fillna(0.0)
         frame["_gender"] = frame["_gender"].mask(confidence < GENDER_CONFIDENCE_GATE, "unknown")
 
-    grouped_subfields = frame.groupby(
+    # Expand multi-affiliation rows via all_countries so whole & fractional counts are accurate
+    expanded_rows: list[dict[str, Any]] = []
+    for row in frame.to_dict(orient="records"):
+        all_raw = _clean(row.get("all_countries"), "")
+        if all_raw:
+            row_countries = [
+                _normalise_country(c)
+                for c in all_raw.split("|")
+                if _normalise_country(c) not in {"", "UNKNOWN"}
+            ]
+        else:
+            primary = _normalise_country(row.get("country_code"))
+            row_countries = [primary] if primary not in {"", "UNKNOWN"} else []
+        row_countries = list(dict.fromkeys(row_countries))
+        if not row_countries:
+            continue
+        weight = 1.0 / len(row_countries)
+        for code in row_countries:
+            expanded_rows.append({**row, "country_code": code, "_frac_weight": weight})
+
+    if not expanded_rows:
+        return {}
+    exp = pd.DataFrame(expanded_rows)
+    if "paper_id" in exp.columns:
+        paper_weight_sum = exp.groupby("paper_id")["_frac_weight"].transform("sum")
+        exp["_paper_frac_weight"] = exp["_frac_weight"] / paper_weight_sum.where(
+            paper_weight_sum > 0, 1.0
+        )
+    else:
+        exp["_paper_frac_weight"] = 0.0
+
+    grouped_subfields = exp.groupby(
         ["country_code", "subfield"], sort=False, observed=True
     )
     subfield_counts = grouped_subfields.agg(author_count=("subfield", "size"))
     subfield_counts["paper_count"] = (
         grouped_subfields["paper_id"].nunique()
-        if "paper_id" in frame.columns
+        if "paper_id" in exp.columns
         else 0
     )
 
     result: dict[str, dict[str, Any]] = {}
-    for country in sorted(frame["country_code"].unique()):
-        country_frame = frame[frame["country_code"].eq(country)]
+    for country in sorted(exp["country_code"].unique()):
+        country_frame = exp[exp["country_code"].eq(country)]
         gender_counts = _gender_counts(country_frame)
         author_count = len(country_frame)
+        frac_author_count = round(float(country_frame["_frac_weight"].sum()), 2)
         paper_count = (
             country_frame["paper_id"].nunique()
             if "paper_id" in country_frame.columns
             else 0
         )
+        frac_paper_count = round(float(country_frame["_paper_frac_weight"].sum()), 2)
 
-        if "has_ror" in country_frame.columns:
-            ror_count = int(country_frame["has_ror"].fillna(False).astype(bool).sum())
-        else:
-            ror_series = _column(country_frame, "ror_id", "ror")
+        binary_mask = country_frame["_gender"].isin({"female", "male"})
+        frac_female = float(
+            country_frame.loc[country_frame["_gender"].eq("female"), "_frac_weight"].sum()
+        )
+        frac_binary = float(country_frame.loc[binary_mask, "_frac_weight"].sum())
+        female_fractional_pct = (
+            round(100.0 * frac_female / frac_binary, 4) if frac_binary > 0 else 0.0
+        )
+
+        if "country_source" in country_frame.columns:
+            src_series = country_frame["country_source"].astype(str).str.lower()
             ror_count = int(
-                ror_series.map(
-                    lambda value: bool(_clean(value) and _clean(value).upper() not in {"UNKNOWN", "N/A", "NA"})
-                ).sum()
+                src_series.isin({"openalex_ror", "openalex_raw_ror_v2", "arxiv_html_author_ror", "arxiv_html_paper_ror"}).sum()
             )
-
-        if "tld" in country_frame.columns:
-            tld_series = _column(country_frame, "tld")
-            tld_count = int(tld_series.map(lambda value: bool(_clean(value))).sum())
-        elif "top_level_domain" in country_frame.columns:
-            tld_series = _column(country_frame, "top_level_domain")
-            tld_count = int(tld_series.map(lambda value: bool(_clean(value))).sum())
+            html_count = int(src_series.str.startswith("arxiv_html").sum())
+            tld_count = int(src_series.str.contains("email").sum())
+            # Fall back to has_ror when country_source was not populated
+            if ror_count == 0 and "has_ror" in country_frame.columns:
+                ror_count = int(country_frame["has_ror"].fillna(False).astype(bool).sum())
         else:
-            tld_count = max(0, author_count - ror_count)
+            html_count = 0
+            if "has_ror" in country_frame.columns:
+                ror_count = int(country_frame["has_ror"].fillna(False).astype(bool).sum())
+            else:
+                ror_series = _column(country_frame, "ror_id", "ror")
+                ror_count = int(
+                    ror_series.map(
+                        lambda value: bool(_clean(value) and _clean(value).upper() not in {"UNKNOWN", "N/A", "NA"})
+                    ).sum()
+                )
+            if "tld" in country_frame.columns:
+                tld_series = _column(country_frame, "tld")
+                tld_count = int(tld_series.map(lambda value: bool(_clean(value))).sum())
+            elif "top_level_domain" in country_frame.columns:
+                tld_series = _column(country_frame, "top_level_domain")
+                tld_count = int(tld_series.map(lambda value: bool(_clean(value))).sum())
+            else:
+                tld_count = max(0, author_count - ror_count)
 
         country_subfields = subfield_counts.xs(country, level="country_code")
         country_subfields = country_subfields.loc[
@@ -431,6 +476,9 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
 
         age_series = _column(country_frame, "academic_cohort")
         ages = age_series.map(lambda value: _clean(value, "unknown").lower())
+        ages_5yr = _column(country_frame, "academic_cohort_5yr").map(
+            lambda value: _clean(value, "unknown").lower()
+        )
         if "academic_age" in country_frame.columns:
             numeric_ages = pd.to_numeric(country_frame["academic_age"], errors="coerce")
             for index, age in numeric_ages.items():
@@ -439,14 +487,29 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
                 cohort = "junior" if age <= 3 else "mid" if age <= 7 else "senior"
                 if index in ages.index and ages.loc[index] in {"", "unknown"}:
                     ages.loc[index] = cohort
+                cohort5 = (
+                    "0-4"
+                    if age <= 4
+                    else "5-9"
+                    if age <= 9
+                    else "10-14"
+                    if age <= 14
+                    else "15+"
+                )
+                if index in ages_5yr.index and ages_5yr.loc[index] in {"", "unknown"}:
+                    ages_5yr.loc[index] = cohort5
 
         result[country] = {
             "paper_count": int(paper_count),
             "author_count": author_count,
+            "fractional_author_count": frac_author_count,
+            "fractional_paper_count": frac_paper_count,
             "ror_share": _pct(ror_count, author_count),
+            "html_share": _pct(html_count, author_count),
             "tld_share": _pct(tld_count, author_count),
             "unknown_pct": _pct(gender_counts["unknown"], author_count),
             "female_pct": _pct(gender_counts["female"], author_count),
+            "female_fractional_pct": female_fractional_pct,
             "male_pct": _pct(gender_counts["male"], author_count),
             "top_subfields": top_subfields,
             "academic_age_breakdown": {
@@ -454,8 +517,52 @@ def build_country_summary(authors: pd.DataFrame) -> dict[str, dict[str, Any]]:
                 "mid": int(ages.eq("mid").sum()),
                 "senior": int(ages.eq("senior").sum()),
             },
+            "academic_age_5yr_breakdown": {
+                "0-4": int(ages_5yr.eq("0-4").sum()),
+                "5-9": int(ages_5yr.eq("5-9").sum()),
+                "10-14": int(ages_5yr.eq("10-14").sum()),
+                "15+": int(ages_5yr.eq("15+").sum()),
+            },
         }
     return result
+
+
+def build_alphabetical_summary(root: Path, authors: pd.DataFrame) -> list[dict[str, Any]]:
+    alpha_csv = _read_csv(root / "data" / "processed" / "alphabetical_order_sensitivity.csv")
+    if not alpha_csv.empty:
+        return [
+            {
+                "subfield": canonical_subfield(_clean(row.get("subfield"), "unknown")),
+                "multi_author_papers": _integer(row.get("multi_author_papers", 0)),
+                "observed_alpha_pct": _number(row.get("observed_alpha_pct", 0.0)),
+                "expected_random_alpha_pct": _number(row.get("expected_random_alpha_pct", 0.0)),
+                "excess_intentional_alpha_pct": _number(row.get("excess_intentional_alpha_pct", 0.0)),
+            }
+            for row in alpha_csv.to_dict(orient="records")
+            if _clean(row.get("subfield"))
+        ]
+    if authors.empty or "is_paper_alphabetical" not in authors.columns or "paper_id" not in authors.columns:
+        return []
+    frame = authors.copy()
+    frame["_subfield"] = _column(frame, "subfield").map(
+        lambda v: canonical_subfield(_clean(v, "unknown"))
+    )
+    paper_level = frame.drop_duplicates(subset=["paper_id", "_subfield"])
+    rows: list[dict[str, Any]] = []
+    for subfield, grp in paper_level.groupby("_subfield", sort=True):
+        if not subfield or subfield == "unknown":
+            continue
+        obs_pct = round(100.0 * float(grp["is_paper_alphabetical"].fillna(False).astype(bool).mean()), 2)
+        rows.append(
+            {
+                "subfield": str(subfield),
+                "multi_author_papers": int(len(grp)),
+                "observed_alpha_pct": obs_pct,
+                "expected_random_alpha_pct": 0.0,
+                "excess_intentional_alpha_pct": 0.0,
+            }
+        )
+    return rows
 
 
 def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
@@ -473,9 +580,18 @@ def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
         author_gender = _gender_counts(authors)
         total_authors = len(authors)
         overall_unknown_pct = _pct(author_gender["unknown"], total_authors)
+        c_series = _column(authors, "country_code", "country").map(_normalise_country)
+        country_coverage_pct = round(100.0 * float(c_series.ne("UNKNOWN").mean()), 2)
+        age_series = pd.to_numeric(
+            authors["academic_age"] if "academic_age" in authors.columns else pd.Series(-1, index=authors.index),
+            errors="coerce",
+        ).fillna(-1)
+        age_coverage_pct = round(100.0 * float(age_series.ge(0).mean()), 2)
     else:
         total_authors = 0
         overall_unknown_pct = 0.0
+        country_coverage_pct = 0.0
+        age_coverage_pct = 0.0
 
     if not papers.empty:
         paper_id_column = "paper_id" if "paper_id" in papers.columns else None
@@ -508,6 +624,9 @@ def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
             "total_authors": total_authors,
             "overall_unknown_pct": overall_unknown_pct,
             "overall_unknown_rate": overall_unknown_pct / 100.0,
+            "country_coverage_pct": country_coverage_pct,
+            "age_coverage_pct": age_coverage_pct,
+            "gender_engine": "nomquamgender",
             "gender_confidence_gate": GENDER_CONFIDENCE_GATE,
             "gender_confidence_gate_p": GENDER_CONFIDENCE_GATE,
             "parquet_file_sizes": {
@@ -519,6 +638,7 @@ def build_story_summary(project_root: str | Path = ".") -> dict[str, Any]:
         "segregation": build_segregation(root, authors),
         "pipelineDropoff": build_pipeline_dropoff(root, authors),
         "countrySummary": build_country_summary(authors),
+        "alphabeticalSummary": build_alphabetical_summary(root, authors),
     }
     return summary
 

@@ -304,7 +304,8 @@ def test_offline_inference_classifies_common_names_without_api():
     )
 
     assert result.loc[0, "inferred_gender"] == "female"
-    assert result.loc[0, "inference_source"] == "gender_guesser"
+    assert result.loc[0, "inference_source"] == "nomquamgender"
+    assert result.loc[0, "female_prob"] >= 0.95
 
 
 def test_genderize_is_used_only_for_names_without_confident_offline_results():
@@ -419,6 +420,8 @@ validation:
   audit_sample_rate: 1.0
 enrichment:
   enabled: true
+  classification_thresholds:
+    require_country_validation: true
 """,
         encoding="utf-8",
     )

@@ -17,12 +17,29 @@ class ParsedName:
     family_name: str | None
 
 
+def _is_usable_given_token(token: str) -> bool:
+    stripped = token.rstrip(".")
+    if len(stripped) <= 1:
+        return False
+    # Reject hyphenated initials like "J.-P." or "A-B"
+    parts = [p.rstrip(".") for p in re.split(r"[-’']", stripped) if p.rstrip(".")]
+    return bool(parts) and any(len(part) > 1 for part in parts)
+
+
 def parse_name(name: str) -> ParsedName:
     """Parse a display name conservatively; initials are not given names."""
     if not isinstance(name, str):
         raise TypeError("name must be a string")
     full_name = " ".join(name.split())
-    tokens = _TOKEN.findall(full_name)
+    if "," in full_name and full_name.count(",") == 1:
+        family_part, given_part = [p.strip() for p in full_name.split(",", 1)]
+        if family_part and given_part:
+            full_name_for_parse = f"{given_part} {family_part}"
+        else:
+            full_name_for_parse = full_name
+    else:
+        full_name_for_parse = full_name
+    tokens = _TOKEN.findall(full_name_for_parse)
     while tokens and tokens[0].rstrip(".").casefold() in _TITLES:
         tokens.pop(0)
     while tokens and tokens[-1].rstrip(".").casefold() in _SUFFIXES:
@@ -31,7 +48,7 @@ def parse_name(name: str) -> ParsedName:
         return ParsedName(full_name, None, None)
 
     given_name = next(
-        (token.rstrip(".") for token in tokens[:-1] if len(token.rstrip(".")) > 1),
+        (token.rstrip(".") for token in tokens[:-1] if _is_usable_given_token(token)),
         None,
     )
     family_name = tokens[-1].rstrip(".") if len(tokens) > 1 else None

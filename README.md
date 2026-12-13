@@ -142,22 +142,48 @@ the original API XML responses.
 ## How names are classified
 
 Classification is an estimate based on an author's given name, not a claim about
-their gender identity:
+their gender identity (see `docs/methodology_literature_review.md` for full
+literature citations and benchmarks):
 
 1. The pipeline conservatively parses the display name, removes recognized
-   titles and suffixes, and uses the first non-initial name token as the given
-   name. Names without a usable given name remain `unknown`.
-2. The local `gender-guesser` dictionary is applied first. Clear `female` or
-   `male` matches meet the configured confidence threshold; weaker or
-   inconclusive results do not.
-3. If OpenAlex enrichment is enabled, a caller-verified profile may provide
-   explicit pronouns for Tier 1. Otherwise, Tier 2 accepts a probabilistic label
-   only when confidence is at least 0.95, its sample count is at least 100, and
-   the configured country guard passes. Name-only local
-   results without a qualifying sample count remain `unknown`.
+   titles and suffixes, handles `"Last, First"` format, rejects hyphenated
+   initials, and uses the first usable non-initial token as the given name.
+2. The offline **`nomquamgender`** 36-source Cultural Consensus Theory ensemble
+   (Van Buskirk, Clauset & Larremore 2023, ICWSM) runs first, preserving
+   continuous `female_prob` alongside sample counts and confidence gates
+   ($P \ge 0.90$ and $P \ge 0.95$). Uncovered names fall back to local
+   `gender-guesser`.
+3. Caller-verified profile URLs supplied via `run_pipeline(author_profile_urls=...)`
+   can provide Tier 1 explicit pronoun labels (`female`, `male`, `non_binary`).
+   Hard country gating is disabled by default (`require_country_validation: false`)
+   so mobile or unattributed authors are not dropped; country is used instead for
+   stratified `unknown` and error reporting.
 4. Genderize.io is called only when `GENDERIZE_API_KEY` is set. Without the key,
-   uncertain local results remain `unknown` and names are not sent to the
-   service.
+   uncertain local results remain `unknown`.
+
+Point-in-time country and academic age enrichment are enabled by default in
+`config.yaml` (pass `--no-enrichment` for fast offline runs):
+
+- **Country attribution**: queries OpenAlex via arXiv DataCite DOIs
+  (`doi:10.48550/arxiv.<id>`), `locations.landing_page_url`, and exact-title
+  fallback; records **all** listed point-in-time affiliations (`all_countries`,
+  `country_weight`) for whole and fractional country counting; matches unmatched
+  `raw_affiliation_strings` via the ROR v2 affiliation API (`chosen: true`); and
+  falls back to arXiv LaTeXML HTML (`arxiv.org/html/<id>`, `ltx_authors`) plus
+  academic email/ccTLD resolution (excluding multinational corporate domains).
+- **Academic age & authorship order**: extracts OpenAlex `counts_by_year` with
+  plausibility guards (`1900` sentinel filtering, pre-1960/50-year non-ORCID
+  homonym guards, `first_year_min2` sensitivity), computes legacy `[0–3, 4–7, 8+]`,
+  5-year `[0–4, 5–9, 10–14, 15+]`, and Robinson-Garcia (2020) cohorts, and tests
+  every multi-author paper for alphabetical surname order against the $1/n!$
+  chance baseline.
+
+In addition to primary summaries, the pipeline writes five peer-review
+robustness CSVs to `data/processed/`: `gender_sensitivity_analysis.csv`,
+`country_representation_summary.csv`, `academic_age_robustness.csv`,
+`alphabetical_order_sensitivity.csv`, and `audit_evaluation_metrics.csv`
+(Santamaría & Mihaljević `errorCoded`, `errorCodedWithoutNA`, `naCoded`,
+`errorGenderBias`).
 
 The output labels include `female`, `male`, `non_binary` (explicit pronoun
 evidence only), and `unknown`. Each output row records the inference source,

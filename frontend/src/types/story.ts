@@ -7,6 +7,9 @@ export interface CorpusMeta {
   total_authors: number;
   overall_unknown_pct: number;
   overall_unknown_rate: number;
+  country_coverage_pct?: number;
+  age_coverage_pct?: number;
+  gender_engine?: string;
   gender_confidence_gate: number;
   gender_confidence_gate_p: number;
   parquet_file_sizes: {
@@ -63,6 +66,13 @@ export interface AcademicAgeBreakdown {
   senior: number;
 }
 
+export interface AcademicAge5YrBreakdown {
+  "0-4": number;
+  "5-9": number;
+  "10-14": number;
+  "15+": number;
+}
+
 export interface CountrySubfieldSummary {
   subfield: string;
   label: string;
@@ -73,13 +83,26 @@ export interface CountrySubfieldSummary {
 export interface CountryDossier {
   paper_count: number;
   author_count: number;
+  fractional_author_count?: number;
+  fractional_paper_count?: number;
   ror_share: number;
+  html_share?: number;
   tld_share: number;
   unknown_pct: number;
   female_pct: number;
+  female_fractional_pct?: number;
   male_pct: number;
   top_subfields: CountrySubfieldSummary[];
   academic_age_breakdown: AcademicAgeBreakdown;
+  academic_age_5yr_breakdown?: AcademicAge5YrBreakdown;
+}
+
+export interface AlphabeticalSubfieldSummary {
+  subfield: string;
+  multi_author_papers: number;
+  observed_alpha_pct: number;
+  expected_random_alpha_pct: number;
+  excess_intentional_alpha_pct: number;
 }
 
 export interface StorySummary {
@@ -88,4 +111,5 @@ export interface StorySummary {
   segregation: SegregationSummary;
   pipelineDropoff: PipelineDropoffMetric[];
   countrySummary: Record<string, CountryDossier>;
+  alphabeticalSummary?: AlphabeticalSubfieldSummary[];
 }

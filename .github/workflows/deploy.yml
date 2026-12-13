@@ -63,13 +63,13 @@ jobs:
           PY
 
       - name: Ingest and Process Monthly arXiv Batch
-        run: python main.py --config .monthly-config.yaml --no-plots
+        run: python main.py --config .monthly-config.yaml --no-plots --no-enrichment
 
       - name: Append Monthly Parquet Batch
         run: python -m src.export.parquet_builder --append
 
-      - name: Run Stratified OpenAlex Enrichment
-        run: python -m src.enrichment.stratified_enricher --max-per-subfield 60
+      - name: Run Stratified OpenAlex, ROR, and arXiv HTML Enrichment
+        run: python -m src.enrichment.stratified_enricher --max-per-subfield 60 --max-html-papers 120
 
       - name: Build Story Summary
         run: python -m src.export.story_summary_builder
