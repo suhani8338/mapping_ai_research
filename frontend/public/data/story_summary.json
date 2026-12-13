@@ -4,29 +4,29 @@
       "start": "2025-11-01",
       "end": "2026-12-10"
     },
-    "total_papers": 9240,
-    "total_authors": 50767,
-    "overall_unknown_pct": 63.675222,
-    "overall_unknown_rate": 0.63675222,
-    "country_coverage_pct": 67.52,
-    "age_coverage_pct": 47.87,
+    "total_papers": 9241,
+    "total_authors": 50770,
+    "overall_unknown_pct": 63.673429,
+    "overall_unknown_rate": 0.63673429,
+    "country_coverage_pct": 67.45,
+    "age_coverage_pct": 52.4,
     "gender_engine": "nomquamgender",
     "gender_confidence_gate": 0.95,
     "gender_confidence_gate_p": 0.95,
     "parquet_file_sizes": {
-      "authors_enriched": 1109043,
-      "papers": 636901
+      "authors_enriched": 1113899,
+      "papers": 637014
     }
   },
   "coverageBySubfield": [
     {
       "subfield": "ai_governance_policy",
       "macro_cluster": "applied_socio_technical",
-      "female_pct": 15.268113,
-      "male_pct": 34.95702,
-      "unknown_pct": 49.774867,
-      "known_count": 1227,
-      "total_count": 2443
+      "female_pct": 15.249387,
+      "male_pct": 34.995912,
+      "unknown_pct": 49.754702,
+      "known_count": 1229,
+      "total_count": 2446
     },
     {
       "subfield": "core_theory_statistical_optimization",
@@ -121,40 +121,40 @@
   ],
   "segregation": {
     "macro_cluster_averages": {
-      "applied_socio_technical": 22.222222,
+      "applied_socio_technical": 22.529644,
       "core_infrastructure": 12.019231,
-      "rate_difference": 10.202991
+      "rate_difference": 10.510413
     },
     "chi_square_tests": [
       {
         "author_order": "first",
-        "chi2_statistic": 14.264069216576333,
-        "p_value": 0.16128375877518242,
+        "chi2_statistic": 14.288554295405934,
+        "p_value": 0.1602319350034731,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       },
       {
         "author_order": "last",
-        "chi2_statistic": 20.216880962921298,
-        "p_value": 0.02726682118776959,
+        "chi2_statistic": 20.252887139093453,
+        "p_value": 0.02694952026504016,
         "degrees_of_freedom": 10,
         "subfield_count": 11
       }
     ],
     "contrast": {
-      "z_statistic": 2.8594088837883684,
-      "p_value": 0.004244313272094218,
-      "applied_known_first_authors": 252,
+      "z_statistic": 2.9365382485280893,
+      "p_value": 0.0033189788830818795,
+      "applied_known_first_authors": 253,
       "core_known_first_authors": 208
     }
   },
   "pipelineDropoff": [
     {
       "subfield": "ai_governance_policy",
-      "p_first": 0.268551,
+      "p_first": 0.267606,
       "p_last": 0.279851,
-      "delta": -0.0113,
-      "p_value": 0.766299,
+      "delta": -0.012245,
+      "p_value": 0.747036,
       "cohort_notes": ">30%"
     },
     {
@@ -278,15 +278,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 89,
-        "mid": 29,
-        "senior": 89
+        "junior": 101,
+        "mid": 32,
+        "senior": 92
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 98,
-        "5-9": 31,
-        "10-14": 25,
-        "15+": 53
+        "0-4": 111,
+        "5-9": 33,
+        "10-14": 26,
+        "15+": 55
       }
     },
     "AM": {
@@ -460,15 +460,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 143,
-        "mid": 41,
-        "senior": 191
+        "junior": 171,
+        "mid": 49,
+        "senior": 204
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 153,
-        "5-9": 56,
-        "10-14": 43,
-        "15+": 123
+        "0-4": 185,
+        "5-9": 62,
+        "10-14": 48,
+        "15+": 129
       }
     },
     "AZ": {
@@ -542,15 +542,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 84,
-        "mid": 9,
-        "senior": 15
+        "junior": 94,
+        "mid": 11,
+        "senior": 19
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 90,
-        "5-9": 4,
-        "10-14": 5,
-        "15+": 9
+        "0-4": 100,
+        "5-9": 6,
+        "10-14": 8,
+        "15+": 10
       }
     },
     "BE": {
@@ -592,15 +592,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 27,
+        "junior": 29,
         "mid": 16,
-        "senior": 66
+        "senior": 69
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 32,
-        "5-9": 18,
-        "10-14": 19,
-        "15+": 40
+        "0-4": 34,
+        "5-9": 19,
+        "10-14": 20,
+        "15+": 41
       }
     },
     "BG": {
@@ -720,13 +720,13 @@
       "academic_age_breakdown": {
         "junior": 42,
         "mid": 6,
-        "senior": 57
+        "senior": 59
       },
       "academic_age_5yr_breakdown": {
         "0-4": 42,
         "5-9": 17,
         "10-14": 8,
-        "15+": 38
+        "15+": 40
       }
     },
     "BY": {
@@ -800,15 +800,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 284,
-        "mid": 102,
-        "senior": 289
+        "junior": 302,
+        "mid": 107,
+        "senior": 299
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 315,
-        "5-9": 107,
-        "10-14": 83,
-        "15+": 170
+        "0-4": 334,
+        "5-9": 114,
+        "10-14": 85,
+        "15+": 175
       }
     },
     "CH": {
@@ -850,65 +850,65 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 151,
+        "junior": 153,
         "mid": 74,
-        "senior": 269
+        "senior": 273
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 166,
-        "5-9": 101,
-        "10-14": 64,
-        "15+": 163
+        "0-4": 168,
+        "5-9": 103,
+        "10-14": 65,
+        "15+": 164
       }
     },
     "CL": {
-      "paper_count": 7,
-      "author_count": 20,
-      "fractional_author_count": 19.5,
-      "fractional_paper_count": 5.39,
-      "ror_share": 70.0,
-      "html_share": 0.0,
-      "tld_share": 0.0,
-      "unknown_pct": 15.0,
-      "female_pct": 25.0,
-      "female_fractional_pct": 29.4118,
-      "male_pct": 60.0,
+      "paper_count": 8,
+      "author_count": 24,
+      "fractional_author_count": 23.5,
+      "fractional_paper_count": 6.39,
+      "ror_share": 58.333333,
+      "html_share": 16.666667,
+      "tld_share": 16.666667,
+      "unknown_pct": 16.666667,
+      "female_pct": 20.833333,
+      "female_fractional_pct": 25.0,
+      "male_pct": 62.5,
       "top_subfields": [
         {
           "subfield": "ai_governance_policy",
           "label": "ai governance policy",
           "paper_count": 3,
-          "share_pct": 42.9
+          "share_pct": 37.5
+        },
+        {
+          "subfield": "hardware_systems",
+          "label": "hardware systems",
+          "paper_count": 2,
+          "share_pct": 25.0
         },
         {
           "subfield": "core_theory_statistical_optimization",
           "label": "core theory statistical optimization",
           "paper_count": 1,
-          "share_pct": 14.3
-        },
-        {
-          "subfield": "hardware_systems",
-          "label": "hardware systems",
-          "paper_count": 1,
-          "share_pct": 14.3
+          "share_pct": 12.5
         },
         {
           "subfield": "pretraining_foundations_architectures",
           "label": "pretraining foundations architectures",
           "paper_count": 1,
-          "share_pct": 14.3
+          "share_pct": 12.5
         }
       ],
       "academic_age_breakdown": {
         "junior": 7,
-        "mid": 3,
-        "senior": 5
+        "mid": 4,
+        "senior": 9
       },
       "academic_age_5yr_breakdown": {
         "0-4": 9,
-        "5-9": 1,
-        "10-14": 4,
-        "15+": 1
+        "5-9": 3,
+        "10-14": 5,
+        "15+": 3
       }
     },
     "CM": {
@@ -944,35 +944,35 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 10,
+        "junior": 11,
         "mid": 0,
         "senior": 5
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 10,
+        "0-4": 11,
         "5-9": 0,
         "10-14": 1,
         "15+": 4
       }
     },
     "CN": {
-      "paper_count": 1637,
-      "author_count": 8601,
-      "fractional_author_count": 8461.83,
-      "fractional_paper_count": 1321.89,
-      "ror_share": 97.198,
-      "html_share": 0.348797,
-      "tld_share": 0.0,
-      "unknown_pct": 97.953726,
-      "female_pct": 0.476689,
-      "female_fractional_pct": 22.063,
-      "male_pct": 1.569585,
+      "paper_count": 1634,
+      "author_count": 8561,
+      "fractional_author_count": 8422.33,
+      "fractional_paper_count": 1319.39,
+      "ror_share": 96.986333,
+      "html_share": 0.549001,
+      "tld_share": 0.198575,
+      "unknown_pct": 97.839037,
+      "female_pct": 0.478916,
+      "female_fractional_pct": 20.9809,
+      "male_pct": 1.682046,
       "top_subfields": [
         {
           "subfield": "robotics_kinematics",
           "label": "robotics kinematics",
-          "paper_count": 331,
-          "share_pct": 20.2
+          "paper_count": 329,
+          "share_pct": 20.1
         },
         {
           "subfield": "cybersecurity_ai",
@@ -994,15 +994,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 2300,
-        "mid": 249,
-        "senior": 623
+        "junior": 2900,
+        "mid": 318,
+        "senior": 852
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 2381,
-        "5-9": 249,
-        "10-14": 160,
-        "15+": 382
+        "0-4": 3009,
+        "5-9": 320,
+        "10-14": 211,
+        "15+": 530
       }
     },
     "CO": {
@@ -1158,22 +1158,22 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 19,
+        "junior": 20,
         "mid": 9,
-        "senior": 42
+        "senior": 45
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 21,
+        "0-4": 22,
         "5-9": 8,
         "10-14": 13,
-        "15+": 28
+        "15+": 31
       }
     },
     "DE": {
       "paper_count": 528,
       "author_count": 1716,
       "fractional_author_count": 1644.24,
-      "fractional_paper_count": 349.78,
+      "fractional_paper_count": 349.57,
       "ror_share": 96.853147,
       "html_share": 2.447552,
       "tld_share": 0.2331,
@@ -1208,15 +1208,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 488,
-        "mid": 270,
-        "senior": 741
+        "junior": 502,
+        "mid": 276,
+        "senior": 746
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 569,
-        "5-9": 302,
-        "10-14": 174,
-        "15+": 454
+        "0-4": 584,
+        "5-9": 309,
+        "10-14": 176,
+        "15+": 455
       }
     },
     "DK": {
@@ -1308,12 +1308,12 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 4,
+        "junior": 5,
         "mid": 1,
         "senior": 3
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 4,
+        "0-4": 5,
         "5-9": 1,
         "10-14": 2,
         "15+": 1
@@ -1492,13 +1492,13 @@
       "academic_age_breakdown": {
         "junior": 95,
         "mid": 44,
-        "senior": 156
+        "senior": 157
       },
       "academic_age_5yr_breakdown": {
         "0-4": 108,
         "5-9": 48,
         "10-14": 32,
-        "15+": 107
+        "15+": 108
       }
     },
     "ET": {
@@ -1578,14 +1578,14 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 31,
-        "mid": 23,
-        "senior": 82
+        "junior": 33,
+        "mid": 24,
+        "senior": 83
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 38,
-        "5-9": 26,
-        "10-14": 20,
+        "0-4": 40,
+        "5-9": 27,
+        "10-14": 21,
         "15+": 52
       }
     },
@@ -1660,35 +1660,35 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 117,
-        "mid": 70,
-        "senior": 226
+        "junior": 119,
+        "mid": 72,
+        "senior": 232
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 138,
-        "5-9": 76,
-        "10-14": 46,
-        "15+": 153
+        "0-4": 141,
+        "5-9": 78,
+        "10-14": 47,
+        "15+": 157
       }
     },
     "GB": {
-      "paper_count": 529,
-      "author_count": 1559,
-      "fractional_author_count": 1443.58,
-      "fractional_paper_count": 308.19,
-      "ror_share": 96.536241,
-      "html_share": 10.262989,
-      "tld_share": 0.384862,
-      "unknown_pct": 44.515715,
-      "female_pct": 14.175754,
+      "paper_count": 528,
+      "author_count": 1558,
+      "fractional_author_count": 1443.08,
+      "fractional_paper_count": 307.67,
+      "ror_share": 96.534018,
+      "html_share": 10.269576,
+      "tld_share": 0.385109,
+      "unknown_pct": 44.480103,
+      "female_pct": 14.184852,
       "female_fractional_pct": 26.2292,
-      "male_pct": 41.308531,
+      "male_pct": 41.335045,
       "top_subfields": [
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
           "paper_count": 117,
-          "share_pct": 22.1
+          "share_pct": 22.2
         },
         {
           "subfield": "human_ai_interaction_edtech",
@@ -1710,15 +1710,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 396,
-        "mid": 167,
-        "senior": 587
+        "junior": 422,
+        "mid": 180,
+        "senior": 609
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 440,
-        "5-9": 179,
-        "10-14": 144,
-        "15+": 387
+        "0-4": 471,
+        "5-9": 193,
+        "10-14": 148,
+        "15+": 399
       }
     },
     "GH": {
@@ -1805,11 +1805,11 @@
       ],
       "academic_age_breakdown": {
         "junior": 28,
-        "mid": 15,
+        "mid": 16,
         "senior": 39
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 31,
+        "0-4": 32,
         "5-9": 18,
         "10-14": 13,
         "15+": 20
@@ -1854,15 +1854,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 187,
-        "mid": 21,
-        "senior": 80
+        "junior": 234,
+        "mid": 30,
+        "senior": 113
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 197,
-        "5-9": 23,
-        "10-14": 17,
-        "15+": 51
+        "0-4": 250,
+        "5-9": 33,
+        "10-14": 23,
+        "15+": 71
       }
     },
     "HR": {
@@ -1954,12 +1954,12 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 5,
+        "junior": 6,
         "mid": 2,
         "senior": 14
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 5,
+        "0-4": 6,
         "5-9": 4,
         "10-14": 3,
         "15+": 9
@@ -2004,15 +2004,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 18,
+        "junior": 21,
         "mid": 5,
-        "senior": 12
+        "senior": 20
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 20,
-        "5-9": 9,
-        "10-14": 3,
-        "15+": 3
+        "0-4": 23,
+        "5-9": 10,
+        "10-14": 4,
+        "15+": 9
       }
     },
     "IE": {
@@ -2054,13 +2054,13 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 20,
+        "junior": 21,
         "mid": 10,
-        "senior": 47
+        "senior": 48
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 22,
-        "5-9": 11,
+        "0-4": 23,
+        "5-9": 12,
         "10-14": 18,
         "15+": 26
       }
@@ -2104,15 +2104,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 27,
+        "junior": 28,
         "mid": 20,
-        "senior": 58
+        "senior": 60
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 35,
-        "5-9": 19,
+        "0-4": 36,
+        "5-9": 20,
         "10-14": 12,
-        "15+": 39
+        "15+": 40
       }
     },
     "IN": {
@@ -2154,15 +2154,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 236,
-        "mid": 54,
-        "senior": 146
+        "junior": 291,
+        "mid": 64,
+        "senior": 169
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 252,
-        "5-9": 54,
-        "10-14": 41,
-        "15+": 89
+        "0-4": 308,
+        "5-9": 64,
+        "10-14": 47,
+        "15+": 105
       }
     },
     "IQ": {
@@ -2204,53 +2204,53 @@
       }
     },
     "IR": {
-      "paper_count": 36,
-      "author_count": 93,
-      "fractional_author_count": 92.5,
-      "fractional_paper_count": 28.25,
-      "ror_share": 98.924731,
-      "html_share": 2.150538,
+      "paper_count": 35,
+      "author_count": 90,
+      "fractional_author_count": 89.5,
+      "fractional_paper_count": 27.25,
+      "ror_share": 98.888889,
+      "html_share": 2.222222,
       "tld_share": 0.0,
-      "unknown_pct": 35.483871,
-      "female_pct": 13.978495,
-      "female_fractional_pct": 21.8487,
-      "male_pct": 50.537634,
+      "unknown_pct": 35.555556,
+      "female_pct": 13.333333,
+      "female_fractional_pct": 20.8696,
+      "male_pct": 51.111111,
       "top_subfields": [
         {
           "subfield": "multilingual_nlp",
           "label": "multilingual nlp",
           "paper_count": 10,
-          "share_pct": 27.8
+          "share_pct": 28.6
         },
         {
           "subfield": "healthcare_ai",
           "label": "healthcare ai",
           "paper_count": 8,
-          "share_pct": 22.2
+          "share_pct": 22.9
         },
         {
           "subfield": "hardware_systems",
           "label": "hardware systems",
           "paper_count": 6,
-          "share_pct": 16.7
+          "share_pct": 17.1
         },
         {
-          "subfield": "ai_governance_policy",
-          "label": "ai governance policy",
-          "paper_count": 3,
-          "share_pct": 8.3
+          "subfield": "core_theory_statistical_optimization",
+          "label": "core theory statistical optimization",
+          "paper_count": 2,
+          "share_pct": 5.7
         }
       ],
       "academic_age_breakdown": {
-        "junior": 32,
+        "junior": 36,
         "mid": 7,
-        "senior": 36
+        "senior": 34
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 33,
-        "5-9": 10,
-        "10-14": 9,
-        "15+": 23
+        "0-4": 37,
+        "5-9": 9,
+        "10-14": 10,
+        "15+": 21
       }
     },
     "IS": {
@@ -2293,16 +2293,16 @@
     },
     "IT": {
       "paper_count": 191,
-      "author_count": 625,
-      "fractional_author_count": 600.79,
-      "fractional_paper_count": 123.66,
-      "ror_share": 93.76,
-      "html_share": 1.28,
+      "author_count": 630,
+      "fractional_author_count": 605.79,
+      "fractional_paper_count": 123.9,
+      "ror_share": 93.809524,
+      "html_share": 2.063492,
       "tld_share": 0.0,
-      "unknown_pct": 16.32,
-      "female_pct": 18.56,
-      "female_fractional_pct": 22.5292,
-      "male_pct": 65.12,
+      "unknown_pct": 16.507937,
+      "female_pct": 18.571429,
+      "female_fractional_pct": 22.5931,
+      "male_pct": 64.920635,
       "top_subfields": [
         {
           "subfield": "robotics_kinematics",
@@ -2330,15 +2330,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 177,
-        "mid": 94,
-        "senior": 326
+        "junior": 180,
+        "mid": 95,
+        "senior": 331
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 202,
+        "0-4": 206,
         "5-9": 109,
-        "10-14": 59,
-        "15+": 227
+        "10-14": 60,
+        "15+": 231
       }
     },
     "JO": {
@@ -2418,15 +2418,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 158,
-        "mid": 64,
-        "senior": 290
+        "junior": 168,
+        "mid": 68,
+        "senior": 295
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 180,
-        "5-9": 73,
-        "10-14": 67,
-        "15+": 192
+        "0-4": 191,
+        "5-9": 77,
+        "10-14": 68,
+        "15+": 195
       }
     },
     "KE": {
@@ -2582,15 +2582,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 328,
-        "mid": 54,
-        "senior": 165
+        "junior": 373,
+        "mid": 63,
+        "senior": 199
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 354,
-        "5-9": 44,
-        "10-14": 34,
-        "15+": 115
+        "0-4": 405,
+        "5-9": 48,
+        "10-14": 47,
+        "15+": 135
       }
     },
     "KW": {
@@ -2754,13 +2754,13 @@
       "academic_age_breakdown": {
         "junior": 13,
         "mid": 0,
-        "senior": 1
+        "senior": 2
       },
       "academic_age_5yr_breakdown": {
         "0-4": 13,
         "5-9": 0,
         "10-14": 0,
-        "15+": 1
+        "15+": 2
       }
     },
     "LT": {
@@ -2840,15 +2840,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 8,
+        "junior": 10,
         "mid": 6,
-        "senior": 25
+        "senior": 27
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 8,
+        "0-4": 10,
         "5-9": 14,
-        "10-14": 5,
-        "15+": 12
+        "10-14": 6,
+        "15+": 13
       }
     },
     "LV": {
@@ -3144,15 +3144,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 14,
+        "junior": 21,
         "mid": 0,
-        "senior": 8
+        "senior": 10
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 14,
+        "0-4": 21,
         "5-9": 0,
         "10-14": 3,
-        "15+": 5
+        "15+": 7
       }
     },
     "MR": {
@@ -3259,12 +3259,12 @@
       ],
       "academic_age_breakdown": {
         "junior": 18,
-        "mid": 4,
+        "mid": 5,
         "senior": 7
       },
       "academic_age_5yr_breakdown": {
         "0-4": 18,
-        "5-9": 5,
+        "5-9": 6,
         "10-14": 3,
         "15+": 3
       }
@@ -3310,13 +3310,13 @@
       "academic_age_breakdown": {
         "junior": 27,
         "mid": 7,
-        "senior": 20
+        "senior": 22
       },
       "academic_age_5yr_breakdown": {
         "0-4": 29,
         "5-9": 10,
-        "10-14": 9,
-        "15+": 6
+        "10-14": 10,
+        "15+": 7
       }
     },
     "NA": {
@@ -3396,13 +3396,13 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 18,
-        "mid": 6,
+        "junior": 24,
+        "mid": 9,
         "senior": 7
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 20,
-        "5-9": 4,
+        "0-4": 28,
+        "5-9": 5,
         "10-14": 5,
         "15+": 2
       }
@@ -3446,15 +3446,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 102,
-        "mid": 53,
-        "senior": 225
+        "junior": 107,
+        "mid": 58,
+        "senior": 237
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 112,
-        "5-9": 62,
-        "10-14": 79,
-        "15+": 127
+        "0-4": 117,
+        "5-9": 69,
+        "10-14": 81,
+        "15+": 135
       }
     },
     "NO": {
@@ -3546,15 +3546,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 5,
+        "junior": 12,
         "mid": 1,
-        "senior": 3
+        "senior": 7
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 5,
-        "5-9": 1,
-        "10-14": 0,
-        "15+": 3
+        "0-4": 12,
+        "5-9": 2,
+        "10-14": 2,
+        "15+": 4
       }
     },
     "NZ": {
@@ -3596,15 +3596,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 9,
+        "junior": 11,
         "mid": 1,
-        "senior": 15
+        "senior": 18
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 9,
-        "5-9": 2,
+        "0-4": 11,
+        "5-9": 3,
         "10-14": 0,
-        "15+": 14
+        "15+": 16
       }
     },
     "OM": {
@@ -3760,15 +3760,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 19,
+        "junior": 20,
         "mid": 4,
-        "senior": 18
+        "senior": 19
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 22,
+        "0-4": 23,
         "5-9": 5,
         "10-14": 5,
-        "15+": 9
+        "15+": 10
       }
     },
     "PL": {
@@ -4026,12 +4026,12 @@
       "academic_age_breakdown": {
         "junior": 19,
         "mid": 16,
-        "senior": 33
+        "senior": 34
       },
       "academic_age_5yr_breakdown": {
         "0-4": 22,
         "5-9": 16,
-        "10-14": 11,
+        "10-14": 12,
         "15+": 19
       }
     },
@@ -4162,12 +4162,12 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 18,
+        "junior": 19,
         "mid": 1,
         "senior": 3
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 18,
+        "0-4": 19,
         "5-9": 1,
         "10-14": 0,
         "15+": 3
@@ -4294,13 +4294,13 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 46,
-        "mid": 27,
+        "junior": 49,
+        "mid": 28,
         "senior": 119
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 54,
-        "5-9": 30,
+        "0-4": 57,
+        "5-9": 31,
         "10-14": 28,
         "15+": 80
       }
@@ -4344,15 +4344,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 247,
-        "mid": 37,
-        "senior": 116
+        "junior": 291,
+        "mid": 46,
+        "senior": 127
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 259,
-        "5-9": 44,
-        "10-14": 29,
-        "15+": 68
+        "0-4": 307,
+        "5-9": 49,
+        "10-14": 30,
+        "15+": 78
       }
     },
     "SI": {
@@ -4532,15 +4532,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 16,
-        "mid": 6,
-        "senior": 13
+        "junior": 17,
+        "mid": 7,
+        "senior": 19
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 18,
-        "5-9": 9,
-        "10-14": 5,
-        "15+": 3
+        "0-4": 20,
+        "5-9": 12,
+        "10-14": 7,
+        "15+": 4
       }
     },
     "TJ": {
@@ -4702,15 +4702,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 36,
-        "mid": 0,
-        "senior": 32
+        "junior": 45,
+        "mid": 4,
+        "senior": 44
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 36,
-        "5-9": 6,
-        "10-14": 5,
-        "15+": 21
+        "0-4": 46,
+        "5-9": 10,
+        "10-14": 8,
+        "15+": 29
       }
     },
     "TZ": {
@@ -4734,12 +4734,12 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 0,
+        "junior": 1,
         "mid": 0,
         "senior": 0
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 0,
+        "0-4": 1,
         "5-9": 0,
         "10-14": 0,
         "15+": 0
@@ -4840,17 +4840,17 @@
       }
     },
     "US": {
-      "paper_count": 2719,
+      "paper_count": 2718,
       "author_count": 11525,
       "fractional_author_count": 11257.4,
-      "fractional_paper_count": 2202.84,
+      "fractional_paper_count": 2201.84,
       "ror_share": 97.492408,
-      "html_share": 2.776573,
+      "html_share": 2.819957,
       "tld_share": 0.347072,
-      "unknown_pct": 55.462039,
-      "female_pct": 10.741866,
-      "female_fractional_pct": 24.1329,
-      "male_pct": 33.796095,
+      "unknown_pct": 55.444685,
+      "female_pct": 10.733189,
+      "female_fractional_pct": 24.1033,
+      "male_pct": 33.822126,
       "top_subfields": [
         {
           "subfield": "healthcare_ai",
@@ -4861,8 +4861,8 @@
         {
           "subfield": "hardware_systems",
           "label": "hardware systems",
-          "paper_count": 415,
-          "share_pct": 15.3
+          "paper_count": 414,
+          "share_pct": 15.2
         },
         {
           "subfield": "human_ai_interaction_edtech",
@@ -4878,15 +4878,15 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 3156,
-        "mid": 1069,
-        "senior": 3446
+        "junior": 3497,
+        "mid": 1159,
+        "senior": 3642
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 3443,
-        "5-9": 1234,
-        "10-14": 873,
-        "15+": 2121
+        "0-4": 3809,
+        "5-9": 1332,
+        "10-14": 933,
+        "15+": 2224
       }
     },
     "UY": {
@@ -4910,12 +4910,12 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 5,
+        "junior": 6,
         "mid": 1,
         "senior": 1
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 6,
+        "0-4": 7,
         "5-9": 1,
         "10-14": 0,
         "15+": 0
@@ -5030,14 +5030,14 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 12,
-        "mid": 1,
-        "senior": 7
+        "junior": 14,
+        "mid": 3,
+        "senior": 9
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 12,
-        "5-9": 1,
-        "10-14": 0,
+        "0-4": 14,
+        "5-9": 3,
+        "10-14": 2,
         "15+": 7
       }
     },
@@ -5118,24 +5118,24 @@
         }
       ],
       "academic_age_breakdown": {
-        "junior": 18,
-        "mid": 14,
-        "senior": 26
+        "junior": 20,
+        "mid": 16,
+        "senior": 28
       },
       "academic_age_5yr_breakdown": {
-        "0-4": 19,
-        "5-9": 14,
+        "0-4": 22,
+        "5-9": 16,
         "10-14": 9,
-        "15+": 16
+        "15+": 17
       }
     }
   },
   "alphabeticalSummary": [
     {
       "subfield": "ai_governance_policy",
-      "multi_author_papers": 120,
+      "multi_author_papers": 122,
       "observed_alpha_pct": 100.0,
-      "expected_random_alpha_pct": 15.81,
+      "expected_random_alpha_pct": 15.82,
       "excess_intentional_alpha_pct": 100.0
     },
     {
@@ -5196,9 +5196,9 @@
     },
     {
       "subfield": "robotics_kinematics",
-      "multi_author_papers": 351,
+      "multi_author_papers": 352,
       "observed_alpha_pct": 100.0,
-      "expected_random_alpha_pct": 6.24,
+      "expected_random_alpha_pct": 6.22,
       "excess_intentional_alpha_pct": 100.0
     },
     {
