@@ -15,7 +15,17 @@ ARXIV_NAMESPACE = {"arxiv": "http://arxiv.org/schemas/atom"}
 
 
 class ArxivClient:
-    MAX_ATTEMPTS = 3
+    MAX_ATTEMPTS = 6
+    MAX_BACKOFF_SECONDS = 120.0
+
+    @classmethod
+    def _retry_delay(cls, response: requests.Response, attempt: int) -> float:
+        retry_after = response.headers.get("Retry-After", "")
+        try:
+            delay = float(retry_after)
+        except ValueError:
+            delay = 5.0 * 2**attempt if response.status_code == 429 else 2.0**attempt
+        return min(max(delay, 0.0), cls.MAX_BACKOFF_SECONDS)
 
     def __init__(
         self,
@@ -62,8 +72,11 @@ class ArxivClient:
                 f"{ARXIV_API_URL}?{params}", timeout=self._timeout_seconds
             )
             self._last_request_at = time.monotonic()
-            if response.status_code == 503 and attempt < self.MAX_ATTEMPTS - 1:
-                time.sleep(2**attempt)
+            if (
+                response.status_code in {429, 500, 502, 503, 504}
+                and attempt < self.MAX_ATTEMPTS - 1
+            ):
+                time.sleep(self._retry_delay(response, attempt))
                 continue
             response.raise_for_status()
             return self._parse_feed(response.text)

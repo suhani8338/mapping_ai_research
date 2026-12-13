@@ -19,9 +19,10 @@ ATOM_FEED = """\
 
 
 class FakeResponse:
-    def __init__(self, status_code, text=""):
+    def __init__(self, status_code, text="", headers=None):
         self.status_code = status_code
         self.text = text
+        self.headers = headers or {}
 
     def raise_for_status(self):
         if self.status_code >= 400:
@@ -38,6 +39,24 @@ class FakeSession:
         self.calls += 1
         self.urls.append(url)
         return self.responses.pop(0)
+
+
+def test_retries_arxiv_rate_limit_with_retry_after(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("src.ingestion.arxiv_client.time.sleep", sleeps.append)
+    session = FakeSession()
+    session.responses = [
+        FakeResponse(429, headers={"Retry-After": "7"}),
+        FakeResponse(429),
+        FakeResponse(200, ATOM_FEED),
+    ]
+    client = ArxivClient(session=session, delay_seconds=0)
+
+    entries = client.query("cat:cs.CL")
+
+    assert session.calls == 3
+    assert sleeps == [7, 10]
+    assert entries[0]["paper_id"] == "2501.00001"
 
 
 def test_retries_arxiv_service_unavailable(monkeypatch):
