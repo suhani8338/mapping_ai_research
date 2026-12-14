@@ -44,10 +44,8 @@ export class UnitCanvas {
   private readonly context: CanvasRenderingContext2D;
   private readonly svg: SVGSVGElement;
   private readonly tooltip: HTMLElement;
-  private readonly gateControl: HTMLSelectElement;
-  private readonly gateControls: HTMLElement;
-  private readonly beatLabel: HTMLElement | null;
-  private readonly unknownToggleWrap: HTMLElement | null;
+  private readonly gateControl: HTMLSelectElement | null;
+  private readonly gateControls: HTMLElement | null;
   private readonly resetClustersBtn: HTMLButtonElement | null;
   private readonly summary: HTMLElement;
   private readonly resizeObserver: ResizeObserver;
@@ -75,11 +73,11 @@ export class UnitCanvas {
     const canvas = stageScreen?.querySelector<HTMLCanvasElement>("canvas");
     const svg = stageScreen?.querySelector<SVGSVGElement>("svg");
     const tooltip = stageScreen?.querySelector<HTMLElement>(".paper-tooltip");
-    const gateControl = stage?.querySelector<HTMLSelectElement>("#confidence-gate");
-    const gateControls = stage?.querySelector<HTMLElement>(".confidence-control");
+    const gateControl = stage?.querySelector<HTMLSelectElement>("#confidence-gate") ?? null;
+    const gateControls = stage?.querySelector<HTMLElement>(".confidence-control") ?? null;
     const summary = document.querySelector<HTMLElement>("#canvasA11ySummary");
-    if (!stage || !stageScreen || !canvas || !svg || !tooltip || !gateControl || !gateControls || !summary) {
-      throw new Error("Unit canvas requires its stage, canvas, SVG, tooltip, gate, and summary");
+    if (!stage || !stageScreen || !canvas || !svg || !tooltip || !summary) {
+      throw new Error("Unit canvas requires its stage, canvas, SVG, tooltip, and summary");
     }
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Could not initialize the story canvas 2D context");
@@ -92,8 +90,6 @@ export class UnitCanvas {
     this.tooltip = tooltip;
     this.gateControl = gateControl;
     this.gateControls = gateControls;
-    this.beatLabel = document.querySelector<HTMLElement>("#stage-beat-label");
-    this.unknownToggleWrap = document.querySelector<HTMLElement>("#stage-unknown-toggle");
     this.resetClustersBtn = document.querySelector<HTMLButtonElement>("#reset-clusters-btn");
     this.summary = summary;
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -104,7 +100,7 @@ export class UnitCanvas {
     this.svg.addEventListener("pointermove", this.onPointerMove);
     this.svg.addEventListener("pointerleave", this.onPointerLeave);
     this.svg.addEventListener("keydown", this.onKeyDown);
-    this.gateControl.addEventListener("change", this.onGateChange);
+    this.gateControl?.addEventListener("change", this.onGateChange);
     this.resetClustersBtn?.addEventListener("click", this.onResetClusters);
     this.resize();
   }
@@ -131,16 +127,12 @@ export class UnitCanvas {
     this.beat = state.sceneIndex;
     this.reducedMotion = state.reducedMotion;
     this.canvas.style.visibility = this.beat === 5 ? "hidden" : "visible";
-    if (this.beatLabel) {
-      this.beatLabel.textContent = BEAT_LABELS[this.beat] ?? `0${this.beat}`;
-    }
-    if (this.unknownToggleWrap) {
-      this.unknownToggleWrap.hidden = this.beat !== 2;
-    }
     if (this.resetClustersBtn) {
       this.resetClustersBtn.hidden = this.beat !== 3;
     }
-    this.gateControls.hidden = this.beat < 1 || this.beat > 4;
+    if (this.gateControls) {
+      this.gateControls.hidden = this.beat < 1 || this.beat > 4;
+    }
     this.stage.style.setProperty("--scene-progress", String(state.sceneProgress));
     if (beatChanged) {
       this.hideTooltip();
@@ -228,28 +220,6 @@ export class UnitCanvas {
     const height = this.canvasHeight;
     if (!width || !height) return;
     context.clearRect(0, 0, width, height);
-    context.fillStyle = COLORS.paperLow;
-    context.fillRect(0, 0, width, height);
-
-    let moving = false;
-    if (this.beat === 0) {
-      this.units.forEach((unit, index) => {
-        const target = this.targets[index];
-        if (!target) return;
-        if (this.reducedMotion) {
-          unit.x = target.x;
-          unit.y = target.y;
-        } else {
-          unit.vx = (unit.vx + (target.x - unit.x) * 0.1) * 0.78;
-          unit.vy = (unit.vy + (target.y - unit.y) * 0.1) * 0.78;
-          unit.x += unit.vx;
-          unit.y += unit.vy;
-          moving ||= Math.abs(target.x - unit.x) + Math.abs(target.y - unit.y) > 0.25;
-        }
-        this.drawUnit(context, unit.x, unit.y, target.hollow, target.color);
-      });
-    }
-    if (moving) this.requestDraw();
   };
 
   private drawUnit(
@@ -351,21 +321,16 @@ export class UnitCanvas {
         <text x="44" y="55" fill="${COLORS.cream}">Female</text>
         <rect x="108" y="46" width="10" height="10" rx="2" fill="${COLORS.mulberry}" />
         <text x="124" y="55" fill="${COLORS.cream}">Male</text>
-        ${this.showUnknown ? `
-          <rect x="176" y="46" width="10" height="10" rx="2" fill="none" stroke="${COLORS.mulberryStroke}" stroke-dasharray="2 2" stroke-width="1.3" />
-          <text x="192" y="55" fill="${COLORS.muted}">Unknown (unclassified)</text>
-        ` : `<text x="176" y="55" fill="${COLORS.muted}">Unknown coverage hidden</text>`}
+        <rect x="176" y="46" width="10" height="10" rx="2" fill="rgba(235,195,144,0.14)" />
+        <text x="192" y="55" fill="${COLORS.muted}">Unknown (unclassified)</text>
       </g>`;
     const bars = rows.map((row, index) => {
       const y = startY + index * rowHeight;
       const femaleW = barWidth * (row.female_total_pct / 100);
       const maleW = barWidth * (row.male_total_pct / 100);
-      const unknownW = Math.max(0, barWidth - femaleW - maleW);
       const labelText = formatSubfield(row.subfield);
       const short = labelText.length > 27 ? `${labelText.slice(0, 26)}…` : labelText;
-      const rightLabel = this.showUnknown
-        ? `${row.unknown_pct.toFixed(0)}% unknown`
-        : `${(100 - row.unknown_pct).toFixed(0)}% known`;
+      const rightLabel = `${row.unknown_pct.toFixed(0)}% unknown`;
       return `
         <g>
           <text x="${barX - 10}" y="${y + 13}" fill="${COLORS.cream}" font-size="11" text-anchor="end">
@@ -374,9 +339,6 @@ export class UnitCanvas {
           <rect x="${barX}" y="${y}" width="${barWidth}" height="16" rx="2" fill="rgba(235,195,144,0.08)" />
           <rect x="${barX}" y="${y}" width="${femaleW}" height="16" rx="1" fill="${COLORS.cream}" />
           <rect x="${barX + femaleW}" y="${y}" width="${maleW}" height="16" fill="${COLORS.mulberry}" />
-          ${this.showUnknown ? `<rect x="${barX + femaleW + maleW}" y="${y}" width="${unknownW}" height="16" rx="1"
-            fill="none" stroke="${COLORS.mulberryStroke}" stroke-width="calc(var(--k) * 1.2px)"
-            stroke-dasharray="3 3" />` : ""}
           <text x="${barX + barWidth + 10}" y="${y + 12}" fill="${COLORS.muted}" font-size="10">
             ${rightLabel}
           </text>
@@ -392,7 +354,7 @@ export class UnitCanvas {
         ${legend}
         ${bars}
         <text x="28" y="${totalHeight - 14}" fill="${COLORS.muted}" font-size="11">
-          Sorted by unclassified share · dashed outlines preserve unclassified records
+          Sorted by unclassified share
         </text>`,
     };
   }
@@ -702,7 +664,7 @@ export class UnitCanvas {
   };
 
   private readonly onGateChange = (): void => {
-    const value: ConfidenceGate = this.gateControl.value === "0.90" ? "0.90" : "0.95";
+    const value: ConfidenceGate = this.gateControl?.value === "0.90" ? "0.90" : "0.95";
     const previousGate = this.gate;
     this.gate = value;
     this.hideTooltip();
@@ -720,7 +682,7 @@ export class UnitCanvas {
       if (sequence !== this.querySequence) return;
       console.error("Could not recalculate story coverage.", error);
       this.gate = previousGate;
-      this.gateControl.value = previousGate;
+      if (this.gateControl) this.gateControl.value = previousGate;
       this.gateLoading = false;
       this.updateSummary();
       this.showGateMessage(

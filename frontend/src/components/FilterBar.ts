@@ -21,7 +21,7 @@ function optionLabel(key: FilterKey, value: string): string {
 
 export class FilterBar {
   private readonly state: FilterState;
-  private genderDisabled = false;
+  private chartsMode = true;
 
   constructor(
     private readonly container: HTMLElement,
@@ -56,8 +56,9 @@ export class FilterBar {
   }
 
   setGenderDisabled(disabled: boolean): void {
-    if (this.genderDisabled === disabled) return;
-    this.genderDisabled = disabled;
+    const nextChartsMode = !disabled;
+    if (this.chartsMode === nextChartsMode) return;
+    this.chartsMode = nextChartsMode;
     this.render();
   }
 
@@ -137,12 +138,14 @@ export class FilterBar {
       this.options.macroClusters,
       openKey === "macroClusters",
     );
-    this.addChoiceGroup(
-      "Subfields",
-      "subfields",
-      this.options.subfields,
-      openKey === "subfields",
-    );
+    if (!this.chartsMode) {
+      this.addChoiceGroup(
+        "Subfields",
+        "subfields",
+        this.options.subfields,
+        openKey === "subfields",
+      );
+    }
     this.addChoiceGroup(
       "Countries",
       "countries",
@@ -154,13 +157,6 @@ export class FilterBar {
       "academicCohorts",
       this.options.academicCohorts,
       openKey === "academicCohorts",
-    );
-    this.addChoiceGroup(
-      "Gender",
-      "genders",
-      this.options.genders,
-      !this.genderDisabled && openKey === "genders",
-      this.genderDisabled,
     );
     this.addYearRange();
 

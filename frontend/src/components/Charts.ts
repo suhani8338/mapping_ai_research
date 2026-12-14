@@ -127,7 +127,7 @@ export class Charts {
     const maxAxis = Math.min(100, Math.ceil(maxFemale / 10) * 10);
     const options: EChartsOption = {
       color: clusters.map((cluster) => CLUSTER_COLORS[cluster] ?? COLORS.muted),
-      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
+      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -143,7 +143,7 @@ export class Charts {
             `Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
+      legend: { bottom: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
       xAxis: {
         type: "value",
         min: 0,
@@ -197,7 +197,7 @@ export class Charts {
       ],
     }));
     const options: EChartsOption = {
-      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
+      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "item",
         formatter: (item) => {
@@ -219,7 +219,7 @@ export class Charts {
         },
       },
       legend: {
-        top: 0,
+        bottom: 0,
         left: 0,
         data: ["First author", "Last author"],
         textStyle: { color: COLORS.text, fontSize: 12 },
@@ -290,15 +290,12 @@ export class Charts {
       barMaxWidth: 16,
       data: rows.map((row) => row.unknown_pct),
       itemStyle: {
-        color: COLORS.unknown,
-        borderColor: COLORS.unknownBorder,
-        borderType: "dashed" as const,
-        borderWidth: 1.5,
+        color: "rgba(235, 195, 144, 0.12)",
         borderRadius: [0, 2, 2, 0],
       },
     };
     const options: EChartsOption = {
-      grid: { top: 44, bottom: 28, left: 10, right: 20, containLabel: true },
+      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -313,7 +310,7 @@ export class Charts {
             `<br/>Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { top: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
+      legend: { bottom: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
       xAxis: {
         type: "value",
         min: 0,

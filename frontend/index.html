@@ -17,10 +17,6 @@
     <title>The burden of saving the world.</title>
   </head>
   <body>
-    <nav class="site-header" aria-label="Primary navigation">
-      <a class="explorer-link" href="#explorer">Jump to explorer ↓</a>
-      <a class="story-link" href="#story">Back to story ↑</a>
-    </nav>
     <div id="scroll-progress" class="scroll-progress" role="meter"
       aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="0"></div>
@@ -43,52 +39,14 @@
             </a>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-visual__frame">
-            <p class="eyebrow">CORPUS SNAPSHOT</p>
-            <div class="hero-visual__grid">
-              <div class="hero-stat">
-                <span class="hero-stat__value" id="hero-stat-papers">8,436</span>
-                <span class="hero-stat__label">arXiv papers</span>
-              </div>
-              <div class="hero-stat">
-                <span class="hero-stat__value" id="hero-stat-authors">45,541</span>
-                <span class="hero-stat__label">Author records</span>
-              </div>
-              <div class="hero-stat">
-                <span class="hero-stat__value" id="hero-stat-subfields">11</span>
-                <span class="hero-stat__label">AI subfields</span>
-              </div>
-              <div class="hero-stat">
-                <span class="hero-stat__value" id="hero-stat-countries">72</span>
-                <span class="hero-stat__label">Countries mapped</span>
-              </div>
-            </div>
-            <p class="hero-visual__caption">
-              Every visual below distinguishes classified estimates from unclassified records.
-            </p>
-          </div>
-        </div>
       </section>
 
       <aside class="stage" aria-label="Living research canvas">
         <div class="stage-toolbar" id="stage-toolbar">
-          <span class="stage-toolbar__label" id="stage-beat-label">VALIDATION</span>
           <div class="stage-toolbar__actions">
-            <label class="stage-toggle" id="stage-unknown-toggle" hidden>
-              <input id="story-show-unknown" type="checkbox" checked />
-              <span>Show unknown coverage</span>
-            </label>
             <button type="button" class="button button-secondary button-compact" id="reset-clusters-btn" hidden>
               Reset clusters
             </button>
-            <div class="confidence-control" hidden>
-              <label for="confidence-gate">Confidence gate</label>
-              <select id="confidence-gate">
-                <option value="0.95">P ≥ 0.95</option>
-                <option value="0.90">P ≥ 0.90</option>
-              </select>
-            </div>
           </div>
         </div>
         <div class="stage-screen">
@@ -148,9 +106,9 @@
           <p class="eyebrow">COVERAGE</p>
           <h2 id="coverage-title">Unknown is part of the picture.</h2>
           <p class="story-deck text-card-frame">
-            Compare classified female and male shares beside the dashed unclassified
-            share in every subfield. Toggle “Show unknown coverage” above the chart to
-            inspect how much of each field remains unclassified.
+            Compare classified female and male shares beside the unclassified
+            share in every subfield to see how much of each field remains
+            unclassified.
           </p>
         </div>
       </section>
@@ -222,7 +180,6 @@
             <article class="chart-card">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">SEGREGATION</p>
                   <h2>Female representation by subfield</h2>
                 </div>
               </div>
@@ -233,7 +190,6 @@
             <article class="chart-card">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">PIPELINE DROP-OFF</p>
                   <h2>First-to-last author representation</h2>
                 </div>
               </div>
@@ -244,13 +200,8 @@
             <article class="chart-card">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">CLASSIFICATION COVERAGE</p>
                   <h2>Known labels and unknowns</h2>
                 </div>
-                <label class="card-toggle">
-                  <input id="explorer-show-unknown" type="checkbox" checked />
-                  <span>Show unknown</span>
-                </label>
               </div>
               <p class="card-note">Share of all author records by estimated label and unclassified status.</p>
               <div id="coverage-chart" class="chart chart-tall" role="img"
@@ -259,7 +210,6 @@
             <article class="chart-card">
               <div class="card-heading">
                 <div>
-                  <p class="eyebrow">AFFILIATION GEOGRAPHY</p>
                   <h2>Author volume by country</h2>
                 </div>
               </div>
@@ -298,21 +248,7 @@
       </section>
     </main>
 
-    <aside class="story-utility-bar" aria-label="Story legend and data collection notes">
-      <details class="data-collection">
-        <summary>Data collection</summary>
-        <div class="data-collection__popover">
-          <p>
-            Analysis runs locally in your browser via DuckDB-WASM over the included research
-            records. Gender labels are uncertain statistical estimates; unclassified records
-            remain visible.
-          </p>
-          <label class="unknown-toggle">
-            <input id="show-unknown-coverage" type="checkbox" checked />
-            Show unknown coverage
-          </label>
-        </div>
-      </details>
+    <aside class="story-utility-bar" aria-label="Story legend">
       <ul class="legend-items">
         <li><span class="legend-swatch legend-swatch--female" aria-hidden="true"></span>Estimated female / applied</li>
         <li><span class="legend-swatch legend-swatch--male" aria-hidden="true"></span>Estimated male / bridge</li>
