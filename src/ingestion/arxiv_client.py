@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 import xml.etree.ElementTree as ET
 from typing import Any
@@ -12,6 +13,7 @@ import requests
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 ATOM_NAMESPACE = {"atom": "http://www.w3.org/2005/Atom"}
 ARXIV_NAMESPACE = {"arxiv": "http://arxiv.org/schemas/atom"}
+LOGGER = logging.getLogger(__name__)
 
 
 class ArxivClient:
@@ -68,9 +70,24 @@ class ArxivClient:
         )
         for attempt in range(self.MAX_ATTEMPTS):
             self._wait_for_rate_limit()
-            response = self._session.get(
-                f"{ARXIV_API_URL}?{params}", timeout=self._timeout_seconds
-            )
+            try:
+                response = self._session.get(
+                    f"{ARXIV_API_URL}?{params}", timeout=self._timeout_seconds
+                )
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+                self._last_request_at = time.monotonic()
+                if attempt == self.MAX_ATTEMPTS - 1:
+                    raise
+                delay = min(2.0**attempt, self.MAX_BACKOFF_SECONDS)
+                LOGGER.warning(
+                    "arXiv request failed (attempt %d/%d): %s; retrying in %.1fs",
+                    attempt + 1,
+                    self.MAX_ATTEMPTS,
+                    exc,
+                    delay,
+                )
+                time.sleep(delay)
+                continue
             self._last_request_at = time.monotonic()
             if (
                 response.status_code in {429, 500, 502, 503, 504}

@@ -106,9 +106,13 @@ Results are paginated, deduplicated by paper ID within each subfield, and capped
 at `sample_size_per_subfield` (800 by default). This is a cap on the first unique
 matching results returned by arXiv, **not a randomized sample**. A paper that
 matches multiple subfields can appear in each one. The client waits at least
-three seconds between requests and retries temporary HTTP 503 responses. If a
-subfield returns fewer papers than requested, the pipeline logs a warning rather
-than filling the sample from another source.
+three seconds between requests and retries timeouts, connection failures, and
+HTTP 429/500/502/503/504 responses, with at most six attempts per page.
+Transport retries are logged and use exponential backoff; HTTP retries honor
+numeric `Retry-After` values, with retry delays capped at 120 seconds.
+Persistent failures still raise an error rather than silently dropping a page.
+If a subfield returns fewer papers than requested, the pipeline logs a warning
+rather than filling the sample from another source.
 
 OpenAlex enrichment is available but disabled by default to keep ordinary
 pipeline runs offline and avoid unexpectedly large external API workloads. Set
