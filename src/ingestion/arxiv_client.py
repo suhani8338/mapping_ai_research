@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import time
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlencode
 
@@ -13,32 +15,61 @@ import requests
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 ATOM_NAMESPACE = {"atom": "http://www.w3.org/2005/Atom"}
 ARXIV_NAMESPACE = {"arxiv": "http://arxiv.org/schemas/atom"}
+DEFAULT_USER_AGENT = (
+    "gendered-ai-research/0.1 (https://github.com/suhani8338/mapping_ai_research)"
+)
 LOGGER = logging.getLogger(__name__)
 
 
 class ArxivClient:
-    MAX_ATTEMPTS = 6
+    MAX_ATTEMPTS = 8
     MAX_BACKOFF_SECONDS = 120.0
 
     @classmethod
-    def _retry_delay(cls, response: requests.Response, attempt: int) -> float:
-        retry_after = response.headers.get("Retry-After", "")
+    def _parse_retry_after(cls, header_value: str) -> float | None:
+        raw = header_value.strip()
+        if not raw:
+            return None
         try:
-            delay = float(retry_after)
+            return float(raw)
         except ValueError:
+            pass
+        try:
+            retry_at = parsedate_to_datetime(raw)
+        except (TypeError, ValueError):
+            return None
+        if retry_at.tzinfo is None:
+            retry_at = retry_at.replace(tzinfo=timezone.utc)
+        return (retry_at - datetime.now(timezone.utc)).total_seconds()
+
+    @classmethod
+    def _retry_delay(cls, response: requests.Response, attempt: int) -> float:
+        delay = cls._parse_retry_after(response.headers.get("Retry-After", ""))
+        if delay is None:
             delay = 5.0 * 2**attempt if response.status_code == 429 else 2.0**attempt
         return min(max(delay, 0.0), cls.MAX_BACKOFF_SECONDS)
+
+    @classmethod
+    def _transport_retry_delay(cls, attempt: int) -> float:
+        return min(5.0 * 2**attempt, cls.MAX_BACKOFF_SECONDS)
 
     def __init__(
         self,
         *,
         session: requests.Session | None = None,
-        delay_seconds: float = 3.0,
-        timeout_seconds: float = 30.0,
+        delay_seconds: float = 4.0,
+        timeout_seconds: float = 60.0,
+        user_agent: str = DEFAULT_USER_AGENT,
     ) -> None:
         if delay_seconds < 0:
             raise ValueError("delay_seconds must be non-negative")
-        self._session = session or requests.Session()
+        if timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be positive")
+        if session is None:
+            self._session = requests.Session()
+            self._session.headers["User-Agent"] = user_agent
+        else:
+            self._session = session
         self._delay_seconds = delay_seconds
         self._timeout_seconds = timeout_seconds
         self._last_request_at: float | None = None
@@ -78,7 +109,7 @@ class ArxivClient:
                 self._last_request_at = time.monotonic()
                 if attempt == self.MAX_ATTEMPTS - 1:
                     raise
-                delay = min(2.0**attempt, self.MAX_BACKOFF_SECONDS)
+                delay = self._transport_retry_delay(attempt)
                 LOGGER.warning(
                     "arXiv request failed (attempt %d/%d): %s; retrying in %.1fs",
                     attempt + 1,
@@ -93,7 +124,15 @@ class ArxivClient:
                 response.status_code in {429, 500, 502, 503, 504}
                 and attempt < self.MAX_ATTEMPTS - 1
             ):
-                time.sleep(self._retry_delay(response, attempt))
+                delay = self._retry_delay(response, attempt)
+                LOGGER.warning(
+                    "arXiv request returned HTTP %d (attempt %d/%d); retrying in %.1fs",
+                    response.status_code,
+                    attempt + 1,
+                    self.MAX_ATTEMPTS,
+                    delay,
+                )
+                time.sleep(delay)
                 continue
             response.raise_for_status()
             return self._parse_feed(response.text)

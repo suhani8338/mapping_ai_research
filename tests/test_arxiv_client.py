@@ -1,7 +1,10 @@
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
+
 import pytest
 import requests
 
-from src.ingestion.arxiv_client import ArxivClient
+from src.ingestion.arxiv_client import ArxivClient, DEFAULT_USER_AGENT
 
 
 ATOM_FEED = """\
@@ -69,7 +72,7 @@ def test_retries_transport_failure_with_same_page(monkeypatch, caplog, error_typ
     assert session.urls[0] == session.urls[1]
     assert "start=100" in session.urls[1]
     assert "max_results=25" in session.urls[1]
-    assert sleeps == [1]
+    assert sleeps == [5]
     assert "temporary failure" in caplog.text
 
 
@@ -86,7 +89,7 @@ def test_transport_retries_share_http_attempt_budget(monkeypatch):
 
     assert caught.value is error
     assert session.calls == ArxivClient.MAX_ATTEMPTS
-    assert sleeps == [1, 2, 4, 8, 16]
+    assert sleeps == [1, 10, 20, 40, 80, 120, 120]
 
 
 def test_failed_request_still_observes_rate_limit(monkeypatch):
@@ -102,7 +105,7 @@ def test_failed_request_still_observes_rate_limit(monkeypatch):
 
     client.query("cat:cs.CL")
 
-    assert sleeps == [1, 3]
+    assert sleeps == [5, 3]
 
 
 def test_does_not_retry_permanent_http_error(monkeypatch):
@@ -119,7 +122,7 @@ def test_does_not_retry_permanent_http_error(monkeypatch):
     assert sleeps == []
 
 
-def test_retries_arxiv_rate_limit_with_retry_after(monkeypatch):
+def test_retries_arxiv_rate_limit_with_retry_after(monkeypatch, caplog):
     sleeps = []
     monkeypatch.setattr("src.ingestion.arxiv_client.time.sleep", sleeps.append)
     session = FakeSession()
@@ -134,7 +137,37 @@ def test_retries_arxiv_rate_limit_with_retry_after(monkeypatch):
 
     assert session.calls == 3
     assert sleeps == [7, 10]
+    assert "HTTP 429" in caplog.text
     assert entries[0]["paper_id"] == "2501.00001"
+
+
+def test_retries_arxiv_rate_limit_with_http_date_retry_after(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("src.ingestion.arxiv_client.time.sleep", sleeps.append)
+    retry_at = datetime.now(timezone.utc) + timedelta(seconds=15)
+    session = FakeSession()
+    session.responses = [
+        FakeResponse(429, headers={"Retry-After": format_datetime(retry_at, usegmt=True)}),
+        FakeResponse(200, ATOM_FEED),
+    ]
+    client = ArxivClient(session=session, delay_seconds=0)
+
+    entries = client.query("cat:cs.CL")
+
+    assert session.calls == 2
+    assert len(sleeps) == 1
+    assert 10.0 <= sleeps[0] <= 16.0
+    assert entries[0]["paper_id"] == "2501.00001"
+
+
+def test_default_client_sets_user_agent_and_validates_timeout():
+    client = ArxivClient()
+
+    assert client._session.headers["User-Agent"] == DEFAULT_USER_AGENT
+    assert client._timeout_seconds == 60.0
+
+    with pytest.raises(ValueError, match="timeout_seconds must be positive"):
+        ArxivClient(timeout_seconds=0)
 
 
 def test_retries_arxiv_service_unavailable(monkeypatch):

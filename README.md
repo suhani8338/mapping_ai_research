@@ -85,10 +85,12 @@ Run the frontend from its directory with `npm install`, `npm run dev`, or
 `npm run build`. Filters use empty arrays to mean “all values”; `yearRange` is
 an inclusive pair of integer publication years.
 
-The GitHub Pages workflow runs on pushes to `main` and monthly at
-`0 0 1 * *`. It tests the Python pipeline, processes the previous 30 days of
-arXiv records, appends the batch to the Parquet datasets, persists those files
-to `main`, builds the frontend, and deploys to GitHub Pages.
+The GitHub Pages workflow runs on pushes to `main`, monthly at `0 0 1 * *`, and
+on manual workflow dispatch. Pushes to `main` run the Python test suite, build
+the frontend with the committed datasets, and deploy to GitHub Pages. Scheduled
+and manual runs also ingest the previous 30 days of arXiv records, append the
+batch to the Parquet datasets, run stratified enrichment, rebuild the story
+summary, and persist those files to `main` before deploying.
 
 ## How data is collected
 
@@ -106,13 +108,14 @@ Results are paginated, deduplicated by paper ID within each subfield, and capped
 at `sample_size_per_subfield` (800 by default). This is a cap on the first unique
 matching results returned by arXiv, **not a randomized sample**. A paper that
 matches multiple subfields can appear in each one. The client waits at least
-three seconds between requests and retries timeouts, connection failures, and
-HTTP 429/500/502/503/504 responses, with at most six attempts per page.
-Transport retries are logged and use exponential backoff; HTTP retries honor
-numeric `Retry-After` values, with retry delays capped at 120 seconds.
-Persistent failures still raise an error rather than silently dropping a page.
-If a subfield returns fewer papers than requested, the pipeline logs a warning
-rather than filling the sample from another source.
+four seconds between requests, sends a project `User-Agent`, uses a 60-second
+default request timeout, and retries timeouts, connection failures, and HTTP
+429/500/502/503/504 responses up to eight attempts per page. All retries are
+logged with exponential backoff (honoring numeric or HTTP-date `Retry-After`
+headers and capping retry delays at 120 seconds). Persistent failures still
+raise an error rather than silently dropping a page. If a subfield returns fewer
+papers than requested, the pipeline logs a warning rather than filling the
+sample from another source.
 
 OpenAlex enrichment is available but disabled by default to keep ordinary
 pipeline runs offline and avoid unexpectedly large external API workloads. Set

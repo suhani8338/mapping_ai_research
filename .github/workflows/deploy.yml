@@ -44,6 +44,7 @@ jobs:
         run: python -m pytest -q
 
       - name: Configure Monthly arXiv Window
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           from datetime import date, timedelta
@@ -63,18 +64,23 @@ jobs:
           PY
 
       - name: Ingest and Process Monthly arXiv Batch
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python main.py --config .monthly-config.yaml --no-plots --no-enrichment
 
       - name: Append Monthly Parquet Batch
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m src.export.parquet_builder --append
 
       - name: Run Stratified OpenAlex, ROR, and arXiv HTML Enrichment
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m src.enrichment.stratified_enricher --max-per-subfield 60 --max-html-papers 120
 
       - name: Build Story Summary
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python -m src.export.story_summary_builder
 
       - name: Persist Updated Frontend Data
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
