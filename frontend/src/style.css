@@ -92,6 +92,7 @@ body.explorer-visible .story-link {
 
 .story {
   --bg: var(--scene-bg-story);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100svh;
@@ -101,6 +102,12 @@ body.explorer-visible .story-link {
   background:
     radial-gradient(ellipse at 82% 45%, rgb(106 37 103 / 20%), transparent 46%),
     var(--bg);
+}
+
+.hero-jump-link {
+  position: absolute;
+  top: 24px;
+  right: clamp(24px, 6vw, 88px);
 }
 
 .story-copy {

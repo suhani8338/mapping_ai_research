@@ -19,7 +19,6 @@ const COLORS = {
 };
 
 const BEAT_LABELS: Record<number, string> = {
-  0: "OVERVIEW",
   1: "VALIDATION",
   2: "COVERAGE",
   3: "RESEARCH CLUSTERS",
@@ -46,6 +45,7 @@ export class UnitCanvas {
   private readonly tooltip: HTMLElement;
   private readonly gateControl: HTMLSelectElement | null;
   private readonly gateControls: HTMLElement | null;
+  private readonly beatLabel: HTMLElement | null;
   private readonly resetClustersBtn: HTMLButtonElement | null;
   private readonly summary: HTMLElement;
   private readonly resizeObserver: ResizeObserver;
@@ -90,6 +90,7 @@ export class UnitCanvas {
     this.tooltip = tooltip;
     this.gateControl = gateControl;
     this.gateControls = gateControls;
+    this.beatLabel = document.querySelector<HTMLElement>("#stage-beat-label");
     this.resetClustersBtn = document.querySelector<HTMLButtonElement>("#reset-clusters-btn");
     this.summary = summary;
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -127,6 +128,9 @@ export class UnitCanvas {
     this.beat = state.sceneIndex;
     this.reducedMotion = state.reducedMotion;
     this.canvas.style.visibility = this.beat === 5 ? "hidden" : "visible";
+    if (this.beatLabel) {
+      this.beatLabel.textContent = BEAT_LABELS[this.beat] ?? "";
+    }
     if (this.resetClustersBtn) {
       this.resetClustersBtn.hidden = this.beat !== 3;
     }
