@@ -39,7 +39,7 @@ export class MethodologyReceipt {
     heading.className = "receipt-heading";
     const h2 = document.createElement("h2");
     h2.id = "methodology-receipt-title";
-    h2.textContent = "METHODOLOGY RECEIPT";
+    h2.textContent = "Methodology receipt";
 
     const share = document.createElement("button");
     share.className = "button button-secondary button-compact";

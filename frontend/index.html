@@ -22,23 +22,18 @@
       aria-valuenow="0"></div>
 
     <div class="story-sequence">
+      <a class="explorer-link hero-jump-link" href="#explorer">Jump to explorer ↓</a>
       <section id="story" class="story scene" data-beat="00" data-dim="0"
         aria-labelledby="story-title">
-        <a class="explorer-link hero-jump-link" href="#explorer">Jump to explorer ↓</a>
         <div class="story-copy">
           <h1 id="story-title">The burden of saving the world.</h1>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Who builds artificial intelligence, and whose work is counted? Explore
             representation and classification coverage across 11 AI research subfields.
           </p>
-          <div class="hero-actions">
-            <a class="button button-primary hero-scroll-cue" href="#beat-01">
-              Scroll to read the story ↓
-            </a>
-            <a class="button button-secondary" href="#explorer">
-              Skip to interactive explorer
-            </a>
-          </div>
+          <a class="story-nav-link hero-scroll-cue" href="#beat-01">
+            Scroll to read the story ↓
+          </a>
         </div>
       </section>
 
@@ -55,33 +50,36 @@
           <canvas aria-hidden="true"></canvas>
           <canvas id="country-globe" hidden></canvas>
           <svg role="img" aria-labelledby="stage-title stage-description"></svg>
+          <div id="validation-cube-stage" class="validation-cube-stage"></div>
           <div class="paper-tooltip" role="status" aria-live="polite" hidden></div>
-          <div class="globe-controls" hidden>
-            <div class="globe-controls__field">
-              <label for="globe-heatmap-mode">Heatmap metric</label>
-              <select id="globe-heatmap-mode">
-                <option value="volume">Paper volume (log scale)</option>
-                <option value="coverage">Known classification coverage (%)</option>
-              </select>
-            </div>
+          <div class="globe-sidebar" hidden>
             <div class="globe-controls__field">
               <label for="globe-country-select">Jump to country</label>
               <select id="globe-country-select">
                 <option value="">Select a country…</option>
               </select>
             </div>
-          </div>
-          <div class="globe-legend" id="globe-legend" hidden>
-            <span class="globe-legend__title" id="globe-legend-title">Paper volume</span>
-            <div class="globe-legend__ramp" aria-hidden="true"></div>
-            <div class="globe-legend__ticks">
-              <span id="globe-legend-min">Low</span>
-              <span id="globe-legend-max">High</span>
+            <div class="globe-controls">
+              <div class="globe-controls__field">
+                <label for="globe-heatmap-mode">Heatmap metric</label>
+                <select id="globe-heatmap-mode">
+                  <option value="volume">Paper volume (log scale)</option>
+                  <option value="coverage">Known classification coverage (%)</option>
+                </select>
+              </div>
+              <div class="globe-legend">
+                <span class="globe-legend__title" id="globe-legend-title">Paper volume</span>
+                <div class="globe-legend__ramp" aria-hidden="true"></div>
+                <div class="globe-legend__ticks">
+                  <span id="globe-legend-min">Low</span>
+                  <span id="globe-legend-max">High</span>
+                </div>
+                <p class="globe-legend__hint">Drag to rotate · Click a country for its dossier</p>
+              </div>
             </div>
-            <p class="globe-legend__hint">Drag to rotate · Click a country for its dossier</p>
+            <aside id="country-dossier" class="country-dossier" aria-label="Country dossier" hidden></aside>
           </div>
           <div class="globe-tooltip" id="globe-tooltip" role="status" aria-live="polite" hidden></div>
-          <aside id="country-dossier" class="country-dossier" aria-label="Country dossier" hidden></aside>
         </div>
         <p id="canvasA11ySummary" class="visually-hidden" role="note">
           This research explorer presents aggregate author representation, unknown
@@ -94,7 +92,7 @@
         aria-labelledby="anatomy-title">
         <div class="story-copy">
           <h2 id="anatomy-title">A label is the end of a chain of checks.</h2>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Paper metadata, affiliations, explicit biography evidence, and a confidence
             gate determine whether an author record is classified or remains unknown.
           </p>
@@ -105,7 +103,7 @@
         aria-labelledby="coverage-title">
         <div class="story-copy">
           <h2 id="coverage-title">Unknown is part of the picture.</h2>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Compare classified female and male shares beside the unclassified
             share in every subfield to see how much of each field remains
             unclassified.
@@ -117,7 +115,7 @@
         aria-labelledby="divider-title">
         <div class="story-copy">
           <h2 id="divider-title">Where do you draw the line?</h2>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Compare female representation across the divider: Applied &amp;
             Socio-Technical versus Core Infrastructure. Click or drag any subfield pill
             across the line to see how cluster averages shift.
@@ -129,7 +127,7 @@
         aria-labelledby="pipeline-title">
         <div class="story-copy">
           <h2 id="pipeline-title">The pipeline changes from first to last author.</h2>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Follow first-to-last author female representation across all 11 subfields.
             Hover any row for exact sample sizes and chi-square significance tests.
           </p>
@@ -140,7 +138,7 @@
         aria-labelledby="globe-title">
         <div class="story-copy">
           <h2 id="globe-title">Research is mapped across borders.</h2>
-          <p class="story-deck text-card-frame">
+          <p class="story-deck">
             Rotate the globe or choose a country from the menu to compare paper volume
             and classification coverage. Click any highlighted country to open its
             dossier and jump into its papers.
@@ -181,7 +179,7 @@
                 </div>
               </div>
               <p class="card-note">Share of classified authors estimated as female, grouped by research cluster.</p>
-              <div id="subfield-chart" class="chart chart-tall" role="img"
+              <div id="subfield-chart" class="chart" role="img"
                 aria-label="Female representation by subfield and macro-cluster"></div>
             </article>
             <article class="chart-card">
@@ -191,7 +189,7 @@
                 </div>
               </div>
               <p class="card-note">Hollow circles mark first authors; filled circles mark last authors. Full-corpus chi-square p-values appear in tooltips when unfiltered.</p>
-              <div id="dropoff-chart" class="chart chart-tall" role="img"
+              <div id="dropoff-chart" class="chart" role="img"
                 aria-label="Female representation for first and last authors by subfield"></div>
             </article>
             <article class="chart-card">
@@ -201,7 +199,7 @@
                 </div>
               </div>
               <p class="card-note">Share of all author records by estimated label and unclassified status.</p>
-              <div id="coverage-chart" class="chart chart-tall" role="img"
+              <div id="coverage-chart" class="chart" role="img"
                 aria-label="Gender classification coverage by subfield"></div>
             </article>
             <article class="chart-card">
@@ -211,7 +209,7 @@
                 </div>
               </div>
               <p class="card-note" id="country-coverage-note">Only validated ISO country codes from OpenAlex/ROR affiliations are plotted; unknown affiliations are excluded.</p>
-              <div id="country-chart" class="chart chart-country" role="img"
+              <div id="country-chart" class="chart" role="img"
                 aria-label="Author counts and female representation by country"></div>
             </article>
           </div>

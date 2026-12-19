@@ -22,6 +22,7 @@ import { GlobeBeat } from "./story/globeBeat";
 import { initializeLegendAndDrawer } from "./story/legendAndDrawer";
 import { initializeScrollEngine } from "./story/scrollEngine";
 import { UnitCanvas, type ConfidenceGate } from "./story/unitCanvas";
+import { ValidationCube } from "./story/validationCube";
 import type { StorySummary } from "./types/story";
 
 const status = document.querySelector<HTMLElement>("#database-status");
@@ -39,7 +40,13 @@ let filters: FilterState | undefined;
 let refreshSequence = 0;
 const confidenceControl = document.querySelector<HTMLSelectElement>("#confidence-gate");
 
+const validationCubeContainer = document.querySelector<HTMLElement>("#validation-cube-stage");
+const validationCube = validationCubeContainer
+  ? new ValidationCube(validationCubeContainer)
+  : undefined;
+
 const unitCanvas = new UnitCanvas((gate) => {
+  validationCube?.setConfidenceGate(gate);
   receipt.setConfidenceGate(gate);
   if (filters) {
     void refreshDashboard(filters);
@@ -49,7 +56,10 @@ const dossierElement = document.querySelector<HTMLElement>("#country-dossier");
 if (!dossierElement) throw new Error("Missing required country dossier element");
 const countryDossier = new CountryDossier(
   dossierElement,
-  () => globe?.clearSelection(),
+  () => {
+    dossierRequest++;
+    globe?.clearSelection();
+  },
   (countryCode) => {
     if (!filterBar) throw new Error("Country filters are not ready yet");
     filterBar.setCountryFilter(countryCode);
@@ -73,6 +83,7 @@ globe = new GlobeBeat((countryCode, countryName) => {
     queryCountrySeniority(countryCode),
     queryCountrySubfields(countryCode),
   ]).then(([seniority, subfields]) => {
+    if (request !== dossierRequest) return;
     countryDossier.setDetails(countryCode, seniority, subfields);
   }).catch((error: unknown) => {
     if (request !== dossierRequest) return;
@@ -82,9 +93,10 @@ globe = new GlobeBeat((countryCode, countryName) => {
       "Could not load detailed metrics. See the console for details.",
     );
   });
-});
+}, () => countryDossier.close());
 initializeScrollEngine((state) => {
   unitCanvas.setScrollState(state);
+  validationCube?.setScrollState(state);
   globe?.setScrollState(state);
 });
 initializeLegendAndDrawer((visible) => {

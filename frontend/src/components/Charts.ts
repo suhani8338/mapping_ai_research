@@ -61,6 +61,24 @@ const CLUSTER_COLORS: Record<string, string> = {
   methodological_bridge: COLORS.bridge,
 };
 
+const CHART_GRID = { top: 24, bottom: 56, left: 4, right: 20, containLabel: true };
+const CHART_LEGEND = {
+  bottom: 4,
+  left: 4,
+  padding: 0,
+  itemWidth: 9,
+  itemHeight: 8,
+  itemGap: 10,
+  textStyle: { color: COLORS.text, fontSize: 11 },
+};
+const SUBFIELD_LABEL = {
+  color: COLORS.text,
+  width: 140,
+  overflow: "break" as const,
+  fontSize: 11,
+  lineHeight: 12,
+};
+
 const FIG_AUBERGINE_THEME = "fig-aubergine";
 echarts.registerTheme(FIG_AUBERGINE_THEME, {
   color: [COLORS.female, COLORS.core, COLORS.bridge, COLORS.unknownBorder],
@@ -116,7 +134,6 @@ export class Charts {
     const rows = [...data].sort((a, b) =>
       a.macro_cluster.localeCompare(b.macro_cluster) || b.female_pct - a.female_pct,
     );
-    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No subfield records match these filters.");
       return;
@@ -127,7 +144,7 @@ export class Charts {
     const maxAxis = Math.min(100, Math.ceil(maxFemale / 10) * 10);
     const options: EChartsOption = {
       color: clusters.map((cluster) => CLUSTER_COLORS[cluster] ?? COLORS.muted),
-      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
+      grid: CHART_GRID,
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -143,7 +160,7 @@ export class Charts {
             `Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { bottom: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
+      legend: CHART_LEGEND,
       xAxis: {
         type: "value",
         min: 0,
@@ -155,7 +172,7 @@ export class Charts {
         type: "category",
         data: subfields.map(formatSubfield),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
+        axisLabel: SUBFIELD_LABEL,
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -179,7 +196,6 @@ export class Charts {
     const rows = data
       .filter((row) => row.p_first !== null && row.p_last !== null)
       .sort((a, b) => (b.p_first ?? 0) - (a.p_first ?? 0));
-    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No first/last-author records match these filters.");
       return;
@@ -197,7 +213,7 @@ export class Charts {
       ],
     }));
     const options: EChartsOption = {
-      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
+      grid: CHART_GRID,
       tooltip: {
         trigger: "item",
         formatter: (item) => {
@@ -219,10 +235,8 @@ export class Charts {
         },
       },
       legend: {
-        bottom: 0,
-        left: 0,
+        ...CHART_LEGEND,
         data: ["First author", "Last author"],
-        textStyle: { color: COLORS.text, fontSize: 12 },
       },
       xAxis: {
         type: "value",
@@ -235,7 +249,7 @@ export class Charts {
         type: "category",
         data: subfields.map(formatSubfield),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
+        axisLabel: SUBFIELD_LABEL,
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -278,7 +292,6 @@ export class Charts {
 
   renderCoverageChart(containerId: string, data: MetricRow[]): void {
     const rows = [...data].sort((a, b) => b.unknown_pct - a.unknown_pct);
-    this.setHorizontalChartHeight(containerId, rows.length);
     if (rows.length === 0) {
       this.setOption(containerId, {}, "No coverage records match these filters.");
       return;
@@ -295,7 +308,7 @@ export class Charts {
       },
     };
     const options: EChartsOption = {
-      grid: { top: 16, bottom: 52, left: 10, right: 20, containLabel: true },
+      grid: CHART_GRID,
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -310,7 +323,7 @@ export class Charts {
             `<br/>Total authors: ${row.total_authors.toLocaleString()}`;
         },
       },
-      legend: { bottom: 0, left: 0, itemWidth: 12, itemHeight: 10, textStyle: { color: COLORS.text, fontSize: 12 } },
+      legend: CHART_LEGEND,
       xAxis: {
         type: "value",
         min: 0,
@@ -322,7 +335,7 @@ export class Charts {
         type: "category",
         data: rows.map((row) => formatSubfield(row.subfield)),
         inverse: true,
-        axisLabel: { color: COLORS.text, width: 185, overflow: "truncate", fontSize: 11 },
+        axisLabel: SUBFIELD_LABEL,
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -372,7 +385,7 @@ export class Charts {
     }
     const options: EChartsOption = {
       color: [COLORS.core],
-      grid: { top: 34, bottom: 28, left: 14, right: 20, containLabel: true },
+      grid: CHART_GRID,
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
@@ -398,6 +411,7 @@ export class Charts {
       yAxis: {
         type: "value",
         name: "Authors",
+        nameGap: 10,
         nameTextStyle: { color: COLORS.muted, fontSize: 11 },
         axisLabel: { color: COLORS.muted, fontSize: 11 },
         splitLine: { lineStyle: { color: COLORS.grid } },
@@ -411,12 +425,6 @@ export class Charts {
       }],
     };
     this.setOption(containerId, options);
-  }
-
-  private setHorizontalChartHeight(containerId: string, rowCount: number): void {
-    const element = document.getElementById(containerId);
-    if (!element) throw new Error(`Missing chart container "${containerId}"`);
-    element.style.height = `${Math.max(360, rowCount * 30 + 84)}px`;
   }
 
   private setOption(containerId: string, option: EChartsOption, emptyText?: string): void {

@@ -247,15 +247,13 @@ export class UnitCanvas {
 
   private renderSvg(): void {
     if (!this.svg || !this.data) return;
-    const content = this.beat === 1
-      ? this.anatomySvg()
-      : this.beat === 2
-        ? this.coverageSvg()
-        : this.beat === 3
-          ? this.splitSvg()
-          : this.beat === 4
-            ? this.pipelineSvg()
-            : { height: 520, markup: "" };
+    const content = this.beat === 2
+      ? this.coverageSvg()
+      : this.beat === 3
+        ? this.splitSvg()
+        : this.beat === 4
+          ? this.pipelineSvg()
+          : { height: 520, markup: "" };
     this.svg.setAttribute("viewBox", `0 0 640 ${content.height}`);
     this.svg.innerHTML = `
       <title id="stage-title">Story visualization, beat ${String(this.beat).padStart(2, "0")}</title>
@@ -264,53 +262,6 @@ export class UnitCanvas {
       ${content.markup}
     `;
     this.svg.setAttribute("aria-labelledby", "stage-title stage-description");
-  }
-
-  private anatomySvg(): { height: number; markup: string } {
-    const layers = [
-      { title: "1. arXiv XML author records", detail: "Public authorship & submission dates", accent: COLORS.cream },
-      { title: "2. OpenAlex · ROR · country · academic age", detail: "Institutional affiliation & seniority", accent: COLORS.cream },
-      { title: "3. Explicit biography pronouns", detail: "Self-authored bio evidence when available", accent: COLORS.cream },
-      { title: `4. P ≥ ${this.gate} confidence gate`, detail: "Threshold separating classified estimates", accent: COLORS.amberBright },
-      { title: "5. Solid estimate · dashed unknown", detail: "Unclassified records remain visible", accent: COLORS.mulberryStroke },
-    ];
-    const layerRows = layers.map((layer, index) => {
-      const y = 76 + index * 74;
-      const x = 44 + index * 14;
-      const start = 0.04 + index * 0.06;
-      const end = 0.16 + index * 0.06;
-      const dashed = index === 4 ? 'stroke-dasharray="4 3"' : "";
-      return `
-        <g data-w="${start.toFixed(2)},${end.toFixed(2)}">
-          ${index > 0 ? `<line x1="${x + 48}" y1="${y - 24}" x2="${x + 48}" y2="${y - 6}"
-            stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.2px)" stroke-dasharray="3 3" opacity="0.7" />` : ""}
-          <path d="M${x} ${y + 14} l48 -16 l48 16 l-48 16 z"
-            fill="${COLORS.paper}" stroke="${layer.accent}"
-            stroke-width="calc(var(--k) * 1.4px)" ${dashed} />
-          <path d="M${x} ${y + 14} v9 l48 16 v-9 M${x + 96} ${y + 14} v9 l-48 16"
-            fill="none" stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.1px)" opacity="0.75" ${dashed} />
-          <line x1="${x + 104}" y1="${y + 14}" x2="236" y2="${y + 14}"
-            stroke="${layer.accent}" stroke-width="calc(var(--k) * 1.2px)" opacity="0.85" />
-          <circle cx="236" cy="${y + 14}" r="3" fill="${layer.accent}" />
-          <text x="248" y="${y + 11}" fill="${COLORS.cream}" font-size="13" font-weight="600">
-            ${escapeHtml(layer.title)}
-          </text>
-          <text x="248" y="${y + 28}" fill="${COLORS.muted}" font-size="11">
-            ${escapeHtml(layer.detail)}
-          </text>
-        </g>`;
-    }).join("");
-    return {
-      height: 500,
-      markup: `
-        <text x="28" y="34" fill="${COLORS.cream}" font-size="14" font-weight="600">
-          Five verification checks before a label is assigned
-        </text>
-        ${layerRows}
-        <text x="320" y="476" fill="${COLORS.muted}" text-anchor="middle" font-size="11">
-          Each layer is a statistical check, not a claim about personal identity.
-        </text>`,
-    };
   }
 
   private coverageSvg(): { height: number; markup: string } {

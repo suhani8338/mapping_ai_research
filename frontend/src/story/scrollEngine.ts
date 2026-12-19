@@ -1,7 +1,11 @@
 export interface ScrollState {
   progress: number;
   sceneIndex: number;
+  explorerInView: boolean;
   sceneProgress: number;
+  heroScroll: number;
+  beat01Runway: number;
+  beat01Exit: number;
   reducedMotion: boolean;
 }
 
@@ -62,7 +66,7 @@ export function initializeScrollEngine(
       anatomyScene.style.minHeight = "";
       return;
     }
-    anatomyScene.style.setProperty("--len", "1.8");
+    anatomyScene.style.setProperty("--len", "2.1");
     const length = Number(anatomyScene.style.getPropertyValue("--len"));
     anatomyScene.style.minHeight = `${Math.round(window.innerHeight * length)}px`;
   };
@@ -123,10 +127,26 @@ export function initializeScrollEngine(
     );
     updateChapterTrack(explorerInView ? "06" : activeBeat);
 
+    const heroScene = scenes[0];
+    const heroBounds = heroScene.getBoundingClientRect();
+    const heroScroll = clamp(-heroBounds.top / Math.max(1, heroBounds.height));
+    const beat01Bounds = anatomyScene?.getBoundingClientRect();
+    const viewportHeight = Math.max(1, window.innerHeight);
+    const beat01Runway = beat01Bounds
+      ? clamp(-beat01Bounds.top / Math.max(1, beat01Bounds.height - viewportHeight))
+      : 0;
+    const beat01Exit = beat01Bounds
+      ? clamp((viewportHeight - beat01Bounds.bottom) / (viewportHeight * 0.45))
+      : 1;
+
     listener({
       progress,
       sceneIndex,
+      explorerInView,
       sceneProgress: motionPreference.matches ? 1 : sceneProgress,
+      heroScroll: motionPreference.matches ? Number(sceneIndex >= 1) : heroScroll,
+      beat01Runway: motionPreference.matches ? Number(sceneIndex >= 1) : beat01Runway,
+      beat01Exit: motionPreference.matches ? Number(sceneIndex >= 2) : beat01Exit,
       reducedMotion: motionPreference.matches,
     });
 

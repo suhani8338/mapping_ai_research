@@ -108,10 +108,9 @@ export class GlobeBeat {
   private readonly canvas: HTMLCanvasElement;
   private readonly context: CanvasRenderingContext2D;
   private readonly stageScreen: HTMLElement;
-  private readonly controls: HTMLElement;
+  private readonly sidebar: HTMLElement;
   private readonly modeSelect: HTMLSelectElement;
   private readonly countrySelect: HTMLSelectElement | null;
-  private readonly legend: HTMLElement | null;
   private readonly legendTitle: HTMLElement | null;
   private readonly legendMin: HTMLElement | null;
   private readonly legendMax: HTMLElement | null;
@@ -122,6 +121,7 @@ export class GlobeBeat {
   private readonly featureByCode = new Map<string, CountryFeature>();
   private readonly metrics = new Map<string, CountryGlobeMetric>();
   private readonly resizeObserver: ResizeObserver;
+  private readonly stackedLayout = window.matchMedia("(max-width: 720px)");
   private projection: GeoProjection = geoOrthographic();
   private path = geoPath(this.projection);
   private rotation: [number, number, number] = [-35, -24, 0];
@@ -147,13 +147,14 @@ export class GlobeBeat {
 
   constructor(
     private readonly onCountrySelect: CountrySelectHandler,
+    private readonly onDeactivate: () => void,
   ) {
     const stage = document.querySelector<HTMLElement>(".stage-screen");
     const canvas = stage?.querySelector<HTMLCanvasElement>("#country-globe");
-    const controls = stage?.querySelector<HTMLElement>(".globe-controls");
+    const sidebar = stage?.querySelector<HTMLElement>(".globe-sidebar");
     const modeSelect = stage?.querySelector<HTMLSelectElement>("#globe-heatmap-mode");
     const dossier = stage?.querySelector<HTMLElement>("#country-dossier");
-    if (!stage || !canvas || !controls || !modeSelect || !dossier) {
+    if (!stage || !canvas || !sidebar || !modeSelect || !dossier) {
       throw new Error("Globe beat requires its canvas, controls, and country dossier");
     }
     const context = canvas.getContext("2d");
@@ -162,10 +163,9 @@ export class GlobeBeat {
     this.stageScreen = stage;
     this.canvas = canvas;
     this.context = context;
-    this.controls = controls;
+    this.sidebar = sidebar;
     this.modeSelect = modeSelect;
     this.countrySelect = stage.querySelector<HTMLSelectElement>("#globe-country-select");
-    this.legend = stage.querySelector<HTMLElement>("#globe-legend");
     this.legendTitle = stage.querySelector<HTMLElement>("#globe-legend-title");
     this.legendMin = stage.querySelector<HTMLElement>("#globe-legend-min");
     this.legendMax = stage.querySelector<HTMLElement>("#globe-legend-max");
@@ -201,6 +201,7 @@ export class GlobeBeat {
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(stage);
+    this.resizeObserver.observe(sidebar);
     this.canvas.addEventListener("pointerdown", this.onPointerDown);
     this.canvas.addEventListener("pointermove", this.onPointerMove);
     this.canvas.addEventListener("pointerup", this.onPointerUp);
@@ -221,20 +222,22 @@ export class GlobeBeat {
   }
 
   setScrollState(state: ScrollState): void {
-    const active = state.sceneIndex === 5;
+    const active = state.sceneIndex === 5 && !state.explorerInView;
     if (active === this.active) return;
     this.active = active;
     this.canvas.hidden = !active;
-    this.controls.hidden = !active;
-    if (this.legend) this.legend.hidden = !active;
-    if (!active && this.tooltip) this.tooltip.hidden = true;
+    this.sidebar.hidden = !active;
     this.stageScreen.classList.toggle("stage-screen--globe", active);
     if (active) {
       this.updateLegend();
-      this.draw();
+      this.resize();
       this.updateAccessibleSummary();
     } else {
       this.stopMomentum();
+      this.onPointerCancel();
+      this.hovered = undefined;
+      this.canvas.style.cursor = "grab";
+      if (!this.dossier.hidden) this.onDeactivate();
     }
   }
 
@@ -253,7 +256,9 @@ export class GlobeBeat {
   clearSelection(): void {
     this.selected = undefined;
     if (this.countrySelect) this.countrySelect.value = "";
+    this.updateProjection();
     this.draw();
+    if (this.active) this.updateAccessibleSummary();
   }
 
   private populateCountrySelect(metrics: CountryGlobeMetric[]): void {
@@ -289,6 +294,7 @@ export class GlobeBeat {
   }
 
   private readonly onCountryDropdownChange = (): void => {
+    if (!this.active) return;
     const code = this.countrySelect?.value;
     if (!code) return;
     const country = this.featureByCode.get(code);
@@ -300,10 +306,10 @@ export class GlobeBeat {
       if (Number.isFinite(lon) && Number.isFinite(lat)) {
         this.rotation = [-lon, Math.max(-75, Math.min(75, -lat)), 0];
       }
-      this.updateProjection();
-      this.draw();
     }
     this.onCountrySelect(code, prettyCountryName(code, code));
+    this.updateProjection();
+    this.draw();
     this.updateAccessibleSummary();
   };
 
@@ -419,6 +425,8 @@ export class GlobeBeat {
           countryCode,
           prettyCountryName(countryCode, country.properties?.name ?? countryCode),
         );
+        if (this.tooltip) this.tooltip.hidden = true;
+        this.updateProjection();
         this.draw();
         this.updateAccessibleSummary();
       }
@@ -454,14 +462,12 @@ export class GlobeBeat {
   }
 
   private updateProjection(): void {
-    const drawerWidth = this.dossier.hidden ? 0 : Math.min(300, this.width * 0.48);
-    const usableWidth = Math.max(160, this.width - drawerWidth);
-    this.radius = Math.max(60, Math.min(this.height * 0.39, usableWidth * 0.44));
-    const centerX = drawerWidth
-      ? Math.min(usableWidth * 0.5, Math.max(this.radius + 10, usableWidth * 0.45))
-      : this.width * 0.5;
+    const stacked = this.stackedLayout.matches;
+    const usableWidth = this.width - (stacked ? 0 : this.sidebar.offsetWidth);
+    const usableHeight = this.height - (stacked ? this.sidebar.offsetHeight : 0);
+    this.radius = Math.max(1, Math.min(usableHeight * 0.42, usableWidth * 0.44));
     this.projection = geoOrthographic()
-      .translate([centerX, this.height * 0.51])
+      .translate([usableWidth * 0.5, usableHeight * 0.5])
       .scale(this.radius)
       .clipAngle(90)
       .precision(0.35)
